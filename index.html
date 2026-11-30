@@ -322,6 +322,7 @@ Santa Teresita, 18000000
           <option value="Refris General">Refris General</option>
           <option value="RPP Faca/Ositos">RPP Faca/Ositos</option>
           <option value="RPP Sin Barrera">RPP Sin Barrera</option>
+          <option value="Cosecha Faca Anny (Sin Fruver)">Cosecha Faca Anny (Sin Fruver)</option>
         </select>
       </div>
       <label id="wrapProdEditAplicarAbiertas" style="display:flex; align-items:center; gap:8px; font-size:12.5px; font-weight:600; color:#334155; background:#f8fafc; padding:9px 12px; border-radius:8px; border:1px solid #e2e8f0; margin-bottom:16px; cursor:pointer;">
@@ -578,6 +579,7 @@ Santa Teresita, 18000000
               <option value="refrigerios_lumed">🥤 Refrigerios LUMED (Leche, Huevos, Pan)</option>
               <option value="refrigerios_base">🥤 Refrigerios General (Bebida láctea, Panadería, Fruta, Huevo)</option>
               <option value="rpp">📦 RPP Faca Anny / Los Ositos (113 Paquetes: Arroz, Leche, Arepa, Spaghetti, Arverja, Huevos)</option>
+              <option value="cosecha_faca_anny">🌾 Cosecha Faca Anny / Los Ositos (42 Ítems - Sin Fruver)</option>
                 <option value="rpp_sin_barrera">📦 RPP Sin Barrera Chocontá (12 Paquetes - 21 Ítems con Transporte y Empaques)</option>
             </select>
           </div>
@@ -598,7 +600,7 @@ Santa Teresita, 18000000
           <span style="font-size:12px; font-weight:700; color:#64748b;">⚡ Accesos Rápidos Frecuentes:</span>
           <button type="button" class="btn-sec" style="font-size:11.5px; padding:4px 10px;" onclick="cargarPresetRapido('rpp_contrato')">📦 RPP Faca Anny ($3.126.710 - 113 Paq)</button>
           <button type="button" class="btn-sec" style="font-size:11.5px; padding:4px 10px;" onclick="cargarPresetRapido('rpp_base')">📦 RPP Base Alimentos ($2.700.700 - 113 Paq)</button>
-          <button type="button" class="btn-sec" style="font-size:11.5px; padding:4px 10px;" onclick="cargarPresetRapido('cosecha_faca')">🌾 Cosecha Faca Anny ($8.528.100)</button>
+          <button type="button" class="btn-sec" style="font-size:11.5px; padding:4px 10px; background:#fefce8; border-color:#ca8a04; color:#854d0e; font-weight:700;" onclick="cargarPresetRapido('cosecha_faca')">🌾 Cosecha Faca Anny ($10.442.600 - Sin Fruver)</button>
           <button type="button" class="btn-sec" style="font-size:11.5px; padding:4px 10px;" onclick="cargarPresetRapido('refri_1075')">🥤 Refrigerios 1075 ($1.004.512)</button>
           <button type="button" class="btn-sec" style="font-size:11.5px; padding:4px 10px;" onclick="cargarPresetRapido('refri_1077')">🥤 Refrigerios 1077 ($1.087.943)</button>
           <button type="button" class="btn-sec" style="font-size:11.5px; padding:4px 10px; background:#ecfdf5; border-color:#059669; color:#065f46; font-weight:700;" onclick="cargarPresetRapido('rpp_sin_barrera')">📦 RPP Sin Barrera Chocontá ($2.214.924 - 12 Paq)</button>
@@ -769,15 +771,16 @@ Santa Teresita, 18000000
     <div id="vista-ia" style="display:none;">
       <div class="card">
         <div class="card-title">
-          <span>✨ Copiloto IA con Google Gemini 3.8 Flash</span>
-          <div style="display:flex; gap:8px; align-items:center;">
+          <span>✨ Copiloto IA con Google Gemini <span id="lblModeloGeminiActivo" class="badge" style="margin-left:6px;">Auto-modelo</span></span>
+          <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap;">
             <label style="margin:0;">API Key Gemini:</label>
             <input type="password" id="geminiApiKey" value="" style="width:240px;" onchange="guardarApiKey()" />
+            <button type="button" class="btn-sec" id="btnProbarGemini" onclick="probarApiKeyGemini()" style="padding:6px 12px; font-size:12px;">🔌 Probar API Key</button>
           </div>
         </div>
         <div class="chat-box" id="chatBox">
           <div class="msg bot">
-            ¡Hola! Soy tu asistente conectado a <strong>Gemini 3.8 Flash</strong>. Puedo crear facturas proporcionales (sin decimales en cantidades), convertir textos en facturas de 73 columnas o armar tus Paz y Salvos automáticamente.<br><br>
+            ¡Hola! Soy tu asistente conectado a <strong>Google Gemini IA</strong> (detección automática del mejor modelo activo disponible para tu API Key). Puedo crear facturas proporcionales (sin decimales en cantidades), convertir textos en facturas de 73 columnas o armar tus Paz y Salvos automáticamente.<br><br>
             <strong>Ejemplos que puedes pedirme:</strong><br>
             • <em>"Créame una factura proporcional para Fundación Sin Barrera por $24.500.000 y otra para Chaparral por $11.200.000"</em><br>
             • <em>"Hazme el Paz y Salvo de Octubre para Aposentos factura LC890 por $16.979.205"</em>
@@ -919,6 +922,50 @@ Santa Teresita, 18000000
         { prefijo: 'PAN', descripcion: 'PAN BLANDITO', unidad: 'PA', valorUnitario: 630, ivaPct: 0, pesoRelativo: 0.15, cantBase: 350 },
         { prefijo: 'HUE', descripcion: 'HUEVOS', unidad: '94', valorUnitario: 590, ivaPct: 0, pesoRelativo: 0.15, cantBase: 350 },
         { prefijo: 'MAN', descripcion: 'MANZANA', unidad: 'KGM', valorUnitario: 2047.30, ivaPct: 0, pesoRelativo: 0.10, cantBase: 60 }
+      ],
+      'cosecha_faca_anny': [
+        { prefijo: 'ACE', descripcion: 'ACEITE', unidad: 'LTR', valorUnitario: 8827.06, ivaPct: 19, cantBase: 20 },
+        { prefijo: 'ARR', descripcion: 'ARROZ', unidad: 'KGM', valorUnitario: 2900, ivaPct: 0, cantBase: 53 },
+        { prefijo: 'AZU', descripcion: 'AZUCAR', unidad: 'KGM', valorUnitario: 2675.73, ivaPct: 5, cantBase: 15 },
+        { prefijo: 'PAN', descripcion: 'PANELA', unidad: 'KGM', valorUnitario: 4790.47, ivaPct: 0, cantBase: 4 },
+        { prefijo: 'BOC', descripcion: 'BOCADILLO', unidad: '94', valorUnitario: 3400, ivaPct: 0, cantBase: 4 },
+        { prefijo: 'CAN', descripcion: 'CANELA', unidad: 'PA', valorUnitario: 2689.08, ivaPct: 19, cantBase: 17 },
+        { prefijo: 'CHO', descripcion: 'CHOCOLATE', unidad: 'KGM', valorUnitario: 8752.84, ivaPct: 5, cantBase: 4 },
+        { prefijo: 'FRI', descripcion: 'FRIJOL', unidad: 'KGM', valorUnitario: 11500, ivaPct: 0, cantBase: 7 },
+        { prefijo: 'GAL', descripcion: 'GALLETA SALTIN', unidad: 'PA', valorUnitario: 5798.32, ivaPct: 19, cantBase: 30 },
+        { prefijo: 'GAL', descripcion: 'GALLETA DE LECHE', unidad: 'PA', valorUnitario: 5294.12, ivaPct: 19, cantBase: 14 },
+        { prefijo: 'GAL', descripcion: 'GALLETA DULCE', unidad: 'PA', valorUnitario: 7058.82, ivaPct: 19, cantBase: 10 },
+        { prefijo: 'HAR', descripcion: 'HARINA DE MAIZ', unidad: 'KGM', valorUnitario: 4444.44, ivaPct: 5, cantBase: 7 },
+        { prefijo: 'HAR', descripcion: 'HARINA DE TRIGO', unidad: 'KGM', valorUnitario: 4263.04, ivaPct: 5, cantBase: 4 },
+        { prefijo: 'LEN', descripcion: 'LENTEJA', unidad: 'KGM', valorUnitario: 5200, ivaPct: 0, cantBase: 7 },
+        { prefijo: 'MAR', descripcion: 'MARGARINA', unidad: 'KGM', valorUnitario: 2100.84, ivaPct: 19, cantBase: 5 },
+        { prefijo: 'MAY', descripcion: 'MAYONESA', unidad: '94', valorUnitario: 1848.74, ivaPct: 19, cantBase: 1 },
+        { prefijo: 'SPA', descripcion: 'SPAGUETTI', unidad: 'PA', valorUnitario: 3038.54, ivaPct: 5, cantBase: 26 },
+        { prefijo: 'PAS', descripcion: 'PASTA ALIMENTICIA', unidad: 'PA', valorUnitario: 2161.45, ivaPct: 5, cantBase: 13 },
+        { prefijo: 'FID', descripcion: 'FIDEOS CABELLO DE ANGEL', unidad: 'PA', valorUnitario: 2222.22, ivaPct: 5, cantBase: 8 },
+        { prefijo: 'COL', descripcion: 'COLOR', unidad: 'PA', valorUnitario: 1900, ivaPct: 0, cantBase: 4 },
+        { prefijo: 'SAL', descripcion: 'SAL', unidad: 'KGM', valorUnitario: 1528, ivaPct: 0, cantBase: 4 },
+        { prefijo: 'LEC', descripcion: 'LECHE UHT LARGA VIDA', unidad: 'LTR', valorUnitario: 7420, ivaPct: 0, cantBase: 503 },
+        { prefijo: 'QUE', descripcion: 'QUESO DOBLE CREMA TAJADO', unidad: 'KGM', valorUnitario: 18900, ivaPct: 0, cantBase: 28 },
+        { prefijo: 'KUM', descripcion: 'KUMIS', unidad: 'LTR', valorUnitario: 765.70, ivaPct: 19, cantBase: 18 },
+        { prefijo: 'YOG', descripcion: 'YOGURTH', unidad: 'LTR', valorUnitario: 13764.80, ivaPct: 19, cantBase: 18 },
+        { prefijo: 'CRE', descripcion: 'CREMA DE LECHE', unidad: 'PA', valorUnitario: 3067.23, ivaPct: 19, cantBase: 2 },
+        { prefijo: 'HUE', descripcion: 'HUEVOS', unidad: '94', valorUnitario: 750, ivaPct: 0, cantBase: 1234 },
+        { prefijo: 'CAR', descripcion: 'CARNE DE POLLO', unidad: 'KGM', valorUnitario: 24800, ivaPct: 0, cantBase: 49 },
+        { prefijo: 'CAR', descripcion: 'CARNE DE RES', unidad: 'KGM', valorUnitario: 31900, ivaPct: 0, cantBase: 29 },
+        { prefijo: 'HIG', descripcion: 'HIGADO DE RES', unidad: 'KGM', valorUnitario: 25100, ivaPct: 0, cantBase: 11 },
+        { prefijo: 'CAR', descripcion: 'CARNE MOLIDA', unidad: 'KGM', valorUnitario: 21900, ivaPct: 0, cantBase: 17 },
+        { prefijo: 'MOJ', descripcion: 'MOJICON', unidad: '94', valorUnitario: 390, ivaPct: 0, cantBase: 462 },
+        { prefijo: 'PAN', descripcion: 'PAN TAJADO', unidad: 'PA', valorUnitario: 4600, ivaPct: 0, cantBase: 26 },
+        { prefijo: 'MAN', descripcion: 'MANTECADA', unidad: '94', valorUnitario: 650, ivaPct: 0, cantBase: 232 },
+        { prefijo: 'TOS', descripcion: 'TOSTADA', unidad: 'PA', valorUnitario: 3900, ivaPct: 0, cantBase: 15 },
+        { prefijo: 'PAN', descripcion: 'PAN BLANCO', unidad: '94', valorUnitario: 390, ivaPct: 0, cantBase: 230 },
+        { prefijo: 'PAN', descripcion: 'PAN DULCE', unidad: '94', valorUnitario: 390, ivaPct: 0, cantBase: 114 },
+        { prefijo: 'PAN', descripcion: 'PAN QUESO', unidad: '94', valorUnitario: 390, ivaPct: 0, cantBase: 114 },
+        { prefijo: 'MOG', descripcion: 'MOGOLLA', unidad: '94', valorUnitario: 390, ivaPct: 0, cantBase: 116 },
+        { prefijo: 'TOR', descripcion: 'TORTA', unidad: '94', valorUnitario: 390, ivaPct: 0, cantBase: 114 },
+        { prefijo: 'PAN', descripcion: 'PAN INTEGRAL', unidad: '94', valorUnitario: 390, ivaPct: 0, cantBase: 114 },
+        { prefijo: 'PAN', descripcion: 'PAN BLANDITO', unidad: '94', valorUnitario: 390, ivaPct: 0, cantBase: 232 }
       ]
     };
     // ================= CATÁLOGO HISTÓRICO FAMIS (Precios Oficiales de Facturas Previas LC873 / Sin Barrera) =================
@@ -984,7 +1031,8 @@ Santa Teresita, 18000000
       'lumed': 'Refris LUMED',
       'rpp_sin_barrera': 'RPP Sin Barrera',
       'rpp': 'RPP Faca/Ositos',
-      'general': 'Refris General'
+      'general': 'Refris General',
+      'cosecha_faca_anny': 'Cosecha Faca Anny (Sin Fruver)'
     };
     const UNIDADES_DIAN_CATALOGO = ['94', 'LBR', 'LTR', 'KGM', 'PA', 'VI'];
     const DIR_PRODUCTOS_STORAGE_KEY = 'lgc_directorio_productos_v1';
@@ -1267,9 +1315,9 @@ Santa Teresita, 18000000
           infoBadge.style.display = 'block';
         }
       } else if (nit === '800136100' || nomUpper.includes('OSITOS') || nomUpper.includes('FACA')) {
-        select.value = 'rpp';
+        select.value = 'cosecha_faca_anny';
         if (infoBadge) {
-          infoBadge.textContent = '📦 Perfil detectado para Asociación Los Ositos (Faca Anny): RPP (113 Paquetes exactos)';
+          infoBadge.textContent = '🌾 Perfil detectado para Asociación Los Ositos (Faca Anny): Cosecha 42 Ítems (Sin Fruver) — también tienes RPP en el menú';
           infoBadge.style.display = 'block';
         }
       } else if (nit === '901753677' || nomUpper.includes('APOSENTO')) {
@@ -1538,9 +1586,9 @@ Santa Teresita, 18000000
       } else if (tipo === 'cosecha_faca') {
         document.getElementById('propClienteInput').value = 'ASOCIACION LOS OSITOS';
         document.getElementById('propNit').value = '800136100';
-        document.getElementById('propTipoCanasta').value = 'completo';
-        document.getElementById('propValor').value = '8528100';
-        document.getElementById('propContrato').value = 'CONTRATO COSECHA';
+        document.getElementById('propTipoCanasta').value = 'cosecha_faca_anny';
+        document.getElementById('propValor').value = '10442600';
+        document.getElementById('propContrato').value = 'COSECHA FACA ANNY (SIN FRUVER)';
         agregarFacturaProporcional();
       } else if (tipo === 'refri_1075') {
         document.getElementById('propClienteInput').value = 'ASOCIACION DE PADRES USUARIOS DE HOGARES COMUNITARIOS DE BIENESTAR CHAPARRAL LA LLANURITA';
@@ -1764,6 +1812,16 @@ Santa Teresita, 18000000
           fac.items.forEach((it, idx) => {
             it.activo = true;
             it.cantidad = cantCosechaSB[idx] || it.cantidad;
+          });
+          return;
+        }
+      }
+
+      if (fac.tipoCanasta === 'cosecha_faca_anny') {
+        if (Math.abs(valRaw - 10442600) <= 10) {
+          fac.items.forEach(it => {
+            it.activo = true;
+            if (it.cantBase) it.cantidad = it.cantBase;
           });
           return;
         }
@@ -2000,6 +2058,8 @@ Santa Teresita, 18000000
           }
         } else if (nit === '901753677' || nomUpper.includes('APOSENTO')) {
           tipoCanasta = 'sin_arepas';
+        } else if (nit === '800136100' || nomUpper.includes('OSITOS')) {
+          tipoCanasta = 'cosecha_faca_anny';
         } else {
           tipoCanasta = 'completo';
         }
@@ -2011,6 +2071,9 @@ Santa Teresita, 18000000
       if (tipoCanasta === 'rpp_sin_barrera') {
         items = PLANTILLAS_REFRIGERIOS['rpp_sin_barrera'].map(it => ({ ...it, activo: true, cantidad: it.cantBase }));
         origenTexto = '📦 RPP Sin Barrera Chocontá (12 Paquetes)';
+      } else if (tipoCanasta === 'cosecha_faca_anny') {
+        items = PLANTILLAS_REFRIGERIOS['cosecha_faca_anny'].map(it => ({ ...it, activo: true, cantidad: it.cantBase || 1 }));
+        origenTexto = '🌾 Cosecha Faca Anny / Los Ositos (42 Ítems - Sin Fruver)';
       } else if (tipoCanasta === 'rpp') {
         items = PLANTILLAS_REFRIGERIOS['rpp'].map(it => ({ ...it, activo: true, cantidad: 0 }));
         origenTexto = '📦 RPP (Ración para Preparar)';
@@ -2377,7 +2440,149 @@ Santa Teresita, 18000000
       return facturas;
     }
 
+function buscarItemPlantillaCosechaFaca(nombreRaw) {
+  const n = normalizarTextoComparacion(nombreRaw);
+  const lista = PLANTILLAS_REFRIGERIOS['cosecha_faca_anny'] || [];
+  const mapaAlias = {
+    'ACEITE DE SOYA': 'ACEITE',
+    'ARROZ BLANCO': 'ARROZ',
+    'AZUCAR': 'AZUCAR',
+    'PANELA': 'PANELA',
+    'BOCADILLO 300GR': 'BOCADILLO',
+    'BOCADILLO': 'BOCADILLO',
+    'CANELA 11 GR': 'CANELA',
+    'CANELA': 'CANELA',
+    'CHOCOLATE CON AZUCAR': 'CHOCOLATE',
+    'FRIJOL ROJO': 'FRIJOL',
+    'GALLETA CRAKER SALTIN': 'GALLETA SALTIN',
+    'GALLETA DE LECHE': 'GALLETA DE LECHE',
+    'GALLETA DULCE': 'GALLETA DULCE',
+    'HARINA MAIZ': 'HARINA DE MAIZ',
+    'HARINA TRIGO': 'HARINA DE TRIGO',
+    'LENTEJA': 'LENTEJA',
+    'MARGARINA': 'MARGARINA',
+    'MAYONESA': 'MAYONESA',
+    'ESPAGUETI': 'SPAGUETTI',
+    'SPAGUETTI': 'SPAGUETTI',
+    'MACARRONES': 'PASTA ALIMENTICIA',
+    'FIDEOS': 'FIDEOS CABELLO DE ANGEL',
+    'COLOR': 'COLOR',
+    'SAL': 'SAL',
+    'LECHE': 'LECHE UHT LARGA VIDA',
+    'QUESO': 'QUESO DOBLE CREMA TAJADO',
+    'KUMIS': 'KUMIS',
+    'YOUGURTH': 'YOGURTH',
+    'YOGURTH': 'YOGURTH',
+    'YOGURT': 'YOGURTH',
+    'CREMA DE LECHE': 'CREMA DE LECHE',
+    'HUEVO': 'HUEVOS',
+    'CARNE DE POLLO': 'CARNE DE POLLO',
+    'CARNE DE RES MAGRA': 'CARNE DE RES',
+    'HIGADO': 'HIGADO DE RES',
+    'CARNE MOLIDA': 'CARNE MOLIDA',
+    'MOJICON': 'MOJICON',
+    'PAN TAJADO': 'PAN TAJADO',
+    'MANTECADA': 'MANTECADA',
+    'TOSTADA': 'TOSTADA',
+    'PAN BLANCO': 'PAN BLANCO',
+    'PAN DULCE': 'PAN DULCE',
+    'PAN DE QUESO': 'PAN QUESO',
+    'MOGOLLA': 'MOGOLLA',
+    'TORTA': 'TORTA',
+    'PAN INTEGRAL': 'PAN INTEGRAL',
+    'PAN BLANDITO': 'PAN BLANDITO'
+  };
+  const buscado = mapaAlias[n] || n;
+  return lista.find(p => normalizarTextoComparacion(p.descripcion) === normalizarTextoComparacion(buscado)) || null;
+}
+
+function extraerFacaAnnyDesdeTablaMultiColumna(rows, origen) {
+  const seccionesPermitidas = ['GRANOS', 'LACTEOS', 'CARNES', 'PANES'];
+  const seccionesIgnoradas = ['PERECEDEROS', 'FRUTAS'];
+  const seccionPorCol = {};
+  const items = [];
+  let totalObjetivo = 0;
+
+  rows.forEach(rawRow => {
+    if (!rawRow || !rawRow.length) return;
+    const vals = rawRow.map(c => (c === null || c === undefined) ? '' : String(c).trim());
+    const rowUp = vals.join(' ').toUpperCase();
+    if (rowUp.includes('COSECHA')) {
+      const nums = vals.map(limpiarNumero).filter(n => n > 100000);
+      if (nums.length > 0 && !rowUp.includes('ACAP') && !rowUp.includes('TOTAL')) totalObjetivo = nums[0];
+    }
+
+    for (let c = 0; c < vals.length; c++) {
+      const hUp = vals[c].toUpperCase().trim();
+      if (seccionesPermitidas.includes(hUp) || seccionesIgnoradas.includes(hUp)) {
+        seccionPorCol[c] = hUp;
+      }
+    }
+
+    Object.entries(seccionPorCol).forEach(([colStr, sec]) => {
+      const c = Number(colStr);
+      if (!seccionesPermitidas.includes(sec)) return;
+      const nombre = (vals[c] || '').trim();
+      const pres = (vals[c + 1] || '').trim();
+      const cantRaw = limpiarNumero(vals[c + 2]);
+      if (!nombre || !cantRaw || cantRaw <= 0) return;
+      const nomUp = nombre.toUpperCase().trim();
+      if (seccionesPermitidas.includes(nomUp) || seccionesIgnoradas.includes(nomUp)) return;
+
+      const ref = buscarItemPlantillaCosechaFaca(nomUp);
+      const presUp = pres.toUpperCase();
+      let cantFact = Math.round(cantRaw);
+      if (presUp.includes('GRAM')) {
+        if (nomUp.includes('MAYONESA')) cantFact = Math.max(1, Math.round(cantRaw / 320));
+        else if (nomUp.includes('CREMA DE LECHE')) cantFact = Math.max(1, Math.round(cantRaw / 250));
+        else cantFact = Math.max(1, Math.round(cantRaw / 1000));
+      } else if (presUp.includes('500 CC')) {
+        cantFact = Math.max(1, Math.round(cantRaw * 0.5));
+      } else if (presUp.includes('LIBRA')) {
+        cantFact = Math.max(1, Math.round(cantRaw / 2));
+      }
+
+      const descFinal = ref ? ref.descripcion : limpiarDesc(nombre);
+      items.push({
+        activo: true,
+        prefijo: ref ? ref.prefijo : obtenerPrefijo(descFinal),
+        descripcion: descFinal,
+        unidad: ref ? ref.unidad : detectarUnidad(descFinal, pres),
+        cantidad: cantFact,
+        cantBase: cantFact,
+        valorUnitario: ref ? ref.valorUnitario : 0,
+        ivaPct: ref ? ref.ivaPct : 0
+      });
+    });
+  });
+
+  if (!items.length) return [];
+  const fac = {
+    id: Date.now() + Math.random(),
+    fechaCreacion: new Date().toISOString().slice(0, 10),
+    origen: `${origen} (Cosecha Faca Anny - Sin Fruver)`,
+    cliente: 'ASOCIACION LOS OSITOS',
+    nit: '800136100',
+    contrato: 'COSECHA FACA ANNY (SIN FRUVER)',
+    granTotalExcel: totalObjetivo || 10442600,
+    tipoCanasta: 'cosecha_faca_anny',
+    items
+  };
+  guardarFacturaEnHistorial(fac);
+  return [fac];
+}
+
 function extraerFacturas(rows, origen) {
+      // Detección de tabla multi-columna tipo Faca Anny / Los Ositos (GRANOS, LACTEOS, CARNES, PANES - excluyendo Fruver)
+      const esTablaMultiColumnaCosecha = rows.some(r => {
+        if (!r) return false;
+        const txt = (Array.isArray(r) ? r.join(' ') : String(r)).toUpperCase();
+        return txt.includes('GRANOS') && (txt.includes('LACTEOS') || txt.includes('CARNES') || txt.includes('PANES'));
+      });
+      if (esTablaMultiColumnaCosecha) {
+        return extraerFacaAnnyDesdeTablaMultiColumna(rows, origen);
+      }
+
       // Detección de Tabla Resumen de Liquidación / Contratos (ej: JHON, ACAP, RACION SERVIDA, REFRIGERIOS)
       const esResumenLiquidacion = rows.some(r => {
         if (!r) return false;
@@ -2682,6 +2887,8 @@ function extraerFacturas(rows, origen) {
         detalle = 'COSECHA_13725234';
       } else if (fac.tipoCanasta === 'viveres_sin_barrera' || (contraUpper.includes('VIVERES') && contraUpper.includes('BARRERA'))) {
         detalle = 'VIVERES_39_ITEMS';
+      } else if (fac.tipoCanasta === 'cosecha_faca_anny') {
+        detalle = 'COSECHA_FACA_ANNY_SIN_FRUVER';
       } else if (fac.tipoCanasta === 'rpp' || contraUpper.includes('RPP')) {
         detalle = 'RPP_113_PAQ';
       } else if (fac.tipoCanasta === 'refrigerios_1075' || contraUpper.includes('1075')) {
@@ -3841,44 +4048,138 @@ function extraerFacturas(rows, origen) {
     };
 
     // ================= ESCÁNER DE IMÁGENES Y CAPTURAS CON IA (GEMINI VISION) =================
+    let ultimoEndpointGemini = null;
+    let ultimoNombreModeloGemini = '';
+
+    function limpiarJsonGemini(raw) {
+      return String(raw || '{}')
+        .replace(/^\s*```(?:json)?\s*/i, '')
+        .replace(/\s*```\s*$/i, '')
+        .trim() || '{}';
+    }
+
+    function extraerNombreModeloGemini(ep) {
+      const m = String(ep || '').match(/models\/([^/:]+)/);
+      return m ? m[1] : '';
+    }
+
+    function actualizarBadgeModeloGemini(nombre) {
+      ultimoNombreModeloGemini = nombre || '';
+      const lbl = document.getElementById('lblModeloGeminiActivo');
+      if (lbl) lbl.textContent = nombre || 'Auto-modelo';
+    }
+
+    async function descubrirModelosGemini(apiKey) {
+      try {
+        const r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models?key=${encodeURIComponent(apiKey)}`);
+        if (!r.ok) {
+          const errJson = await r.json().catch(() => ({}));
+          if (r.status === 400 || r.status === 401 || r.status === 403) {
+            throw new Error(errJson.error?.message || `API Key inválida o sin permisos (HTTP ${r.status}).`);
+          }
+          return [];
+        }
+        const json = await r.json();
+        const modelos = (json.models || []).filter(m => {
+          const nom = (m.name || '').toLowerCase();
+          const mets = m.supportedGenerationMethods || [];
+          if (!mets.includes('generateContent')) return false;
+          if (!nom.includes('gemini')) return false;
+          return !/(embedding|imagen|veo|tts|audio|robotics|aqa|gemma|bisect)/.test(nom);
+        });
+
+        const score = (name) => {
+          const n = name.toLowerCase();
+          let s = 0;
+          if (n.includes('flash-latest')) s += 1000;
+          else if (n.includes('flash')) s += 500;
+          if (n.includes('lite')) s -= 30;
+          if (n.includes('exp') || n.includes('preview')) s -= 20;
+          const ver = n.match(/gemini-(\d+)(?:\.(\d+))?/);
+          if (ver) s += (parseInt(ver[1], 10) * 50) + (parseInt(ver[2] || '0', 10) * 5);
+          return s;
+        };
+
+        modelos.sort((a, b) => score(b.name) - score(a.name));
+        return modelos.map(m => `https://generativelanguage.googleapis.com/v1beta/${m.name}:generateContent`);
+      } catch (e) {
+        if (/API Key|API_KEY_INVALID|HTTP 40[013]/i.test(e.message || '')) throw e;
+        return [];
+      }
+    }
+
     // Helper multi-modelo para Gemini API (resiliente contra deprecaciones y 404 de modelos)
     async function llamarGeminiAPI(apiKey, parts, responseMimeType = 'application/json') {
-      const endpointsVision = [
-        'https://generativelanguage.googleapis.com/v1beta/models/gemini-1.5-flash-latest:generateContent',
-        'https://generativelanguage.googleapis.com/v1/models/gemini-1.5-flash:generateContent',
-        'https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent',
-        'https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash-exp:generateContent',
-        'https://generativelanguage.googleapis.com/v1beta/models/gemini-1.5-flash-8b:generateContent',
-        'https://generativelanguage.googleapis.com/v1beta/models/gemini-1.5-flash:generateContent',
-        'https://generativelanguage.googleapis.com/v1beta/models/gemini-1.5-pro-latest:generateContent',
-        'https://generativelanguage.googleapis.com/v1beta/models/gemini-1.5-pro:generateContent',
-        'https://generativelanguage.googleapis.com/v1/models/gemini-1.5-pro:generateContent'
+      const fijos = [
+        'https://generativelanguage.googleapis.com/v1beta/models/gemini-flash-latest:generateContent',
+        'https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent',
+        'https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-lite:generateContent',
+        'https://generativelanguage.googleapis.com/v1beta/models/gemini-3.8-flash:generateContent',
+        'https://generativelanguage.googleapis.com/v1beta/models/gemini-3.7-flash:generateContent',
+        'https://generativelanguage.googleapis.com/v1beta/models/gemini-3.6-flash:generateContent',
+        'https://generativelanguage.googleapis.com/v1beta/models/gemini-pro-latest:generateContent',
+        'https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-pro:generateContent'
       ];
+      const iniciales = [];
+      const yaIntentados = new Set();
+      if (ultimoEndpointGemini) iniciales.push(ultimoEndpointGemini);
+      fijos.forEach(ep => { if (!iniciales.includes(ep)) iniciales.push(ep); });
+
+      const intentarEndpoint = async (ep) => {
+        yaIntentados.add(ep);
+        const bodyPayload = {
+          contents: [{ role: 'user', parts }]
+        };
+        if (responseMimeType) {
+          bodyPayload.generationConfig = { responseMimeType };
+        }
+        const r = await fetch(`${ep}?key=${encodeURIComponent(apiKey)}`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(bodyPayload)
+        });
+        if (r.ok) {
+          const data = await r.json();
+          if (data.candidates && data.candidates.length > 0) {
+            ultimoEndpointGemini = ep;
+            actualizarBadgeModeloGemini(extraerNombreModeloGemini(ep));
+            return { ok: true, data };
+          }
+          return { ok: false, err: 'Respuesta vacía de Gemini.' };
+        }
+        const errJson = await r.json().catch(() => ({}));
+        const msg = errJson.error?.message || `HTTP ${r.status}`;
+        if (r.status === 401 || r.status === 403 || /API_KEY_INVALID|API key not valid/i.test(msg)) {
+          throw new Error(`API Key inválida o sin permisos (${msg}). Revisa tu clave en aistudio.google.com.`);
+        }
+        return { ok: false, err: msg };
+      };
 
       let lastErr = '';
-      for (const ep of endpointsVision) {
+      for (const ep of iniciales) {
         try {
-          const bodyPayload = {
-            contents: [{ role: 'user', parts }]
-          };
-          if (responseMimeType) {
-            bodyPayload.generationConfig = { responseMimeType };
-          }
-          const r = await fetch(`${ep}?key=${apiKey}`, {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify(bodyPayload)
-          });
-          if (r.ok) {
-            const data = await r.json();
-            if (data.candidates && data.candidates.length > 0) {
-              return data;
-            }
-          } else {
-            const errJson = await r.json().catch(() => ({}));
-            lastErr = errJson.error?.message || `HTTP ${r.status}`;
-          }
+          const res = await intentarEndpoint(ep);
+          if (res.ok) return res.data;
+          lastErr = res.err;
         } catch (e) {
+          if (/API Key inválida|API_KEY_INVALID/i.test(e.message || '')) throw e;
+          lastErr = e.message;
+        }
+      }
+
+      // Auto-descubrimiento dinámico vía ListModels si los alias fijos fallaron
+      const descubiertos = await descubrirModelosGemini(apiKey);
+      let extraTries = 0;
+      for (const ep of descubiertos) {
+        if (yaIntentados.has(ep)) continue;
+        if (extraTries >= 8) break;
+        extraTries++;
+        try {
+          const res = await intentarEndpoint(ep);
+          if (res.ok) return res.data;
+          lastErr = res.err;
+        } catch (e) {
+          if (/API Key inválida|API_KEY_INVALID/i.test(e.message || '')) throw e;
           lastErr = e.message;
         }
       }
@@ -3951,7 +4252,7 @@ Responde ÚNICAMENTE en JSON válido con esta estructura exacta:
         ], 'application/json');
 
         const rawJson = data.candidates?.[0]?.content?.parts?.[0]?.text || '{}';
-        const parsed = JSON.parse(rawJson);
+        const parsed = JSON.parse(limpiarJsonGemini(rawJson));
 
         if (!parsed.items || !Array.isArray(parsed.items) || parsed.items.length === 0) {
           throw new Error('No se detectaron productos en la imagen. Verifica que la foto sea clara.');
@@ -4099,9 +4400,28 @@ Responde ÚNICAMENTE en JSON válido con esta estructura exacta:
       renderFacturas();
     };
 
-    // --- COPILOTO IA CON GEMINI 2.5 FLASH ---
+    // --- COPILOTO IA CON AUTO-DESCUBRIMIENTO GEMINI ---
     window.guardarApiKey = function() {
       localStorage.setItem('lgc_gemini_key', document.getElementById('geminiApiKey').value.trim());
+      ultimoEndpointGemini = null;
+      actualizarBadgeModeloGemini('');
+    };
+
+    window.probarApiKeyGemini = async function() {
+      const apiKey = document.getElementById('geminiApiKey').value.trim();
+      if (!apiKey) { alert('Pega primero tu API Key de Gemini en el campo superior.'); return; }
+      guardarApiKey();
+      const btn = document.getElementById('btnProbarGemini');
+      if (btn) { btn.disabled = true; btn.textContent = 'Probando...'; }
+      try {
+        const disponibles = await descubrirModelosGemini(apiKey);
+        await llamarGeminiAPI(apiKey, [{ text: 'Responde {"ok":true}' }], 'application/json');
+        agregarMensajeChat(`✅ <strong>Conexión exitosa con Gemini.</strong><br>Modelo activo: <strong>${escapeHtml(ultimoNombreModeloGemini || 'Auto-detectado')}</strong><br>Modelos compatibles disponibles en tu clave: ${disponibles.length || 'Activos'}`, 'bot');
+      } catch (err) {
+        agregarMensajeChat('❌ Error probando tu API Key: ' + escapeHtml(err.message), 'bot');
+      } finally {
+        if (btn) { btn.disabled = false; btn.textContent = '🔌 Probar API Key'; }
+      }
     };
 
     function agregarMensajeChat(texto, rol) {
@@ -4144,7 +4464,7 @@ Responde SIEMPRE en JSON válido con esta estructura exacta:
         ], 'application/json');
 
         const rawJson = data.candidates?.[0]?.content?.parts?.[0]?.text || '{}';
-        const parsed = JSON.parse(rawJson);
+        const parsed = JSON.parse(limpiarJsonGemini(rawJson));
 
         let accionesHtml = '';
         if (Array.isArray(parsed.facturasProporcionales) && parsed.facturasProporcionales.length > 0) {
