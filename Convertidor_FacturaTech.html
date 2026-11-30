@@ -132,7 +132,15 @@
     .badge { display: inline-block; padding: 3px 8px; border-radius: 99px; font-size: 11px; font-weight: 700; background: #e0f2fe; color: #0369a1; }
     .badge-ok { background: #dcfce7; color: #166534; }
     .badge-warn { background: #fef3c7; color: #92400e; }
+    .badge-edited { background: #fef3c7; color: #92400e; border: 1px solid #fcd34d; }
+    .badge-custom { background: #e0e7ff; color: #3730a3; border: 1px solid #c7d2fe; }
     .qty-input { width: 76px; padding: 4px 6px; text-align: right; font-weight: 700; border-radius: 6px; }
+    .inline-input { width: 100%; min-width: 170px; padding: 4px 7px !important; font-size: 12px !important; border-radius: 6px !important; font-weight: 600; }
+    .inline-code { width: 58px !important; padding: 4px 5px !important; font-size: 11.5px !important; text-align: center; font-weight: 700; text-transform: uppercase; border-radius: 6px !important; }
+    .inline-price { width: 98px !important; padding: 4px 6px !important; font-size: 12px !important; text-align: right; font-weight: 700; border-radius: 6px !important; }
+    .inline-select { width: auto !important; min-width: 58px; padding: 4px 5px !important; font-size: 11.5px !important; font-weight: 700; border-radius: 6px !important; }
+    .btn-icon-sm { background: #f1f5f9; border: 1px solid #cbd5e1; color: #334155; padding: 4px 7px; border-radius: 6px; font-size: 12px; cursor: pointer; line-height: 1; flex-shrink: 0; }
+    .btn-icon-sm:hover { background: #ecfdf5; border-color: #059669; color: #047857; }
 
     .dropzone {
       border: 2px dashed #94a3b8; border-radius: 12px; background: #f8fafc;
@@ -258,6 +266,206 @@ Santa Teresita, 18000000
     </div>
   </div>
 
+  <!-- ================= MODAL CREAR / EDITAR PRODUCTO DEL DIRECTORIO ================= -->
+  <div id="modalEditarProducto" style="display:none; position:fixed; inset:0; background:rgba(0,0,0,0.6); backdrop-filter:blur(4px); z-index:99990; align-items:center; justify-content:center; padding:15px;">
+    <div style="background:#fff; border-radius:16px; width:100%; max-width:560px; padding:26px; box-shadow:0 20px 40px rgba(0,0,0,0.3);">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:14px;">
+        <h3 id="modalEditarProdTitulo" style="margin:0; font-size:17px; font-weight:800; color:#0f172a;">📦 Editar Producto</h3>
+        <button type="button" onclick="cerrarModalEditarProducto()" style="background:none; border:none; font-size:20px; cursor:pointer; color:#64748b;">✕</button>
+      </div>
+      <input type="hidden" id="prodEditId" />
+      <div style="display:grid; grid-template-columns: 110px 1fr; gap:12px; margin-bottom:12px;">
+        <div>
+          <label>Cód / Prefijo:</label>
+          <input type="text" id="prodEditPrefijo" maxlength="6" placeholder="Ej: LEC" style="text-transform:uppercase; font-weight:700;" />
+        </div>
+        <div>
+          <label>Nombre / Descripción Exacta:</label>
+          <input type="text" id="prodEditDescripcion" placeholder="Ej: LECHE UHT LARGA VIDA X 150ML" style="text-transform:uppercase; font-weight:600;" oninput="if(!document.getElementById('prodEditId').value && !document.getElementById('prodEditPrefijo').dataset.touched) document.getElementById('prodEditPrefijo').value = obtenerPrefijo(limpiarDesc(this.value));" />
+        </div>
+      </div>
+      <div style="display:grid; grid-template-columns: 1fr 1fr 1fr; gap:12px; margin-bottom:12px;">
+        <div>
+          <label>Unidad DIAN:</label>
+          <select id="prodEditUnidad">
+            <option value="94">94 (Unidad / Paq)</option>
+            <option value="LBR">LBR (Libra)</option>
+            <option value="LTR">LTR (Litro)</option>
+            <option value="KGM">KGM (Kilo)</option>
+            <option value="PA">PA (Paquete)</option>
+            <option value="VI">VI (Frasco / Und)</option>
+          </select>
+        </div>
+        <div>
+          <label>Valor Unitario ($):</label>
+          <input type="number" id="prodEditValor" step="0.01" min="0" placeholder="0" style="font-weight:700;" />
+        </div>
+        <div>
+          <label>IVA (%):</label>
+          <select id="prodEditIva">
+            <option value="0">0%</option>
+            <option value="5">5%</option>
+            <option value="16">16%</option>
+            <option value="19">19%</option>
+          </select>
+        </div>
+      </div>
+      <div style="margin-bottom:14px;">
+        <label>Categoría / Canasta:</label>
+        <select id="prodEditCategoria">
+          <option value="Personalizado">Personalizado</option>
+          <option value="Víveres (39 Base)">Víveres (39 Base)</option>
+          <option value="Refris 1075">Refris 1075</option>
+          <option value="Refris 1077">Refris 1077</option>
+          <option value="Refris Sin Barrera">Refris Sin Barrera</option>
+          <option value="Refris LUMED">Refris LUMED</option>
+          <option value="Refris General">Refris General</option>
+          <option value="RPP Faca/Ositos">RPP Faca/Ositos</option>
+          <option value="RPP Sin Barrera">RPP Sin Barrera</option>
+        </select>
+      </div>
+      <label id="wrapProdEditAplicarAbiertas" style="display:flex; align-items:center; gap:8px; font-size:12.5px; font-weight:600; color:#334155; background:#f8fafc; padding:9px 12px; border-radius:8px; border:1px solid #e2e8f0; margin-bottom:16px; cursor:pointer;">
+        <input type="checkbox" id="prodEditAplicarAbiertas" checked />
+        Aplicar cambio también a las facturas abiertas en la mesa de trabajo
+      </label>
+      <div style="display:flex; gap:10px; justify-content:flex-end;">
+        <button type="button" class="btn-sec" onclick="cerrarModalEditarProducto()">Cancelar</button>
+        <button type="button" class="btn-ok" onclick="guardarProductoDirectorio()">Guardar Producto</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================= MODAL REEMPLAZO RÁPIDO MASIVO ================= -->
+  <div id="modalReemplazoMasivo" style="display:none; position:fixed; inset:0; background:rgba(0,0,0,0.6); backdrop-filter:blur(4px); z-index:99990; align-items:center; justify-content:center; padding:15px;">
+    <div style="background:#fff; border-radius:16px; width:100%; max-width:680px; max-height:90vh; overflow-y:auto; padding:26px; box-shadow:0 20px 40px rgba(0,0,0,0.3);">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+        <h3 style="margin:0; font-size:17px; font-weight:800; color:#0f172a;">🔄 Reemplazo Rápido en Directorio y Canastas</h3>
+        <button type="button" onclick="cerrarModalReemplazoMasivo()" style="background:none; border:none; font-size:20px; cursor:pointer; color:#64748b;">✕</button>
+      </div>
+      <p style="font-size:12.5px; color:#475569; margin:0 0 14px; line-height:1.4;">
+        Busca cualquier producto (ej: <strong>LECHE 200</strong> o <strong>200ML</strong>), selecciona en qué canastas quieres reemplazarlo y define el nuevo nombre (ej: <strong>YOGURT X 150ML</strong> o <strong>LECHE 150 ML</strong>).
+      </p>
+      <div style="display:grid; grid-template-columns: 1fr 1fr; gap:12px; margin-bottom:12px;">
+        <div>
+          <label>Buscar producto actual (texto):</label>
+          <input type="text" id="repBuscarTexto" placeholder="Ej: LECHE 200" oninput="actualizarPreviewReemplazoMasivo()" />
+        </div>
+        <div>
+          <label>Nuevo Nombre / Descripción:</label>
+          <input type="text" id="repNuevoNombre" placeholder="Ej: YOGURT X 150ML" style="text-transform:uppercase; font-weight:600;" />
+        </div>
+      </div>
+      <div style="display:grid; grid-template-columns: 100px 1fr 1fr 1fr; gap:10px; margin-bottom:12px;">
+        <div>
+          <label>Nuevo Cód (opc):</label>
+          <input type="text" id="repNuevoPrefijo" maxlength="6" placeholder="Auto/Igual" style="text-transform:uppercase;" />
+        </div>
+        <div>
+          <label>Unidad (opc):</label>
+          <select id="repNuevaUnidad">
+            <option value="">Conservar actual</option>
+            <option value="94">94 (Unidad / Paq)</option>
+            <option value="LBR">LBR (Libra)</option>
+            <option value="LTR">LTR (Litro)</option>
+            <option value="KGM">KGM (Kilo)</option>
+            <option value="PA">PA (Paquete)</option>
+            <option value="VI">VI (Frasco / Und)</option>
+          </select>
+        </div>
+        <div>
+          <label>Nuevo Precio (opc):</label>
+          <input type="number" id="repNuevoValor" step="0.01" min="0" placeholder="Dejar vacío = igual" />
+        </div>
+        <div>
+          <label>Nuevo IVA (opc):</label>
+          <select id="repNuevoIva">
+            <option value="">Conservar actual</option>
+            <option value="0">0%</option>
+            <option value="5">5%</option>
+            <option value="16">16%</option>
+            <option value="19">19%</option>
+          </select>
+        </div>
+      </div>
+      <div style="margin-bottom:12px;">
+        <label>Productos coincidentes a modificar:</label>
+        <div id="repPreviewLista" style="max-height:200px; overflow-y:auto; border:1px solid #e2e8f0; border-radius:8px; padding:8px; background:#f8fafc; font-size:12px;"></div>
+      </div>
+      <label style="display:flex; align-items:center; gap:8px; font-size:12.5px; font-weight:600; color:#334155; background:#ecfdf5; padding:8px 12px; border-radius:8px; border:1px solid #a7f3d0; margin-bottom:16px; cursor:pointer;">
+        <input type="checkbox" id="repAplicarAbiertas" checked />
+        Aplicar también a las facturas abiertas actualmente en la mesa de trabajo
+      </label>
+      <div style="display:flex; gap:10px; justify-content:flex-end;">
+        <button type="button" class="btn-sec" onclick="cerrarModalReemplazoMasivo()">Cancelar</button>
+        <button type="button" class="btn-ok" onclick="ejecutarReemplazoMasivo()">Aplicar Reemplazo</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================= MODAL SELECTOR / REEMPLAZADOR EN FACTURA ================= -->
+  <div id="modalSelectorProducto" style="display:none; position:fixed; inset:0; background:rgba(0,0,0,0.6); backdrop-filter:blur(4px); z-index:99990; align-items:center; justify-content:center; padding:15px;">
+    <div style="background:#fff; border-radius:16px; width:100%; max-width:740px; max-height:90vh; overflow-y:auto; padding:26px; box-shadow:0 20px 40px rgba(0,0,0,0.3);">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
+        <h3 id="selProdTitulo" style="margin:0; font-size:17px; font-weight:800; color:#0f172a;">🔄 Seleccionar Producto del Directorio</h3>
+        <button type="button" onclick="cerrarModalSelectorProducto()" style="background:none; border:none; font-size:20px; cursor:pointer; color:#64748b;">✕</button>
+      </div>
+      <div id="selProdActual" style="font-size:12px; color:#475569; margin-bottom:12px; padding:6px 10px; background:#f1f5f9; border-radius:6px; display:none;"></div>
+      <div style="display:grid; grid-template-columns: 1fr 210px; gap:10px; margin-bottom:10px;">
+        <input type="text" id="selProdBuscar" placeholder="Buscar por nombre o código (ej: YOGURT, LECHE, 150)..." oninput="renderSelectorProducto()" />
+        <select id="selProdCategoria" onchange="renderSelectorProducto()">
+          <option value="">Todas las canastas</option>
+        </select>
+      </div>
+      <label id="wrapSelConservarPrecio" style="display:inline-flex; align-items:center; gap:6px; font-size:12px; font-weight:600; color:#334155; margin-bottom:10px; cursor:pointer;">
+        <input type="checkbox" id="selProdConservarPrecio" />
+        Conservar el precio unitario y cantidad actual de esta línea (solo cambiar producto)
+      </label>
+      <div id="selProdResultados" style="max-height:240px; overflow-y:auto; border:1px solid #e2e8f0; border-radius:8px; margin-bottom:14px;"></div>
+
+      <div style="border-top:1px dashed #cbd5e1; padding-top:12px;">
+        <div style="font-size:12.5px; font-weight:800; color:#047857; margin-bottom:8px;">+ ¿No está en la lista? Crear y usar ahora (se guarda en tu Directorio)</div>
+        <div style="display:grid; grid-template-columns: 1fr 80px 95px 105px 80px; gap:8px; align-items:end; margin-bottom:10px;">
+          <div>
+            <label style="font-size:11px;">Descripción:</label>
+            <input type="text" id="selNewDesc" placeholder="Ej: YOGURT X 150ML" style="text-transform:uppercase; font-size:12px; padding:6px 8px;" />
+          </div>
+          <div>
+            <label style="font-size:11px;">Cód (opc):</label>
+            <input type="text" id="selNewPref" maxlength="6" placeholder="Auto" style="text-transform:uppercase; font-size:12px; padding:6px 8px;" />
+          </div>
+          <div>
+            <label style="font-size:11px;">Unidad:</label>
+            <select id="selNewUnd" style="font-size:12px; padding:6px 6px;">
+              <option value="94">94</option>
+              <option value="LBR">LBR</option>
+              <option value="LTR">LTR</option>
+              <option value="KGM">KGM</option>
+              <option value="PA">PA</option>
+              <option value="VI">VI</option>
+            </select>
+          </div>
+          <div>
+            <label style="font-size:11px;">V. Unitario:</label>
+            <input type="number" id="selNewValor" step="0.01" min="0" placeholder="0" style="font-size:12px; padding:6px 8px;" />
+          </div>
+          <div>
+            <label style="font-size:11px;">IVA %:</label>
+            <select id="selNewIva" style="font-size:12px; padding:6px 6px;">
+              <option value="0">0%</option>
+              <option value="5">5%</option>
+              <option value="16">16%</option>
+              <option value="19">19%</option>
+            </select>
+          </div>
+        </div>
+        <div style="display:flex; justify-content:space-between; align-items:center;">
+          <button type="button" class="btn-sec" onclick="cerrarModalSelectorProducto()">Cerrar</button>
+          <button type="button" class="btn-ok" onclick="crearYUsarProductoEnFactura()">Crear en Directorio y Aplicar</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
     <div class="topbar">
     <div class="brand">
       <div style="display:flex; align-items:center; gap:12px;">
@@ -303,8 +511,11 @@ Santa Teresita, 18000000
       <button type="button" class="nav-btn" id="nav-pazysalvo" onclick="mostrarVista('pazysalvo')">
         <span style="font-size:14px;">📄</span> 2. Crear Paz y Salvo
       </button>
+      <button type="button" class="nav-btn" id="nav-productos" onclick="mostrarVista('productos')">
+        <span style="font-size:14px;">📦</span> 3. Productos (<span id="badgeProductos">0</span>)
+      </button>
       <button type="button" class="nav-btn" id="nav-historial" onclick="mostrarVista('historial')">
-        <span style="font-size:14px;">🕒</span> 3. Historial (<span id="badgeCount">0</span>)
+        <span style="font-size:14px;">🕒</span> 4. Historial (<span id="badgeCount">0</span>)
       </button>
       <button type="button" class="nav-btn ai-tab" id="nav-ia" onclick="mostrarVista('ia')">
         <span style="font-size:14px;">✨</span> Copiloto IA (Gemini)
@@ -507,7 +718,37 @@ Santa Teresita, 18000000
       </div>
     </div>
 
-    <!-- ================= VISTA 3: HISTORIAL ================= -->
+    <!-- ================= VISTA 3: DIRECTORIO DE PRODUCTOS ================= -->
+    <div id="vista-productos" style="display:none;">
+      <div class="card">
+        <div class="card-title">
+          <div>
+            <span>📦 Directorio de Productos (Catálogo Maestro)</span>
+            <div style="font-size:12px; font-weight:500; color:var(--muted); margin-top:3px;">
+              Edita nombres, presentaciones (ej: 200ml → 150ml), precios o IVA. Los cambios se guardan automáticamente y aplican a tus futuras facturas.
+            </div>
+          </div>
+          <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
+            <button type="button" class="btn" onclick="abrirModalEditarProducto(null)">+ Nuevo Producto</button>
+            <button type="button" class="btn-ai" onclick="abrirModalReemplazoMasivo()">🔄 Reemplazo Rápido</button>
+            <button type="button" class="btn-sec" onclick="exportarDirectorioProductosJSON()">⬇ Exportar (.json)</button>
+            <button type="button" class="btn-sec" onclick="document.getElementById('importProductosInput').click()">⬆ Importar (.json)</button>
+            <button type="button" class="btn-danger" onclick="restaurarDirectorioProductosOriginal()">↩ Restaurar Original</button>
+            <input type="file" id="importProductosInput" accept=".json" style="display:none" onchange="importarDirectorioProductosJSON(event)" />
+          </div>
+        </div>
+        <div style="display:grid; grid-template-columns: 1fr 240px; gap:12px; margin-bottom:12px;">
+          <input type="text" id="buscarProductoDir" placeholder="Buscar por nombre, código o categoría (ej: LECHE, 200ML, YOGURT, SIN BARRERA)..." oninput="renderDirectorioProductos()" />
+          <select id="filtroCategoriaDir" onchange="renderDirectorioProductos()">
+            <option value="">Todas las canastas / categorías</option>
+          </select>
+        </div>
+        <div id="resumenDirectorioProductos" style="font-size:12px; font-weight:700; color:#475569; margin-bottom:8px;"></div>
+        <div id="contenedorDirectorioProductos" style="overflow-x:auto;"></div>
+      </div>
+    </div>
+
+    <!-- ================= VISTA 4: HISTORIAL ================= -->
     <div id="vista-historial" style="display:none;">
       <div class="card">
         <div class="card-title">
@@ -730,6 +971,246 @@ Santa Teresita, 18000000
         }
       }
       return null;
+    }
+
+    // ================= DIRECTORIO MAESTRO DE PRODUCTOS (PERSISTENTE + SINCRONIZADO) =================
+    const PLANTILLA_39_DEFAULT = JSON.parse(JSON.stringify(PLANTILLA_39_BASE));
+    const PLANTILLAS_REFRIGERIOS_DEFAULT = JSON.parse(JSON.stringify(PLANTILLAS_REFRIGERIOS));
+    const CATALOGO_HISTORICO_FAMIS_DEFAULT = JSON.parse(JSON.stringify(CATALOGO_HISTORICO_FAMIS));
+    const ETIQUETAS_CATEGORIA_REFRI = {
+      '1075': 'Refris 1075',
+      '1077': 'Refris 1077',
+      'sin_barrera': 'Refris Sin Barrera',
+      'lumed': 'Refris LUMED',
+      'rpp_sin_barrera': 'RPP Sin Barrera',
+      'rpp': 'RPP Faca/Ositos',
+      'general': 'Refris General'
+    };
+    const UNIDADES_DIAN_CATALOGO = ['94', 'LBR', 'LTR', 'KGM', 'PA', 'VI'];
+    const DIR_PRODUCTOS_STORAGE_KEY = 'lgc_directorio_productos_v1';
+    const DIR_PRODUCTOS_UPDATED_KEY = 'lgc_directorio_productos_updated';
+    const CONFIG_DIR_SUPABASE_ID = 'CONFIG_DIRECTORIO_PRODUCTOS';
+
+    let directorioProductos = [];
+
+    function escapeHtml(str) {
+      return String(str ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;');
+    }
+
+    function construirDirectorioDefault() {
+      const lista = [];
+      PLANTILLA_39_DEFAULT.forEach((it, idx) => {
+        lista.push({
+          id: `base39_${idx}`,
+          origenTipo: 'base39',
+          origenClave: null,
+          origenIndice: idx,
+          categoria: 'Víveres (39 Base)',
+          prefijo: it.prefijo,
+          descripcion: it.descripcion,
+          unidad: it.unidad,
+          valorUnitario: Number(it.valorUnitario) || 0,
+          ivaPct: Number(it.ivaPct) || 0,
+          cantBase: it.cantBase || 10,
+          prefijoOriginal: it.prefijo,
+          descripcionOriginal: it.descripcion,
+          unidadOriginal: it.unidad,
+          valorUnitarioOriginal: Number(it.valorUnitario) || 0,
+          ivaPctOriginal: Number(it.ivaPct) || 0
+        });
+      });
+
+      Object.entries(PLANTILLAS_REFRIGERIOS_DEFAULT).forEach(([clave, arr]) => {
+        const cat = ETIQUETAS_CATEGORIA_REFRI[clave] || clave;
+        arr.forEach((it, idx) => {
+          lista.push({
+            id: `refri_${clave}_${idx}`,
+            origenTipo: 'refri',
+            origenClave: clave,
+            origenIndice: idx,
+            categoria: cat,
+            prefijo: it.prefijo,
+            descripcion: it.descripcion,
+            unidad: it.unidad,
+            valorUnitario: Number(it.valorUnitario) || 0,
+            ivaPct: Number(it.ivaPct) || 0,
+            cantBase: it.cantBase || 10,
+            prefijoOriginal: it.prefijo,
+            descripcionOriginal: it.descripcion,
+            unidadOriginal: it.unidad,
+            valorUnitarioOriginal: Number(it.valorUnitario) || 0,
+            ivaPctOriginal: Number(it.ivaPct) || 0
+          });
+        });
+      });
+      return lista;
+    }
+
+    function esProductoModificado(p) {
+      if (!p || p.origenTipo === 'custom') return false;
+      return (
+        String(p.prefijo || '') !== String(p.prefijoOriginal || '') ||
+        String(p.descripcion || '') !== String(p.descripcionOriginal || '') ||
+        String(p.unidad || '') !== String(p.unidadOriginal || '') ||
+        Math.abs((Number(p.valorUnitario) || 0) - (Number(p.valorUnitarioOriginal) || 0)) > 0.001 ||
+        Number(p.ivaPct || 0) !== Number(p.ivaPctOriginal || 0)
+      );
+    }
+
+    function aplicarDirectorioAPlantillas() {
+      // Restaurar copias limpias en sitio para conservar las referencias de PLANTILLA_39_BASE y PLANTILLAS_REFRIGERIOS
+      const baseClon = JSON.parse(JSON.stringify(PLANTILLA_39_DEFAULT));
+      PLANTILLA_39_BASE.splice(0, PLANTILLA_39_BASE.length, ...baseClon);
+
+      Object.keys(PLANTILLAS_REFRIGERIOS_DEFAULT).forEach(k => {
+        const arrClon = JSON.parse(JSON.stringify(PLANTILLAS_REFRIGERIOS_DEFAULT[k]));
+        if (Array.isArray(PLANTILLAS_REFRIGERIOS[k])) {
+          PLANTILLAS_REFRIGERIOS[k].splice(0, PLANTILLAS_REFRIGERIOS[k].length, ...arrClon);
+        } else {
+          PLANTILLAS_REFRIGERIOS[k] = arrClon;
+        }
+      });
+
+      // Aplicar ediciones del directorio a los slots correspondientes
+      directorioProductos.forEach(p => {
+        if (p.origenTipo === 'base39' && PLANTILLA_39_BASE[p.origenIndice]) {
+          const target = PLANTILLA_39_BASE[p.origenIndice];
+          target.prefijo = p.prefijo;
+          target.descripcion = p.descripcion;
+          target.unidad = p.unidad;
+          target.valorUnitario = Number(p.valorUnitario) || 0;
+          target.ivaPct = Number(p.ivaPct) || 0;
+        } else if (p.origenTipo === 'refri' && p.origenClave && PLANTILLAS_REFRIGERIOS[p.origenClave]?.[p.origenIndice]) {
+          const target = PLANTILLAS_REFRIGERIOS[p.origenClave][p.origenIndice];
+          target.prefijo = p.prefijo;
+          target.descripcion = p.descripcion;
+          target.unidad = p.unidad;
+          target.valorUnitario = Number(p.valorUnitario) || 0;
+          target.ivaPct = Number(p.ivaPct) || 0;
+        }
+      });
+
+      // Rehidratar CATALOGO_HISTORICO_FAMIS en sitio
+      Object.keys(CATALOGO_HISTORICO_FAMIS).forEach(k => delete CATALOGO_HISTORICO_FAMIS[k]);
+      Object.entries(CATALOGO_HISTORICO_FAMIS_DEFAULT).forEach(([k, v]) => {
+        CATALOGO_HISTORICO_FAMIS[k] = { ...v };
+      });
+      directorioProductos.forEach(p => {
+        const dClean = (p.descripcion || '').toUpperCase().replace(/[.,;:()]/g, '').replace(/\s+/g, ' ').trim();
+        if (dClean) {
+          CATALOGO_HISTORICO_FAMIS[dClean] = {
+            vu: Number(p.valorUnitario) || 0,
+            iva: Number(p.ivaPct) || 0,
+            und: p.unidad || '94',
+            pref: p.prefijo || obtenerPrefijo(dClean)
+          };
+        }
+      });
+    }
+
+    function actualizarSelectsCategoriasDirectorio() {
+      const cats = [...new Set(directorioProductos.map(p => p.categoria || 'Personalizado'))];
+      ['filtroCategoriaDir', 'selProdCategoria'].forEach(selId => {
+        const sel = document.getElementById(selId);
+        if (!sel) return;
+        const valActual = sel.value;
+        sel.innerHTML = `<option value="">Todas las canastas / categorías</option>` +
+          cats.map(c => `<option value="${escapeHtml(c)}">${escapeHtml(c)}</option>`).join('');
+        if (cats.includes(valActual)) sel.value = valActual;
+      });
+    }
+
+    function actualizarBadgeProductos() {
+      const badge = document.getElementById('badgeProductos');
+      if (badge) badge.textContent = directorioProductos.length;
+      actualizarSelectsCategoriasDirectorio();
+    }
+
+    function combinarDirectorioConDefault(guardado) {
+      const defaults = construirDirectorioDefault();
+      if (!Array.isArray(guardado) || guardado.length === 0) return defaults;
+
+      const mapaGuardado = new Map(guardado.map(item => [String(item.id), item]));
+      const resultado = defaults.map(def => {
+        const prev = mapaGuardado.get(def.id);
+        if (!prev) return def;
+        return {
+          ...def,
+          prefijo: prev.prefijo || def.prefijo,
+          descripcion: prev.descripcion || def.descripcion,
+          unidad: prev.unidad || def.unidad,
+          valorUnitario: prev.valorUnitario !== undefined ? Number(prev.valorUnitario) : def.valorUnitario,
+          ivaPct: prev.ivaPct !== undefined ? Number(prev.ivaPct) : def.ivaPct,
+          categoria: prev.categoria || def.categoria
+        };
+      });
+
+      guardado.forEach(item => {
+        if (item && item.origenTipo === 'custom') {
+          resultado.push({
+            id: String(item.id || `custom_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`),
+            origenTipo: 'custom',
+            origenClave: null,
+            origenIndice: null,
+            categoria: item.categoria || 'Personalizado',
+            prefijo: item.prefijo || obtenerPrefijo(item.descripcion || 'PRD'),
+            descripcion: item.descripcion || 'PRODUCTO PERSONALIZADO',
+            unidad: item.unidad || '94',
+            valorUnitario: Number(item.valorUnitario) || 0,
+            ivaPct: Number(item.ivaPct) || 0,
+            cantBase: Number(item.cantBase) || 10
+          });
+        }
+      });
+
+      return resultado;
+    }
+
+    function cargarDirectorioProductos() {
+      try {
+        const raw = localStorage.getItem(DIR_PRODUCTOS_STORAGE_KEY);
+        const parsed = raw ? JSON.parse(raw) : null;
+        directorioProductos = combinarDirectorioConDefault(parsed);
+      } catch (e) {
+        directorioProductos = construirDirectorioDefault();
+      }
+      aplicarDirectorioAPlantillas();
+      actualizarBadgeProductos();
+    }
+
+    async function sincronizarDirectorioHaciaSupabase(updatedAt) {
+      if (!supabaseClient) return;
+      try {
+        await supabaseClient.from('historial_facturas').upsert({
+          id: CONFIG_DIR_SUPABASE_ID,
+          user_email: EMAIL_AUTORIZADO,
+          fecha: new Date().toISOString().slice(0, 10),
+          nit: 'CONFIG',
+          cliente: 'DIRECTORIO PRODUCTOS',
+          total: directorioProductos.length,
+          datos: {
+            tipo: CONFIG_DIR_SUPABASE_ID,
+            updatedAt: updatedAt || Date.now(),
+            productos: directorioProductos
+          }
+        });
+      } catch (e) {
+        console.warn('Error sincronizando directorio de productos a Supabase:', e);
+      }
+    }
+
+    function guardarDirectorioProductos(omitirNube = false) {
+      const updatedAt = Date.now();
+      localStorage.setItem(DIR_PRODUCTOS_STORAGE_KEY, JSON.stringify(directorioProductos));
+      localStorage.setItem(DIR_PRODUCTOS_UPDATED_KEY, String(updatedAt));
+      aplicarDirectorioAPlantillas();
+      actualizarBadgeProductos();
+      if (!omitirNube) sincronizarDirectorioHaciaSupabase(updatedAt);
     }
 
 
@@ -977,6 +1458,23 @@ Santa Teresita, 18000000
           const idMap = new Set(historialGuardado.map(x => String(x.id)));
           let nuevos = 0;
           data.forEach(row => {
+            if (String(row.id) === CONFIG_DIR_SUPABASE_ID) {
+              if (row.datos && Array.isArray(row.datos.productos)) {
+                const cloudUpdated = Number(row.datos.updatedAt) || 0;
+                const localUpdated = Number(localStorage.getItem(DIR_PRODUCTOS_UPDATED_KEY) || 0);
+                if (cloudUpdated > localUpdated) {
+                  directorioProductos = combinarDirectorioConDefault(row.datos.productos);
+                  localStorage.setItem(DIR_PRODUCTOS_STORAGE_KEY, JSON.stringify(directorioProductos));
+                  localStorage.setItem(DIR_PRODUCTOS_UPDATED_KEY, String(cloudUpdated));
+                  aplicarDirectorioAPlantillas();
+                  actualizarBadgeProductos();
+                  if (document.getElementById('vista-productos')?.style.display !== 'none') {
+                    renderDirectorioProductos();
+                  }
+                }
+              }
+              return;
+            }
             const item = row.datos || { id: row.id, fecha: row.fecha, nit: row.nit, empresa: row.cliente, valor: row.total };
             if (!idMap.has(String(item.id))) {
               historialGuardado.push(item);
@@ -1105,6 +1603,7 @@ Santa Teresita, 18000000
       if (savedKey) document.getElementById('geminiApiKey').value = savedKey;
 
       verificarSesionActiva();
+      cargarDirectorioProductos();
       actualizarBadgeHistorial();
       listaPazYSalvos = [{
         fechaEmision: document.getElementById('pysFechaCert').value,
@@ -1120,10 +1619,11 @@ Santa Teresita, 18000000
     })();
 
     window.mostrarVista = function(vista) {
-      ['facturas', 'pazysalvo', 'historial', 'ia'].forEach(v => {
+      ['facturas', 'pazysalvo', 'productos', 'historial', 'ia'].forEach(v => {
         document.getElementById('vista-' + v).style.display = (v === vista) ? 'block' : 'none';
         document.getElementById('nav-' + v).classList.toggle('active', v === vista);
       });
+      if (vista === 'productos') renderDirectorioProductos();
       if (vista === 'historial') renderHistorial();
     };
 
@@ -1573,20 +2073,6 @@ Santa Teresita, 18000000
       ajustarAFin(fac, valRaw);
       return fac;
     }
-
-    // ================= RECALCULAR PROPORCIONAL CON ITEMS ACTIVOS =================
-    window.recalcularFacturaProporcional = function(fIdx) {
-      const fac = todasLasFacturas[fIdx];
-      if (!fac || !fac.granTotalExcel) {
-        alert('Esta factura no tiene un valor total objetivo registrado para recalcular.');
-        return;
-      }
-      const valRaw = fac.granTotalExcel;
-      ajustarAFin(fac, valRaw);
-      renderizarFacturas();
-      guardarFacturaEnHistorial(fac);
-      actualizarContadorHistorial();
-    };
 
     window.agregarFacturaProporcional = function() {
       const nit = document.getElementById('propNit').value.trim().replace(/[^0-9]/g, '');
@@ -2359,7 +2845,7 @@ function extraerFacturas(rows, origen) {
       let totalBaseActivos = 0;
       indicesActivos.forEach(idx => {
         const it = f.items[idx];
-        const baseRef = PLANTILLA_39_BASE.find(p => p.prefijo === it.prefijo && p.descripcion === it.descripcion) || { cantBase: 10 };
+        const baseRef = PLANTILLA_39_BASE.find(p => p.prefijo === it.prefijo && p.descripcion === it.descripcion) || { cantBase: it.cantBase || 10 };
         totalBaseActivos += calcularLinea(baseRef.cantBase, it.valorUnitario, it.ivaPct).total;
       });
 
@@ -2369,7 +2855,7 @@ function extraerFacturas(rows, origen) {
       // Escalar cantidades iniciales redondeadas a enteros
       indicesActivos.forEach(idx => {
         const it = f.items[idx];
-        const baseRef = PLANTILLA_39_BASE.find(p => p.prefijo === it.prefijo && p.descripcion === it.descripcion) || { cantBase: 10 };
+        const baseRef = PLANTILLA_39_BASE.find(p => p.prefijo === it.prefijo && p.descripcion === it.descripcion) || { cantBase: it.cantBase || 10 };
         it.cantidad = Math.max(1, Math.round(baseRef.cantBase * factor));
       });
 
@@ -2488,6 +2974,45 @@ function extraerFacturas(rows, origen) {
       renderFacturas();
     };
 
+    window.actualizarCampoItem = function(fIdx, iIdx, campo, valor) {
+      const f = todasLasFacturas[fIdx];
+      const it = f && f.items[iIdx];
+      if (!it) return;
+
+      if (campo === 'prefijo') {
+        const limpio = String(valor || '').trim().toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 6);
+        it.prefijo = limpio || obtenerPrefijo(it.descripcion);
+      } else if (campo === 'descripcion') {
+        const prevAuto = obtenerPrefijo(it.descripcion);
+        const nuevaDesc = limpiarDesc(valor);
+        if (nuevaDesc) {
+          it.descripcion = nuevaDesc;
+          if (!it.prefijo || it.prefijo === prevAuto) {
+            it.prefijo = obtenerPrefijo(nuevaDesc);
+          }
+        }
+      } else if (campo === 'unidad') {
+        it.unidad = String(valor || '94').trim().toUpperCase();
+      } else if (campo === 'valorUnitario') {
+        const n = Math.max(0, Math.round((Number(valor) || 0) * 100) / 100);
+        it.valorUnitario = n;
+      } else if (campo === 'ivaPct') {
+        it.ivaPct = normalizarIvaTarifa(valor);
+      }
+      renderFacturas();
+    };
+
+    function renderOpcionesUnidad(unidadActual) {
+      const u = String(unidadActual || '94').trim().toUpperCase();
+      const lista = UNIDADES_DIAN_CATALOGO.includes(u) ? UNIDADES_DIAN_CATALOGO : [u, ...UNIDADES_DIAN_CATALOGO];
+      return lista.map(cod => `<option value="${escapeHtml(cod)}" ${cod === u ? 'selected' : ''}>${escapeHtml(cod)}</option>`).join('');
+    }
+
+    function renderOpcionesIva(ivaActual) {
+      const pct = normalizarIvaTarifa(ivaActual);
+      return [0, 5, 16, 19].map(v => `<option value="${v}" ${v === pct ? 'selected' : ''}>${v}%</option>`).join('');
+    }
+
     function renderFacturas() {
       const cont = document.getElementById('contenedorFacturas');
       const barra = document.getElementById('barraAccionesFacturas');
@@ -2537,12 +3062,13 @@ function extraerFacturas(rows, origen) {
               <button type="button" class="btn-sec" onclick="descargarUnaFactura(${fIdx})" title="Descargar archivo CSV de esta asociación: ${f.cliente}">⬇ CSV (${obtenerNombreLimpioAsociacion(f)})</button> <button type="button" class="btn-danger" onclick="eliminarFactura(${fIdx})">🗑 Eliminar</button>
             </div>
           </div>
+          <div style="overflow-x:auto;">
           <table>
             <thead>
               <tr>
                 <th style="width:36px;">Inc.</th>
                 <th>Cód</th>
-                <th>Descripción Producto</th>
+                <th>Descripción Producto (Editable / Reemplazar)</th>
                 <th>Und</th>
                 <th class="num">Cantidad</th>
                 <th class="num">V. Unitario</th>
@@ -2555,24 +3081,522 @@ function extraerFacturas(rows, origen) {
 
         f.items.forEach((it, iIdx) => {
           const lin = calcularLinea(it.cantidad, it.valorUnitario, it.ivaPct);
-          html += `<tr style="${it.activo ? '' : 'opacity:0.4; text-decoration:line-through;'}">
+          html += `<tr style="${it.activo ? '' : 'opacity:0.45;'}">
             <td><input type="checkbox" ${it.activo ? 'checked' : ''} onchange="toggleItem(${fIdx}, ${iIdx}, this.checked)" /></td>
-            <td>${it.prefijo}</td>
-            <td>${it.descripcion}</td>
-            <td>${it.unidad}</td>
+            <td><input type="text" class="inline-code" maxlength="6" value="${escapeHtml(it.prefijo)}" onchange="actualizarCampoItem(${fIdx}, ${iIdx}, 'prefijo', this.value)" /></td>
+            <td>
+              <div style="display:flex; gap:4px; align-items:center;">
+                <input type="text" class="inline-input" value="${escapeHtml(it.descripcion)}" onchange="actualizarCampoItem(${fIdx}, ${iIdx}, 'descripcion', this.value)" />
+                <button type="button" class="btn-icon-sm" onclick="abrirSelectorProducto(${fIdx}, ${iIdx})" title="Cambiar por otro producto del Directorio">🔄</button>
+              </div>
+            </td>
+            <td><select class="inline-select" onchange="actualizarCampoItem(${fIdx}, ${iIdx}, 'unidad', this.value)">${renderOpcionesUnidad(it.unidad)}</select></td>
             <td class="num"><input type="number" step="1" min="1" class="qty-input" value="${it.cantidad}" onchange="cambiarCantidad(${fIdx}, ${iIdx}, this.value)" /></td>
-            <td class="num">$${it.valorUnitario.toLocaleString('es-CO', { maximumFractionDigits: 2 })}</td>
-            <td class="num">${it.ivaPct}%</td>
+            <td class="num"><input type="number" step="0.01" min="0" class="inline-price" value="${it.valorUnitario}" onchange="actualizarCampoItem(${fIdx}, ${iIdx}, 'valorUnitario', this.value)" /></td>
+            <td class="num"><select class="inline-select" onchange="actualizarCampoItem(${fIdx}, ${iIdx}, 'ivaPct', this.value)">${renderOpcionesIva(it.ivaPct)}</select></td>
             <td class="num">$${lin.base.toLocaleString('es-CO', { maximumFractionDigits: 2 })}</td>
             <td class="num"><strong>$${lin.total.toLocaleString('es-CO', { maximumFractionDigits: 2 })}</strong></td>
           </tr>`;
         });
-        html += `</tbody></table></div>`;
+        html += `</tbody></table></div>
+          <div style="margin-top:10px; padding-top:10px; border-top:1px dashed #e2e8f0; display:flex; gap:8px; justify-content:space-between; align-items:center; flex-wrap:wrap;">
+            <span style="font-size:11.5px; color:var(--muted);">💡 Puedes editar cualquier nombre, código, unidad, cantidad, precio o IVA directamente, o pulsar 🔄 para cambiarlo desde tu Directorio.</span>
+            <div style="display:flex; gap:8px; flex-wrap:wrap;">
+              <button type="button" class="btn-sec" style="font-size:12px; padding:6px 12px;" onclick="abrirSelectorProducto(${fIdx}, -1)">+ Agregar Producto del Directorio</button>
+              <button type="button" class="btn-sec" style="font-size:12px; padding:6px 12px;" onclick="mostrarVista('productos')">📦 Abrir Directorio de Productos</button>
+            </div>
+          </div>
+        </div>`;
       });
 
       document.getElementById('resumenLoteActual').textContent = `${todasLasFacturas.length} Factura(s) lista(s) — Gran Total: $${sumaGlobal.toLocaleString('es-CO', { maximumFractionDigits: 2 })}`;
       cont.innerHTML = html;
     }
+
+    // ================= CRUD, REEMPLAZO Y SELECTOR DEL DIRECTORIO DE PRODUCTOS =================
+    window.renderDirectorioProductos = function() {
+      const cont = document.getElementById('contenedorDirectorioProductos');
+      const resumen = document.getElementById('resumenDirectorioProductos');
+      if (!cont) return;
+
+      const q = (document.getElementById('buscarProductoDir')?.value || '').trim().toUpperCase();
+      const cat = document.getElementById('filtroCategoriaDir')?.value || '';
+
+      const filtrados = directorioProductos.filter(p => {
+        if (cat && p.categoria !== cat) return false;
+        if (!q) return true;
+        return (
+          (p.descripcion || '').toUpperCase().includes(q) ||
+          (p.prefijo || '').toUpperCase().includes(q) ||
+          (p.categoria || '').toUpperCase().includes(q) ||
+          (p.unidad || '').toUpperCase().includes(q)
+        );
+      });
+
+      const editadosCount = directorioProductos.filter(esProductoModificado).length;
+      const customCount = directorioProductos.filter(p => p.origenTipo === 'custom').length;
+      if (resumen) {
+        resumen.textContent = `Mostrando ${filtrados.length} de ${directorioProductos.length} productos · ${editadosCount} modificado(s) · ${customCount} personalizado(s)`;
+      }
+
+      if (!filtrados.length) {
+        cont.innerHTML = '<p style="color:var(--muted); padding:16px 0;">No hay productos que coincidan con tu búsqueda. Puedes crear uno nuevo con <strong>+ Nuevo Producto</strong>.</p>';
+        return;
+      }
+
+      let html = `<table>
+        <thead>
+          <tr>
+            <th>Canasta / Categoría</th>
+            <th>Cód</th>
+            <th>Descripción Producto</th>
+            <th>Und</th>
+            <th class="num">V. Unitario</th>
+            <th class="num">IVA %</th>
+            <th>Estado</th>
+            <th>Acciones</th>
+          </tr>
+        </thead><tbody>`;
+
+      filtrados.forEach(p => {
+        const modificado = esProductoModificado(p);
+        const esCustom = p.origenTipo === 'custom';
+        const estadoHtml = esCustom
+          ? '<span class="badge badge-custom">Personalizado</span>'
+          : (modificado ? `<span class="badge badge-edited" title="Original: ${escapeHtml(p.descripcionOriginal)}">Editado</span>` : '<span class="badge">Original</span>');
+
+        html += `<tr>
+          <td><span style="font-size:11.5px; font-weight:700; color:#475569;">${escapeHtml(p.categoria)}</span></td>
+          <td><strong>${escapeHtml(p.prefijo)}</strong></td>
+          <td>
+            <div style="font-weight:700;">${escapeHtml(p.descripcion)}</div>
+            ${modificado && p.descripcion !== p.descripcionOriginal ? `<div style="font-size:11px; color:var(--muted);">Antes: ${escapeHtml(p.descripcionOriginal)}</div>` : ''}
+          </td>
+          <td>${escapeHtml(p.unidad)}</td>
+          <td class="num">$${Number(p.valorUnitario || 0).toLocaleString('es-CO', { minimumFractionDigits: 0, maximumFractionDigits: 2 })}</td>
+          <td class="num">${Number(p.ivaPct || 0)}%</td>
+          <td>${estadoHtml}</td>
+          <td style="white-space:nowrap;">
+            <button type="button" class="btn-sec" style="padding:4px 9px; font-size:11.5px;" onclick="abrirModalEditarProducto('${escapeHtml(p.id)}')">✏ Editar</button>
+            <button type="button" class="btn-sec" style="padding:4px 9px; font-size:11.5px;" onclick="duplicarProductoDirectorio('${escapeHtml(p.id)}')" title="Crear una copia nueva basada en este producto">📄 Duplicar</button>
+            ${modificado ? `<button type="button" class="btn-sec" style="padding:4px 9px; font-size:11.5px; color:#92400e;" onclick="restaurarUnProducto('${escapeHtml(p.id)}')" title="Volver al original">↩</button>` : ''}
+            ${esCustom ? `<button type="button" class="btn-danger" style="padding:4px 9px; font-size:11.5px;" onclick="eliminarProductoDirectorio('${escapeHtml(p.id)}')">🗑</button>` : ''}
+          </td>
+        </tr>`;
+      });
+      html += '</tbody></table>';
+      cont.innerHTML = html;
+    };
+
+    window.abrirModalEditarProducto = function(prodId) {
+      const modal = document.getElementById('modalEditarProducto');
+      const titulo = document.getElementById('modalEditarProdTitulo');
+      const idInp = document.getElementById('prodEditId');
+      const prefInp = document.getElementById('prodEditPrefijo');
+      const descInp = document.getElementById('prodEditDescripcion');
+      const undSel = document.getElementById('prodEditUnidad');
+      const valInp = document.getElementById('prodEditValor');
+      const ivaSel = document.getElementById('prodEditIva');
+      const catSel = document.getElementById('prodEditCategoria');
+      const wrapAplicar = document.getElementById('wrapProdEditAplicarAbiertas');
+      const chkAplicar = document.getElementById('prodEditAplicarAbiertas');
+
+      prefInp.dataset.touched = '';
+      if (prodId) {
+        const p = directorioProductos.find(x => x.id === prodId);
+        if (!p) return;
+        titulo.textContent = '✏ Editar Producto del Directorio';
+        idInp.value = p.id;
+        prefInp.value = p.prefijo || '';
+        descInp.value = p.descripcion || '';
+        undSel.value = UNIDADES_DIAN_CATALOGO.includes(p.unidad) ? p.unidad : '94';
+        valInp.value = p.valorUnitario || 0;
+        ivaSel.value = String(normalizarIvaTarifa(p.ivaPct || 0));
+        catSel.value = p.categoria || 'Personalizado';
+        catSel.disabled = p.origenTipo !== 'custom';
+        wrapAplicar.style.display = 'flex';
+        chkAplicar.checked = true;
+      } else {
+        titulo.textContent = '➕ Nuevo Producto en Directorio';
+        idInp.value = '';
+        prefInp.value = '';
+        descInp.value = '';
+        undSel.value = '94';
+        valInp.value = '';
+        ivaSel.value = '0';
+        catSel.value = 'Personalizado';
+        catSel.disabled = false;
+        wrapAplicar.style.display = 'none';
+      }
+      prefInp.oninput = () => { prefInp.dataset.touched = '1'; };
+      modal.style.display = 'flex';
+      setTimeout(() => descInp.focus(), 50);
+    };
+
+    window.cerrarModalEditarProducto = function() {
+      document.getElementById('modalEditarProducto').style.display = 'none';
+    };
+
+    function normalizarTextoComparacion(txt) {
+      return String(txt || '').toUpperCase().replace(/[.,;:()]/g, '').replace(/\s+/g, ' ').trim();
+    }
+
+    window.guardarProductoDirectorio = function() {
+      const id = document.getElementById('prodEditId').value.trim();
+      const desc = limpiarDesc(document.getElementById('prodEditDescripcion').value);
+      if (!desc) { alert('Ingresa el nombre o descripción del producto.'); return; }
+      const prefRaw = document.getElementById('prodEditPrefijo').value.trim().toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 6);
+      const pref = prefRaw || obtenerPrefijo(desc);
+      const und = document.getElementById('prodEditUnidad').value || '94';
+      const val = Math.max(0, Math.round((Number(document.getElementById('prodEditValor').value) || 0) * 100) / 100);
+      const iva = normalizarIvaTarifa(document.getElementById('prodEditIva').value);
+      const cat = document.getElementById('prodEditCategoria').value || 'Personalizado';
+      const aplicarAbiertas = document.getElementById('prodEditAplicarAbiertas').checked;
+
+      if (id) {
+        const p = directorioProductos.find(x => x.id === id);
+        if (!p) return;
+        const oldDescNorm = normalizarTextoComparacion(p.descripcion);
+        p.prefijo = pref;
+        p.descripcion = desc;
+        p.unidad = und;
+        p.valorUnitario = val;
+        p.ivaPct = iva;
+        if (p.origenTipo === 'custom') p.categoria = cat;
+
+        if (aplicarAbiertas && todasLasFacturas.length > 0) {
+          let actualizados = 0;
+          todasLasFacturas.forEach(fac => {
+            fac.items.forEach(it => {
+              if (normalizarTextoComparacion(it.descripcion) === oldDescNorm) {
+                it.prefijo = pref;
+                it.descripcion = desc;
+                it.unidad = und;
+                it.valorUnitario = val;
+                it.ivaPct = iva;
+                actualizados++;
+              }
+            });
+          });
+          if (actualizados > 0) renderFacturas();
+        }
+      } else {
+        directorioProductos.unshift({
+          id: `custom_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
+          origenTipo: 'custom',
+          origenClave: null,
+          origenIndice: null,
+          categoria: cat,
+          prefijo: pref,
+          descripcion: desc,
+          unidad: und,
+          valorUnitario: val,
+          ivaPct: iva,
+          cantBase: 10
+        });
+      }
+
+      guardarDirectorioProductos();
+      cerrarModalEditarProducto();
+      renderDirectorioProductos();
+    };
+
+    window.duplicarProductoDirectorio = function(prodId) {
+      const p = directorioProductos.find(x => x.id === prodId);
+      if (!p) return;
+      abrirModalEditarProducto(null);
+      document.getElementById('modalEditarProdTitulo').textContent = '📄 Duplicar como Nuevo Producto';
+      document.getElementById('prodEditPrefijo').value = p.prefijo || '';
+      document.getElementById('prodEditPrefijo').dataset.touched = '1';
+      document.getElementById('prodEditDescripcion').value = p.descripcion || '';
+      document.getElementById('prodEditUnidad').value = UNIDADES_DIAN_CATALOGO.includes(p.unidad) ? p.unidad : '94';
+      document.getElementById('prodEditValor').value = p.valorUnitario || 0;
+      document.getElementById('prodEditIva').value = String(normalizarIvaTarifa(p.ivaPct || 0));
+      document.getElementById('prodEditCategoria').value = 'Personalizado';
+    };
+
+    window.restaurarUnProducto = function(prodId) {
+      const p = directorioProductos.find(x => x.id === prodId);
+      if (!p || p.origenTipo === 'custom') return;
+      p.prefijo = p.prefijoOriginal;
+      p.descripcion = p.descripcionOriginal;
+      p.unidad = p.unidadOriginal;
+      p.valorUnitario = Number(p.valorUnitarioOriginal) || 0;
+      p.ivaPct = Number(p.ivaPctOriginal) || 0;
+      guardarDirectorioProductos();
+      renderDirectorioProductos();
+    };
+
+    window.eliminarProductoDirectorio = function(prodId) {
+      const p = directorioProductos.find(x => x.id === prodId);
+      if (!p || p.origenTipo !== 'custom') return;
+      if (!confirm(`¿Eliminar "${p.descripcion}" del directorio?`)) return;
+      directorioProductos = directorioProductos.filter(x => x.id !== prodId);
+      guardarDirectorioProductos();
+      renderDirectorioProductos();
+    };
+
+    window.restaurarDirectorioProductosOriginal = function() {
+      if (!confirm('¿Restaurar todos los nombres, códigos, unidades y precios originales de las canastas? Se mantendrán tus productos personalizados si quieres, o usa Editar para cambiarlos.')) return;
+      const customs = directorioProductos.filter(p => p.origenTipo === 'custom');
+      directorioProductos = [...construirDirectorioDefault(), ...customs];
+      guardarDirectorioProductos();
+      renderDirectorioProductos();
+    };
+
+    window.abrirModalReemplazoMasivo = function() {
+      document.getElementById('repBuscarTexto').value = '';
+      document.getElementById('repNuevoNombre').value = '';
+      document.getElementById('repNuevoPrefijo').value = '';
+      document.getElementById('repNuevaUnidad').value = '';
+      document.getElementById('repNuevoValor').value = '';
+      document.getElementById('repNuevoIva').value = '';
+      document.getElementById('repAplicarAbiertas').checked = true;
+      actualizarPreviewReemplazoMasivo();
+      document.getElementById('modalReemplazoMasivo').style.display = 'flex';
+      setTimeout(() => document.getElementById('repBuscarTexto').focus(), 50);
+    };
+
+    window.cerrarModalReemplazoMasivo = function() {
+      document.getElementById('modalReemplazoMasivo').style.display = 'none';
+    };
+
+    window.actualizarPreviewReemplazoMasivo = function() {
+      const q = (document.getElementById('repBuscarTexto').value || '').trim().toUpperCase();
+      const box = document.getElementById('repPreviewLista');
+      if (!q) {
+        box.innerHTML = '<div style="color:var(--muted);">Escribe parte del nombre que quieres reemplazar (ej: <strong>LECHE</strong> o <strong>200ML</strong>).</div>';
+        return;
+      }
+      const matches = directorioProductos.filter(p => (p.descripcion || '').toUpperCase().includes(q));
+      if (!matches.length) {
+        box.innerHTML = '<div style="color:var(--muted);">No se encontraron productos con ese texto.</div>';
+        return;
+      }
+      box.innerHTML = matches.map(p => `
+        <label style="display:flex; align-items:center; gap:8px; padding:5px 6px; border-bottom:1px solid #e2e8f0; margin:0; font-weight:500; cursor:pointer;">
+          <input type="checkbox" class="rep-item-chk" value="${escapeHtml(p.id)}" checked style="width:auto;" />
+          <span class="badge">${escapeHtml(p.categoria)}</span>
+          <strong>${escapeHtml(p.prefijo)}</strong>
+          <span>${escapeHtml(p.descripcion)}</span>
+          <span style="color:var(--muted); margin-left:auto;">${escapeHtml(p.unidad)} · $${Number(p.valorUnitario).toLocaleString('es-CO')} · IVA ${p.ivaPct}%</span>
+        </label>
+      `).join('');
+    };
+
+    window.ejecutarReemplazoMasivo = function() {
+      const nuevoNombre = limpiarDesc(document.getElementById('repNuevoNombre').value);
+      if (!nuevoNombre) { alert('Escribe el nuevo nombre / descripción que quieres asignar.'); return; }
+
+      const chks = [...document.querySelectorAll('.rep-item-chk:checked')];
+      if (!chks.length) { alert('Selecciona al menos un producto coincidente de la lista.'); return; }
+
+      const nuevoPref = document.getElementById('repNuevoPrefijo').value.trim().toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 6);
+      const nuevaUnd = document.getElementById('repNuevaUnidad').value;
+      const nuevoValRaw = document.getElementById('repNuevoValor').value.trim();
+      const nuevoIvaRaw = document.getElementById('repNuevoIva').value;
+      const aplicarAbiertas = document.getElementById('repAplicarAbiertas').checked;
+
+      const idsSeleccionados = new Set(chks.map(c => c.value));
+      const oldDescsNorm = new Set();
+
+      directorioProductos.forEach(p => {
+        if (!idsSeleccionados.has(p.id)) return;
+        oldDescsNorm.add(normalizarTextoComparacion(p.descripcion));
+        p.descripcion = nuevoNombre;
+        p.prefijo = nuevoPref || obtenerPrefijo(nuevoNombre);
+        if (nuevaUnd) p.unidad = nuevaUnd;
+        if (nuevoValRaw !== '') p.valorUnitario = Math.max(0, Math.round((Number(nuevoValRaw) || 0) * 100) / 100);
+        if (nuevoIvaRaw !== '') p.ivaPct = normalizarIvaTarifa(nuevoIvaRaw);
+      });
+
+      if (aplicarAbiertas && todasLasFacturas.length > 0) {
+        todasLasFacturas.forEach(fac => {
+          fac.items.forEach(it => {
+            if (oldDescsNorm.has(normalizarTextoComparacion(it.descripcion))) {
+              it.descripcion = nuevoNombre;
+              it.prefijo = nuevoPref || obtenerPrefijo(nuevoNombre);
+              if (nuevaUnd) it.unidad = nuevaUnd;
+              if (nuevoValRaw !== '') it.valorUnitario = Math.max(0, Math.round((Number(nuevoValRaw) || 0) * 100) / 100);
+              if (nuevoIvaRaw !== '') it.ivaPct = normalizarIvaTarifa(nuevoIvaRaw);
+            }
+          });
+        });
+        renderFacturas();
+      }
+
+      guardarDirectorioProductos();
+      cerrarModalReemplazoMasivo();
+      renderDirectorioProductos();
+      alert(`¡Listo! Se actualizaron ${idsSeleccionados.size} producto(s) a "${nuevoNombre}".`);
+    };
+
+    window.exportarDirectorioProductosJSON = function() {
+      const blob = new Blob([JSON.stringify(directorioProductos, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `Directorio_Productos_LGC_${new Date().toISOString().slice(0, 10)}.json`;
+      a.click();
+      URL.revokeObjectURL(url);
+    };
+
+    window.importarDirectorioProductosJSON = async function(e) {
+      const f = e.target.files[0];
+      if (!f) return;
+      try {
+        const txt = await f.text();
+        const data = JSON.parse(txt);
+        if (!Array.isArray(data)) throw new Error('El archivo JSON no contiene una lista de productos válida.');
+        directorioProductos = combinarDirectorioConDefault(data);
+        guardarDirectorioProductos();
+        renderDirectorioProductos();
+        alert(`Se importaron y sincronizaron ${directorioProductos.length} productos en tu Directorio.`);
+      } catch (err) {
+        alert('Error al importar el directorio: ' + err.message);
+      } finally {
+        e.target.value = '';
+      }
+    };
+
+    let selectorCtx = { fIdx: -1, iIdx: -1 };
+
+    window.abrirSelectorProducto = function(fIdx, iIdx) {
+      const fac = todasLasFacturas[fIdx];
+      if (!fac) return;
+      selectorCtx = { fIdx, iIdx };
+
+      actualizarSelectsCategoriasDirectorio();
+      const titulo = document.getElementById('selProdTitulo');
+      const actualDiv = document.getElementById('selProdActual');
+      const wrapCons = document.getElementById('wrapSelConservarPrecio');
+      const chkCons = document.getElementById('selProdConservarPrecio');
+
+      document.getElementById('selProdBuscar').value = '';
+      document.getElementById('selNewDesc').value = '';
+      document.getElementById('selNewPref').value = '';
+      document.getElementById('selNewValor').value = '';
+
+      if (iIdx >= 0 && fac.items[iIdx]) {
+        const it = fac.items[iIdx];
+        titulo.textContent = `🔄 Reemplazar producto en Factura #${fIdx + 1}`;
+        actualDiv.style.display = 'block';
+        actualDiv.innerHTML = `Línea actual: <strong>${escapeHtml(it.prefijo)} · ${escapeHtml(it.descripcion)}</strong> (${escapeHtml(it.unidad)} · Cant: ${it.cantidad} · $${Number(it.valorUnitario).toLocaleString('es-CO')} · IVA ${it.ivaPct}%)`;
+        wrapCons.style.display = 'inline-flex';
+        chkCons.checked = false;
+        document.getElementById('selNewValor').value = it.valorUnitario || '';
+        document.getElementById('selNewUnd').value = UNIDADES_DIAN_CATALOGO.includes(it.unidad) ? it.unidad : '94';
+        document.getElementById('selNewIva').value = String(normalizarIvaTarifa(it.ivaPct || 0));
+      } else {
+        titulo.textContent = `➕ Agregar producto a Factura #${fIdx + 1}`;
+        actualDiv.style.display = 'none';
+        wrapCons.style.display = 'none';
+        chkCons.checked = false;
+      }
+
+      renderSelectorProducto();
+      document.getElementById('modalSelectorProducto').style.display = 'flex';
+      setTimeout(() => document.getElementById('selProdBuscar').focus(), 50);
+    };
+
+    window.cerrarModalSelectorProducto = function() {
+      document.getElementById('modalSelectorProducto').style.display = 'none';
+    };
+
+    window.renderSelectorProducto = function() {
+      const box = document.getElementById('selProdResultados');
+      if (!box) return;
+      const q = (document.getElementById('selProdBuscar').value || '').trim().toUpperCase();
+      const cat = document.getElementById('selProdCategoria').value || '';
+
+      const filtrados = directorioProductos.filter(p => {
+        if (cat && p.categoria !== cat) return false;
+        if (!q) return true;
+        return (
+          (p.descripcion || '').toUpperCase().includes(q) ||
+          (p.prefijo || '').toUpperCase().includes(q) ||
+          (p.categoria || '').toUpperCase().includes(q)
+        );
+      });
+
+      if (!filtrados.length) {
+        box.innerHTML = '<div style="padding:14px; color:var(--muted); font-size:12.5px;">No hay coincidencias. Créalo abajo en un segundo y se guardará en tu Directorio.</div>';
+        return;
+      }
+
+      box.innerHTML = filtrados.slice(0, 120).map(p => `
+        <div style="display:flex; justify-content:space-between; align-items:center; gap:10px; padding:8px 12px; border-bottom:1px solid #f1f5f9; font-size:12.5px;">
+          <div>
+            <span class="badge" style="margin-right:6px;">${escapeHtml(p.categoria)}</span>
+            <strong>${escapeHtml(p.prefijo)}</strong> · <strong>${escapeHtml(p.descripcion)}</strong>
+            <div style="font-size:11.5px; color:var(--muted); margin-top:2px;">
+              Und: ${escapeHtml(p.unidad)} · V. Unitario: $${Number(p.valorUnitario).toLocaleString('es-CO', { maximumFractionDigits: 2 })} · IVA: ${p.ivaPct}%
+            </div>
+          </div>
+          <button type="button" class="btn-ok" style="padding:5px 12px; font-size:12px; white-space:nowrap;" onclick="seleccionarProductoParaFactura('${escapeHtml(p.id)}')">Seleccionar</button>
+        </div>
+      `).join('');
+    };
+
+    window.seleccionarProductoParaFactura = function(prodId) {
+      const fac = todasLasFacturas[selectorCtx.fIdx];
+      const prod = directorioProductos.find(x => x.id === prodId);
+      if (!fac || !prod) return;
+
+      const conservarPrecio = document.getElementById('selProdConservarPrecio').checked;
+      if (selectorCtx.iIdx >= 0 && fac.items[selectorCtx.iIdx]) {
+        const it = fac.items[selectorCtx.iIdx];
+        it.activo = true;
+        it.prefijo = prod.prefijo;
+        it.descripcion = prod.descripcion;
+        it.unidad = prod.unidad;
+        if (!conservarPrecio) {
+          it.valorUnitario = Number(prod.valorUnitario) || 0;
+          it.ivaPct = Number(prod.ivaPct) || 0;
+        }
+      } else {
+        fac.items.push({
+          activo: true,
+          prefijo: prod.prefijo,
+          descripcion: prod.descripcion,
+          unidad: prod.unidad,
+          cantidad: 1,
+          cantBase: prod.cantBase || 10,
+          valorUnitario: Number(prod.valorUnitario) || 0,
+          ivaPct: Number(prod.ivaPct) || 0
+        });
+      }
+
+      cerrarModalSelectorProducto();
+      renderFacturas();
+    };
+
+    window.crearYUsarProductoEnFactura = function() {
+      const desc = limpiarDesc(document.getElementById('selNewDesc').value);
+      if (!desc) { alert('Escribe la descripción del nuevo producto.'); return; }
+      const prefRaw = document.getElementById('selNewPref').value.trim().toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 6);
+      const pref = prefRaw || obtenerPrefijo(desc);
+      const und = document.getElementById('selNewUnd').value || '94';
+      const val = Math.max(0, Math.round((Number(document.getElementById('selNewValor').value) || 0) * 100) / 100);
+      const iva = normalizarIvaTarifa(document.getElementById('selNewIva').value);
+
+      const nuevo = {
+        id: `custom_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
+        origenTipo: 'custom',
+        origenClave: null,
+        origenIndice: null,
+        categoria: 'Personalizado',
+        prefijo: pref,
+        descripcion: desc,
+        unidad: und,
+        valorUnitario: val,
+        ivaPct: iva,
+        cantBase: 10
+      };
+      directorioProductos.unshift(nuevo);
+      guardarDirectorioProductos();
+      seleccionarProductoParaFactura(nuevo.id);
+    };
 
     // --- ENVIAR FACTURAS A PAZ Y SALVO EN 1 CLIC ---
     window.enviarLoteAPazYSalvo = function() {
