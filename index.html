@@ -579,7 +579,7 @@ Santa Teresita, 18000000
               <option value="refrigerios_lumed">🥤 Refrigerios LUMED (Leche, Huevos, Pan)</option>
               <option value="refrigerios_base">🥤 Refrigerios General (Bebida láctea, Panadería, Fruta, Huevo)</option>
               <option value="rpp">📦 RPP Faca Anny / Los Ositos (113 Paquetes: Arroz, Leche, Arepa, Spaghetti, Arverja, Huevos)</option>
-              <option value="cosecha_faca_anny">🌾 Cosecha Faca Anny / Los Ositos (42 Ítems - Sin Fruver)</option>
+              <option value="cosecha_faca_anny">🌾 Cosecha Faca Anny / Los Ositos (42 Ítems Excel + Precios LC1113 - Sin Fruver)</option>
                 <option value="rpp_sin_barrera">📦 RPP Sin Barrera Chocontá (12 Paquetes - 21 Ítems con Transporte y Empaques)</option>
             </select>
           </div>
@@ -924,48 +924,52 @@ Santa Teresita, 18000000
         { prefijo: 'MAN', descripcion: 'MANZANA', unidad: 'KGM', valorUnitario: 2047.30, ivaPct: 0, pesoRelativo: 0.10, cantBase: 60 }
       ],
       'cosecha_faca_anny': [
-        { prefijo: 'ACE', descripcion: 'ACEITE', unidad: 'LTR', valorUnitario: 8827.06, ivaPct: 19, cantBase: 20 },
-        { prefijo: 'ARR', descripcion: 'ARROZ', unidad: 'KGM', valorUnitario: 2900, ivaPct: 0, cantBase: 53 },
-        { prefijo: 'AZU', descripcion: 'AZUCAR', unidad: 'KGM', valorUnitario: 2675.73, ivaPct: 5, cantBase: 15 },
-        { prefijo: 'PAN', descripcion: 'PANELA', unidad: 'KGM', valorUnitario: 4790.47, ivaPct: 0, cantBase: 4 },
+        // GRANOS (21 ítems; Avena = 0 excluida)
+        { prefijo: 'ACE', descripcion: 'ACEITE', unidad: 'LTR', valorUnitario: 10504.2, ivaPct: 19, cantBase: 18 },
+        { prefijo: 'ARR', descripcion: 'ARROZ', unidad: 'LBR', valorUnitario: 2900, ivaPct: 0, cantBase: 97 },
+        { prefijo: 'AZU', descripcion: 'AZUCAR', unidad: 'LBR', valorUnitario: 2809.52, ivaPct: 5, cantBase: 27 },
+        { prefijo: 'PAN', descripcion: 'PANELA', unidad: '94', valorUnitario: 4800, ivaPct: 0, cantBase: 8 },
         { prefijo: 'BOC', descripcion: 'BOCADILLO', unidad: '94', valorUnitario: 3400, ivaPct: 0, cantBase: 4 },
-        { prefijo: 'CAN', descripcion: 'CANELA', unidad: 'PA', valorUnitario: 2689.08, ivaPct: 19, cantBase: 17 },
-        { prefijo: 'CHO', descripcion: 'CHOCOLATE', unidad: 'KGM', valorUnitario: 8752.84, ivaPct: 5, cantBase: 4 },
-        { prefijo: 'FRI', descripcion: 'FRIJOL', unidad: 'KGM', valorUnitario: 11500, ivaPct: 0, cantBase: 7 },
-        { prefijo: 'GAL', descripcion: 'GALLETA SALTIN', unidad: 'PA', valorUnitario: 5798.32, ivaPct: 19, cantBase: 30 },
-        { prefijo: 'GAL', descripcion: 'GALLETA DE LECHE', unidad: 'PA', valorUnitario: 5294.12, ivaPct: 19, cantBase: 14 },
-        { prefijo: 'GAL', descripcion: 'GALLETA DULCE', unidad: 'PA', valorUnitario: 7058.82, ivaPct: 19, cantBase: 10 },
-        { prefijo: 'HAR', descripcion: 'HARINA DE MAIZ', unidad: 'KGM', valorUnitario: 4444.44, ivaPct: 5, cantBase: 7 },
-        { prefijo: 'HAR', descripcion: 'HARINA DE TRIGO', unidad: 'KGM', valorUnitario: 4263.04, ivaPct: 5, cantBase: 4 },
-        { prefijo: 'LEN', descripcion: 'LENTEJA', unidad: 'KGM', valorUnitario: 5200, ivaPct: 0, cantBase: 7 },
+        { prefijo: 'CAN', descripcion: 'CANELA', unidad: 'PA', valorUnitario: 2689.08, ivaPct: 19, cantBase: 16 },
+        { prefijo: 'CHO', descripcion: 'CHOCOLATE', unidad: '94', valorUnitario: 9190.48, ivaPct: 5, cantBase: 6 },
+        { prefijo: 'FRI', descripcion: 'FRIJOL', unidad: 'LBR', valorUnitario: 11500, ivaPct: 0, cantBase: 12 },
+        { prefijo: 'GAL', descripcion: 'GALLETA SALTIN', unidad: 'PA', valorUnitario: 5798.32, ivaPct: 19, cantBase: 27 },
+        { prefijo: 'GAL', descripcion: 'GALLETA DE LECHE', unidad: 'PA', valorUnitario: 5294.12, ivaPct: 19, cantBase: 12 },
+        { prefijo: 'GAL', descripcion: 'GALLETA DULCE', unidad: 'PA', valorUnitario: 7058.82, ivaPct: 19, cantBase: 9 },
+        { prefijo: 'HAR', descripcion: 'HARINA DE MAIZ', unidad: 'LBR', valorUnitario: 4666.67, ivaPct: 5, cantBase: 12 },
+        { prefijo: 'HAR', descripcion: 'HARINA DE TRIGO', unidad: 'LBR', valorUnitario: 4476.19, ivaPct: 5, cantBase: 7 },
+        { prefijo: 'LEN', descripcion: 'LENTEJA', unidad: 'LBR', valorUnitario: 5200, ivaPct: 0, cantBase: 12 },
         { prefijo: 'MAR', descripcion: 'MARGARINA', unidad: 'KGM', valorUnitario: 2100.84, ivaPct: 19, cantBase: 5 },
         { prefijo: 'MAY', descripcion: 'MAYONESA', unidad: '94', valorUnitario: 1848.74, ivaPct: 19, cantBase: 1 },
-        { prefijo: 'SPA', descripcion: 'SPAGUETTI', unidad: 'PA', valorUnitario: 3038.54, ivaPct: 5, cantBase: 26 },
-        { prefijo: 'PAS', descripcion: 'PASTA ALIMENTICIA', unidad: 'PA', valorUnitario: 2161.45, ivaPct: 5, cantBase: 13 },
-        { prefijo: 'FID', descripcion: 'FIDEOS CABELLO DE ANGEL', unidad: 'PA', valorUnitario: 2222.22, ivaPct: 5, cantBase: 8 },
+        { prefijo: 'SPA', descripcion: 'SPAGUETTI', unidad: 'PA', valorUnitario: 3190.47, ivaPct: 5, cantBase: 24 },
+        { prefijo: 'PAS', descripcion: 'PASTA ALIMENTICIA', unidad: 'PA', valorUnitario: 2269.52, ivaPct: 5, cantBase: 12 },
+        { prefijo: 'FID', descripcion: 'FIDEOS CABELLO DE ANGEL', unidad: 'PA', valorUnitario: 2333.33, ivaPct: 5, cantBase: 8 },
         { prefijo: 'COL', descripcion: 'COLOR', unidad: 'PA', valorUnitario: 1900, ivaPct: 0, cantBase: 4 },
-        { prefijo: 'SAL', descripcion: 'SAL', unidad: 'KGM', valorUnitario: 1528, ivaPct: 0, cantBase: 4 },
-        { prefijo: 'LEC', descripcion: 'LECHE UHT LARGA VIDA', unidad: 'LTR', valorUnitario: 7420, ivaPct: 0, cantBase: 503 },
-        { prefijo: 'QUE', descripcion: 'QUESO DOBLE CREMA TAJADO', unidad: 'KGM', valorUnitario: 18900, ivaPct: 0, cantBase: 28 },
-        { prefijo: 'KUM', descripcion: 'KUMIS', unidad: 'LTR', valorUnitario: 765.70, ivaPct: 19, cantBase: 18 },
-        { prefijo: 'YOG', descripcion: 'YOGURTH', unidad: 'LTR', valorUnitario: 13764.80, ivaPct: 19, cantBase: 18 },
-        { prefijo: 'CRE', descripcion: 'CREMA DE LECHE', unidad: 'PA', valorUnitario: 3067.23, ivaPct: 19, cantBase: 2 },
-        { prefijo: 'HUE', descripcion: 'HUEVOS', unidad: '94', valorUnitario: 750, ivaPct: 0, cantBase: 1234 },
-        { prefijo: 'CAR', descripcion: 'CARNE DE POLLO', unidad: 'KGM', valorUnitario: 24800, ivaPct: 0, cantBase: 49 },
-        { prefijo: 'CAR', descripcion: 'CARNE DE RES', unidad: 'KGM', valorUnitario: 31900, ivaPct: 0, cantBase: 29 },
-        { prefijo: 'HIG', descripcion: 'HIGADO DE RES', unidad: 'KGM', valorUnitario: 25100, ivaPct: 0, cantBase: 11 },
-        { prefijo: 'CAR', descripcion: 'CARNE MOLIDA', unidad: 'KGM', valorUnitario: 21900, ivaPct: 0, cantBase: 17 },
-        { prefijo: 'MOJ', descripcion: 'MOJICON', unidad: '94', valorUnitario: 390, ivaPct: 0, cantBase: 462 },
-        { prefijo: 'PAN', descripcion: 'PAN TAJADO', unidad: 'PA', valorUnitario: 4600, ivaPct: 0, cantBase: 26 },
-        { prefijo: 'MAN', descripcion: 'MANTECADA', unidad: '94', valorUnitario: 650, ivaPct: 0, cantBase: 232 },
-        { prefijo: 'TOS', descripcion: 'TOSTADA', unidad: 'PA', valorUnitario: 3900, ivaPct: 0, cantBase: 15 },
-        { prefijo: 'PAN', descripcion: 'PAN BLANCO', unidad: '94', valorUnitario: 390, ivaPct: 0, cantBase: 230 },
-        { prefijo: 'PAN', descripcion: 'PAN DULCE', unidad: '94', valorUnitario: 390, ivaPct: 0, cantBase: 114 },
-        { prefijo: 'PAN', descripcion: 'PAN QUESO', unidad: '94', valorUnitario: 390, ivaPct: 0, cantBase: 114 },
-        { prefijo: 'MOG', descripcion: 'MOGOLLA', unidad: '94', valorUnitario: 390, ivaPct: 0, cantBase: 116 },
-        { prefijo: 'TOR', descripcion: 'TORTA', unidad: '94', valorUnitario: 390, ivaPct: 0, cantBase: 114 },
-        { prefijo: 'PAN', descripcion: 'PAN INTEGRAL', unidad: '94', valorUnitario: 390, ivaPct: 0, cantBase: 114 },
-        { prefijo: 'PAN', descripcion: 'PAN BLANDITO', unidad: '94', valorUnitario: 390, ivaPct: 0, cantBase: 232 }
+        { prefijo: 'SAL', descripcion: 'SAL', unidad: 'LBR', valorUnitario: 1528, ivaPct: 0, cantBase: 6 },
+        // LACTEOS (5 ítems)
+        { prefijo: 'LEC', descripcion: 'LECHE UHT LARGA VIDA', unidad: 'LTR', valorUnitario: 8100, ivaPct: 0, cantBase: 461 },
+        { prefijo: 'QUE', descripcion: 'QUESO DOBLE CREMA TAJADO', unidad: 'KGM', valorUnitario: 18900, ivaPct: 0, cantBase: 26 },
+        { prefijo: 'KUM', descripcion: 'KUMIS', unidad: 'LTR', valorUnitario: 765.7, ivaPct: 19, cantBase: 17 },
+        { prefijo: 'YOG', descripcion: 'YOGURTH', unidad: 'LTR', valorUnitario: 16383.2, ivaPct: 19, cantBase: 16 },
+        { prefijo: 'CRE', descripcion: 'CREMA DE LECHE', unidad: 'PA', valorUnitario: 3067.23, ivaPct: 19, cantBase: 1 },
+        // CARNES (5 ítems)
+        { prefijo: 'HUE', descripcion: 'HUEVOS', unidad: '94', valorUnitario: 750, ivaPct: 0, cantBase: 1132 },
+        { prefijo: 'CAR', descripcion: 'CARNE DE POLLO', unidad: 'KGM', valorUnitario: 24800, ivaPct: 0, cantBase: 45 },
+        { prefijo: 'CAR', descripcion: 'CARNE DE RES MAGRA', unidad: 'KGM', valorUnitario: 31900, ivaPct: 0, cantBase: 27 },
+        { prefijo: 'HIG', descripcion: 'HIGADO DE RES', unidad: 'KGM', valorUnitario: 25100, ivaPct: 0, cantBase: 10 },
+        { prefijo: 'CAR', descripcion: 'CARNE MOLIDA', unidad: 'KGM', valorUnitario: 25500, ivaPct: 0, cantBase: 16 },
+        // PANES (11 ítems)
+        { prefijo: 'MOJ', descripcion: 'MOJICON', unidad: '94', valorUnitario: 390, ivaPct: 0, cantBase: 422 },
+        { prefijo: 'PAN', descripcion: 'PAN TAJADO', unidad: 'PA', valorUnitario: 4600, ivaPct: 0, cantBase: 24 },
+        { prefijo: 'MAN', descripcion: 'MANTECADA', unidad: '94', valorUnitario: 650, ivaPct: 0, cantBase: 213 },
+        { prefijo: 'TOS', descripcion: 'TOSTADA', unidad: 'PA', valorUnitario: 3900, ivaPct: 0, cantBase: 14 },
+        { prefijo: 'PAN', descripcion: 'PAN BLANCO', unidad: '94', valorUnitario: 390, ivaPct: 0, cantBase: 211 },
+        { prefijo: 'PAN', descripcion: 'PAN DULCE', unidad: '94', valorUnitario: 390, ivaPct: 0, cantBase: 104 },
+        { prefijo: 'PAN', descripcion: 'PAN QUESO', unidad: '94', valorUnitario: 390, ivaPct: 0, cantBase: 104 },
+        { prefijo: 'MOG', descripcion: 'MOGOLLA', unidad: '94', valorUnitario: 390, ivaPct: 0, cantBase: 106 },
+        { prefijo: 'TOR', descripcion: 'TORTA', unidad: '94', valorUnitario: 650, ivaPct: 0, cantBase: 104 },
+        { prefijo: 'PAN', descripcion: 'PAN INTEGRAL', unidad: '94', valorUnitario: 390, ivaPct: 0, cantBase: 104 },
+        { prefijo: 'PAN', descripcion: 'PAN BLANDITO', unidad: '94', valorUnitario: 390, ivaPct: 0, cantBase: 213 }
       ]
     };
     // ================= CATÁLOGO HISTÓRICO FAMIS (Precios Oficiales de Facturas Previas LC873 / Sin Barrera) =================
@@ -1317,7 +1321,7 @@ Santa Teresita, 18000000
       } else if (nit === '800136100' || nomUpper.includes('OSITOS') || nomUpper.includes('FACA')) {
         select.value = 'cosecha_faca_anny';
         if (infoBadge) {
-          infoBadge.textContent = '🌾 Perfil detectado para Asociación Los Ositos (Faca Anny): Cosecha 42 Ítems (Sin Fruver) — también tienes RPP en el menú';
+          infoBadge.textContent = '🌾 Perfil detectado para Asociación Los Ositos (Faca Anny): Cosecha 42 Ítems Excel + Precios LC1113 (Sin Fruver) — también tienes RPP en el menú';
           infoBadge.style.display = 'block';
         }
       } else if (nit === '901753677' || nomUpper.includes('APOSENTO')) {
@@ -2073,7 +2077,7 @@ Santa Teresita, 18000000
         origenTexto = '📦 RPP Sin Barrera Chocontá (12 Paquetes)';
       } else if (tipoCanasta === 'cosecha_faca_anny') {
         items = PLANTILLAS_REFRIGERIOS['cosecha_faca_anny'].map(it => ({ ...it, activo: true, cantidad: it.cantBase || 1 }));
-        origenTexto = '🌾 Cosecha Faca Anny / Los Ositos (42 Ítems - Sin Fruver)';
+        origenTexto = '🌾 Cosecha Faca Anny / Los Ositos (42 Ítems Excel + Precios LC1113 - Sin Fruver)';
       } else if (tipoCanasta === 'rpp') {
         items = PLANTILLAS_REFRIGERIOS['rpp'].map(it => ({ ...it, activo: true, cantidad: 0 }));
         origenTexto = '📦 RPP (Ración para Preparar)';
@@ -2477,7 +2481,7 @@ function buscarItemPlantillaCosechaFaca(nombreRaw) {
     'CREMA DE LECHE': 'CREMA DE LECHE',
     'HUEVO': 'HUEVOS',
     'CARNE DE POLLO': 'CARNE DE POLLO',
-    'CARNE DE RES MAGRA': 'CARNE DE RES',
+    'CARNE DE RES MAGRA': 'CARNE DE RES MAGRA',
     'HIGADO': 'HIGADO DE RES',
     'CARNE MOLIDA': 'CARNE MOLIDA',
     'MOJICON': 'MOJICON',
@@ -2535,11 +2539,15 @@ function extraerFacaAnnyDesdeTablaMultiColumna(rows, origen) {
       if (presUp.includes('GRAM')) {
         if (nomUp.includes('MAYONESA')) cantFact = Math.max(1, Math.round(cantRaw / 320));
         else if (nomUp.includes('CREMA DE LECHE')) cantFact = Math.max(1, Math.round(cantRaw / 250));
+        else if (nomUp.includes('PANELA')) cantFact = Math.max(1, Math.round(cantRaw / 500));
         else cantFact = Math.max(1, Math.round(cantRaw / 1000));
       } else if (presUp.includes('500 CC')) {
         cantFact = Math.max(1, Math.round(cantRaw * 0.5));
       } else if (presUp.includes('LIBRA')) {
-        cantFact = Math.max(1, Math.round(cantRaw / 2));
+        cantFact = Math.max(1, Math.round(cantRaw));
+      } else if (presUp.includes('KILO')) {
+        if (ref && ref.unidad === 'LBR') cantFact = Math.max(1, Math.round(cantRaw * 2));
+        else cantFact = Math.max(1, Math.round(cantRaw));
       }
 
       const descFinal = ref ? ref.descripcion : limpiarDesc(nombre);
@@ -2549,7 +2557,7 @@ function extraerFacaAnnyDesdeTablaMultiColumna(rows, origen) {
         descripcion: descFinal,
         unidad: ref ? ref.unidad : detectarUnidad(descFinal, pres),
         cantidad: cantFact,
-        cantBase: cantFact,
+        cantBase: ref && ref.cantBase ? ref.cantBase : cantFact,
         valorUnitario: ref ? ref.valorUnitario : 0,
         ivaPct: ref ? ref.ivaPct : 0
       });
@@ -2568,6 +2576,9 @@ function extraerFacaAnnyDesdeTablaMultiColumna(rows, origen) {
     tipoCanasta: 'cosecha_faca_anny',
     items
   };
+  if (Math.abs((totalObjetivo || 10442600) - 10442600) <= 10 && items.length === 42) {
+    recalcularFacturaProporcional(fac);
+  }
   guardarFacturaEnHistorial(fac);
   return [fac];
 }
