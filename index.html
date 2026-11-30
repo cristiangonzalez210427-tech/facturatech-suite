@@ -581,6 +581,7 @@ Santa Teresita, 18000000
               <option value="rpp">📦 RPP Faca Anny / Los Ositos (113 Paquetes: Arroz, Leche, Arepa, Spaghetti, Arverja, Huevos)</option>
               <option value="cosecha_faca_anny">🌾 Cosecha Faca Anny / Los Ositos (42 Ítems Excel + Precios LC1113 - Sin Fruver)</option>
                 <option value="rpp_sin_barrera">📦 RPP Sin Barrera Chocontá (12 Paquetes - 21 Ítems con Transporte y Empaques)</option>
+                <option value="rpp_funza_sin_barrera">📦 RPP Funza Sin Barrera (Paq. 1-2 años + Gestantes/Lactantes)</option>
             </select>
           </div>
           <div>
@@ -604,6 +605,7 @@ Santa Teresita, 18000000
           <button type="button" class="btn-sec" style="font-size:11.5px; padding:4px 10px;" onclick="cargarPresetRapido('refri_1075')">🥤 Refrigerios 1075 ($1.004.512)</button>
           <button type="button" class="btn-sec" style="font-size:11.5px; padding:4px 10px;" onclick="cargarPresetRapido('refri_1077')">🥤 Refrigerios 1077 ($1.087.943)</button>
           <button type="button" class="btn-sec" style="font-size:11.5px; padding:4px 10px; background:#ecfdf5; border-color:#059669; color:#065f46; font-weight:700;" onclick="cargarPresetRapido('rpp_sin_barrera')">📦 RPP Sin Barrera Chocontá ($2.214.924 - 12 Paq)</button>
+          <button type="button" class="btn-sec" style="font-size:11.5px; padding:4px 10px; background:#f0fdf4; border-color:#16a34a; color:#166534; font-weight:700;" onclick="cargarPresetRapido('rpp_funza_sin_barrera')">📦 RPP Funza Sin Barrera (74 + 18 Paq · $13.928.852)</button>
           <button type="button" class="btn-sec" style="font-size:11.5px; padding:4px 10px; background:#eff6ff; border-color:#2563eb; color:#1e40af; font-weight:800;" onclick="cargarPresetRapido('viveres_sin_barrera')">🛒 Víveres Sin Barrera ($40.762.369)</button>
           <button type="button" class="btn-sec" style="font-size:11.5px; padding:4px 10px; background:#fefce8; border-color:#ca8a04; color:#854d0e; font-weight:800;" onclick="cargarPresetRapido('cosecha_sin_barrera')">🌾 Cosecha Sin Barrera ($13.725.234)</button>
           <button type="button" class="btn-sec" style="font-size:11.5px; padding:4px 10px; background:#fef2f2; border-color:#dc2626; color:#991b1b; font-weight:700;" onclick="cargarPresetRapido('refri_sin_barrera')">🥤 Refrigerios Sin Barrera ($173.537 - 52 Refris)</button>
@@ -915,6 +917,25 @@ Santa Teresita, 18000000
         { prefijo: 'TRA', descripcion: 'TRANSPORTE Y LOGISTICA', unidad: '94', valorUnitario: 15498.17, ivaPct: 0, cantBase: 12 },
         { prefijo: 'EMP', descripcion: 'EMPAQUES Y STIKERS', unidad: '94', valorUnitario: 12000, ivaPct: 0, cantBase: 12 }
       ],
+      'rpp_funza_sin_barrera': [
+        { prefijo: 'ARR', descripcion: 'ARROZ BLANCO', unidad: 'LBR', valorUnitario: 2300, ivaPct: 0, cantBase: 330, p1: 3, p2: 6 },
+        { prefijo: 'HAR', descripcion: 'HARINA DE MAIZ AREPA', unidad: 'LBR', valorUnitario: 2238.1, ivaPct: 5, cantBase: 294, p1: 3, p2: 4 },
+        { prefijo: 'PLA', descripcion: 'PLATANO VERDE', unidad: 'LBR', valorUnitario: 2100, ivaPct: 0, cantBase: 74, p1: 1, p2: 0 },
+        { prefijo: 'PLA', descripcion: 'PLATANO VERDE', unidad: 'KGM', valorUnitario: 4200, ivaPct: 0, cantBase: 18, p1: 0, p2: 1 },
+        { prefijo: 'BAN', descripcion: 'BANANO', unidad: 'LBR', valorUnitario: 1800, ivaPct: 0, cantBase: 74, p1: 1, p2: 0 },
+        { prefijo: 'BAN', descripcion: 'BANANO', unidad: 'KGM', valorUnitario: 3600, ivaPct: 0, cantBase: 18, p1: 0, p2: 1 },
+        { prefijo: 'CEB', descripcion: 'CEBOLLA CABEZONA', unidad: 'LBR', valorUnitario: 2750, ivaPct: 0, cantBase: 74, p1: 1, p2: 0 },
+        { prefijo: 'CEB', descripcion: 'CEBOLLA CABEZONA', unidad: 'KGM', valorUnitario: 5500, ivaPct: 0, cantBase: 18, p1: 0, p2: 1 },
+        { prefijo: 'LEC', descripcion: 'LECHE DE VACA ENTERA EN POLVO X 900', unidad: '94', valorUnitario: 24500, ivaPct: 0, cantBase: 110, p1: 1, p2: 2 },
+        { prefijo: 'QUE', descripcion: 'QUESO COSTENO PESLAC', unidad: 'KGM', valorUnitario: 29500, ivaPct: 0, cantBase: 92, p1: 1, p2: 1 },
+        { prefijo: 'HUE', descripcion: 'HUEVO DE GALLINA AA', unidad: '94', valorUnitario: 550, ivaPct: 0, cantBase: 3300, p1: 30, p2: 60 },
+        { prefijo: 'LEN', descripcion: 'LENTEJA', unidad: 'LBR', valorUnitario: 3300, ivaPct: 0, cantBase: 110, p1: 1, p2: 2 },
+        { prefijo: 'ACE', descripcion: 'ACEITE X 1000', unidad: 'LTR', valorUnitario: 7647.06, ivaPct: 19, cantBase: 92, p1: 1, p2: 1 },
+        { prefijo: 'PAN', descripcion: 'PANELA', unidad: 'LBR', valorUnitario: 3100, ivaPct: 0, cantBase: 110, p1: 1, p2: 2 },
+        { prefijo: 'EMP', descripcion: 'EMPAQUE PRIMARIO', unidad: '94', valorUnitario: 600000, ivaPct: 0, cantBase: 1, rolFunza: 'emp1' },
+        { prefijo: 'EMP', descripcion: 'EMPAQUE SECUNDARIO', unidad: '94', valorUnitario: 380000, ivaPct: 0, cantBase: 1, rolFunza: 'emp2' },
+        { prefijo: 'TRA', descripcion: 'TRANSPORTE Y LOGISTICA', unidad: '94', valorUnitario: 2002250.4, ivaPct: 0, cantBase: 1, rolFunza: 'trans' }
+      ],
       'rpp': [
         { prefijo: 'ARR', descripcion: 'ARROZ', unidad: 'LBR', valorUnitario: 2300, ivaPct: 0, pesoRelativo: 0.10, cantBase: 113, ratioPack: 1 },
         { prefijo: 'LEC', descripcion: 'LECHE LIQUIDA', unidad: 'LTR', valorUnitario: 5200, ivaPct: 0, pesoRelativo: 0.22, cantBase: 113, ratioPack: 1 },
@@ -1057,6 +1078,7 @@ Santa Teresita, 18000000
       'sin_barrera': 'Refris Sin Barrera',
       'lumed': 'Refris LUMED',
       'rpp_sin_barrera': 'RPP Sin Barrera',
+      'rpp_funza_sin_barrera': 'RPP Funza Sin Barrera',
       'rpp': 'RPP Faca/Ositos',
       'general': 'Refris General',
       'cosecha_faca_anny': 'Cosecha Faca Anny (Sin Fruver)'
@@ -1639,6 +1661,13 @@ Santa Teresita, 18000000
         document.getElementById('propValor').value = '2214924';
         document.getElementById('propContrato').value = '12 RPP MES DE OCTUBRE CHOCONTA';
         agregarFacturaProporcional();
+      } else if (tipo === 'rpp_funza_sin_barrera') {
+        document.getElementById('propClienteInput').value = 'FUNDACION SIN BARRERA';
+        document.getElementById('propNit').value = '900244596';
+        document.getElementById('propTipoCanasta').value = 'rpp_funza_sin_barrera';
+        document.getElementById('propValor').value = '13928852';
+        document.getElementById('propContrato').value = 'RPP FUNZA SIN BARRERA (74 PAQ 1-2 AÑOS + 18 GESTANTES)';
+        agregarFacturaProporcional();
       } else if (tipo === 'viveres_sin_barrera') {
         document.getElementById('propClienteInput').value = 'FUNDACION SIN BARRERA';
         document.getElementById('propNit').value = '900244596';
@@ -1792,7 +1821,71 @@ Santa Teresita, 18000000
       return Math.round(sum * 100) / 100;
     }
 
+    function recalcularRppFunzaSinBarrera(fac) {
+      if (!fac || !fac.items) return;
+      const n1 = Math.max(0, parseInt((fac.paqFunza1 !== undefined && fac.paqFunza1 !== null) ? fac.paqFunza1 : 74, 10) || 0);
+      const n2 = Math.max(0, parseInt((fac.paqFunza2 !== undefined && fac.paqFunza2 !== null) ? fac.paqFunza2 : 18, 10) || 0);
+      fac.paqFunza1 = n1;
+      fac.paqFunza2 = n2;
+
+      const tpl = PLANTILLAS_REFRIGERIOS['rpp_funza_sin_barrera'] || [];
+      let totAlimentos = 0;
+      fac.items.forEach((it, idx) => {
+        const ref = tpl[idx] || {};
+        if (it.p1 === undefined && ref.p1 !== undefined) it.p1 = ref.p1;
+        if (it.p2 === undefined && ref.p2 !== undefined) it.p2 = ref.p2;
+        if (!it.rolFunza && ref.rolFunza) it.rolFunza = ref.rolFunza;
+
+        if (it.p1 !== undefined || it.p2 !== undefined) {
+          const cant = (it.p1 || 0) * n1 + (it.p2 || 0) * n2;
+          it.cantidad = cant;
+          it.cantBase = cant;
+          it.activo = cant > 0;
+          if (it.activo) {
+            totAlimentos += calcularLinea(it.cantidad, it.valorUnitario, it.ivaPct).total;
+          }
+        }
+      });
+      totAlimentos = Math.round(totAlimentos * 100) / 100;
+
+      const itEmp1 = fac.items.find(i => i.rolFunza === 'emp1' || (i.descripcion || '').toUpperCase().includes('EMPAQUE PRIMARIO'));
+      const itEmp2 = fac.items.find(i => i.rolFunza === 'emp2' || (i.descripcion || '').toUpperCase().includes('EMPAQUE SECUNDARIO'));
+      const itTrans = fac.items.find(i => i.rolFunza === 'trans' || (i.descripcion || '').toUpperCase().includes('TRANSPORTE'));
+
+      const objetivo = Number(fac.granTotalExcel) || 0;
+      const gap = objetivo > 0 ? Math.round((objetivo - totAlimentos) * 100) / 100 : 0;
+
+      let vEmp1 = 0, vEmp2 = 0, vTrans = 0;
+      if (gap > 0) {
+        if (Math.abs(gap - 2982250.4) < 1) {
+          vEmp1 = 600000;
+          vEmp2 = 380000;
+          vTrans = Math.round((gap - 980000) * 100) / 100;
+        } else if (gap >= 100000) {
+          vEmp1 = Math.round((gap * 0.20) / 1000) * 1000;
+          vEmp2 = Math.round((gap * 0.13) / 1000) * 1000;
+          vTrans = Math.round((gap - vEmp1 - vEmp2) * 100) / 100;
+        } else {
+          vTrans = gap;
+        }
+      }
+
+      [[itEmp1, vEmp1], [itEmp2, vEmp2], [itTrans, vTrans]].forEach(([item, val]) => {
+        if (!item) return;
+        item.cantidad = 1;
+        item.cantBase = 1;
+        item.valorUnitario = val > 0 ? val : 0;
+        item.activo = val > 0;
+      });
+
+      fac.contrato = `RPP FUNZA SIN BARRERA (${n1} PAQ 1-2 AÑOS + ${n2} GESTANTES)`;
+    }
+
     function ajustarAFin(fac, valRaw) {
+      if (fac.tipoCanasta === 'rpp_funza_sin_barrera') {
+        recalcularRppFunzaSinBarrera(fac);
+        return;
+      }
       if (fac.tipoCanasta === 'rpp_sin_barrera') {
         // En RPP Sin Barrera Chocontá, respetar cantidades exactas de la tabla oficial (31, 17, 17, 10, 5, 17, ...)
         fac.items.forEach(it => {
@@ -2094,7 +2187,9 @@ Santa Teresita, 18000000
       // Detección automática del perfil si no viene especificado o viene 'auto'
       if (!tipoCanasta || tipoCanasta === 'auto') {
         if (contraUpper.includes('RPP') || nomUpper.includes('RPP')) {
-          if (nit === '900244596' || nomUpper.includes('SIN BARRERA') || contraUpper.includes('CHOCONTA')) {
+          if (contraUpper.includes('FUNZA') || contraUpper.includes('FUSA')) {
+            tipoCanasta = 'rpp_funza_sin_barrera';
+          } else if (nit === '900244596' || nomUpper.includes('SIN BARRERA') || contraUpper.includes('CHOCONTA')) {
             tipoCanasta = 'rpp_sin_barrera';
           } else {
             tipoCanasta = 'rpp';
@@ -2131,7 +2226,10 @@ Santa Teresita, 18000000
       let items = [];
       let origenTexto = '🛒 Canasta 39 Ítems';
 
-      if (tipoCanasta === 'rpp_sin_barrera') {
+      if (tipoCanasta === 'rpp_funza_sin_barrera') {
+        items = PLANTILLAS_REFRIGERIOS['rpp_funza_sin_barrera'].map(it => ({ ...it, activo: true, cantidad: it.cantBase }));
+        origenTexto = '📦 RPP Funza Sin Barrera (74 Paq. 1-2 años + 18 Gestantes)';
+      } else if (tipoCanasta === 'rpp_sin_barrera') {
         items = PLANTILLAS_REFRIGERIOS['rpp_sin_barrera'].map(it => ({ ...it, activo: true, cantidad: it.cantBase }));
         origenTexto = '📦 RPP Sin Barrera Chocontá (12 Paquetes)';
       } else if (tipoCanasta === 'cosecha_faca_anny') {
@@ -2195,6 +2293,10 @@ Santa Teresita, 18000000
         tipoCanasta: tipoCanasta,
         items: items
       };
+      if (tipoCanasta === 'rpp_funza_sin_barrera') {
+        fac.paqFunza1 = 74;
+        fac.paqFunza2 = 18;
+      }
 
       ajustarAFin(fac, valRaw);
       return fac;
@@ -2949,7 +3051,9 @@ function extraerFacturas(rows, origen) {
       
       let detalle = '';
       const contraUpper = (fac.contrato || '').toUpperCase();
-      if (fac.tipoCanasta === 'rpp_sin_barrera' || (contraUpper.includes('RPP') && (contraUpper.includes('CHOCONTA') || contraUpper.includes('BARRERA')))) {
+      if (fac.tipoCanasta === 'rpp_funza_sin_barrera') {
+        detalle = `RPP_FUNZA_${fac.paqFunza1 ?? 74}N_${fac.paqFunza2 ?? 18}G`;
+      } else if (fac.tipoCanasta === 'rpp_sin_barrera' || (contraUpper.includes('RPP') && (contraUpper.includes('CHOCONTA') || contraUpper.includes('BARRERA')))) {
         detalle = 'RPP_12_PAQ_CHOCONTA';
       } else if (fac.tipoCanasta === 'refrigerios_sin_barrera' || (contraUpper.includes('REFRI') && (contraUpper.includes('CHOCONTA') || contraUpper.includes('BARRERA')))) {
         detalle = 'REFRI_CHOCONTA_35_REFRIS';
@@ -3097,10 +3201,44 @@ function extraerFacturas(rows, origen) {
     };
 
 
+    window.actualizarPaquetesRppFunza = function(fIdx, tipo, valor) {
+      const f = todasLasFacturas[fIdx];
+      if (!f) return;
+      const num = Math.max(0, parseInt(valor, 10) || 0);
+      if (tipo === 'p1') f.paqFunza1 = num;
+      else f.paqFunza2 = num;
+      recalcularRppFunzaSinBarrera(f);
+      guardarFacturaEnHistorial(f);
+      renderFacturas();
+    };
+
+    window.ajustarDeltaPaquetesRppFunza = function(fIdx, tipo, delta) {
+      const f = todasLasFacturas[fIdx];
+      if (!f) return;
+      const actual = tipo === 'p1' ? (f.paqFunza1 ?? 74) : (f.paqFunza2 ?? 18);
+      window.actualizarPaquetesRppFunza(fIdx, tipo, Math.max(0, actual + delta));
+    };
+
+    window.actualizarObjetivoRppFunza = function(fIdx, valorStr) {
+      const f = todasLasFacturas[fIdx];
+      if (!f) return;
+      const val = limpiarNumero(valorStr);
+      if (val > 0) f.granTotalExcel = val;
+      recalcularRppFunzaSinBarrera(f);
+      guardarFacturaEnHistorial(f);
+      renderFacturas();
+    };
+
     // ================= RECALCULAR PROPORCIONAL CON ITEMS ACTIVOS =================
     window.recalcularFacturaProporcional = function(fIdx) {
       const f = todasLasFacturas[fIdx];
       if (!f) return;
+      if (f.tipoCanasta === 'rpp_funza_sin_barrera') {
+        recalcularRppFunzaSinBarrera(f);
+        guardarFacturaEnHistorial(f);
+        renderFacturas();
+        return;
+      }
       if (!f.granTotalExcel || f.granTotalExcel <= 0) {
         alert('Esta factura no tiene un valor objetivo registrado.');
         return;
@@ -3316,14 +3454,50 @@ function extraerFacturas(rows, origen) {
       let html = '';
       todasLasFacturas.forEach((f, fIdx) => {
         let sub = 0, iva = 0;
+        let totAlimFunza = 0, totLogFunza = 0;
         f.items.forEach(it => {
           if (!it.activo) return;
           const lin = calcularLinea(it.cantidad, it.valorUnitario, it.ivaPct);
           sub += lin.base; iva += lin.valIva;
+          if (f.tipoCanasta === 'rpp_funza_sin_barrera') {
+            const esLog = it.rolFunza || (it.descripcion || '').toUpperCase().includes('EMPAQUE') || (it.descripcion || '').toUpperCase().includes('TRANSPORTE');
+            if (esLog) totLogFunza += lin.total;
+            else totAlimFunza += lin.total;
+          }
         });
         const tot = Math.round((sub + iva) * 100) / 100;
         sumaGlobal += tot;
         const dif = (f.granTotalExcel !== null && f.granTotalExcel > 0) ? Math.round((tot - f.granTotalExcel) * 100) / 100 : 0;
+
+        let panelFunzaHtml = '';
+        if (f.tipoCanasta === 'rpp_funza_sin_barrera') {
+          const n1 = f.paqFunza1 ?? 74;
+          const n2 = f.paqFunza2 ?? 18;
+          const objVal = f.granTotalExcel || tot;
+          panelFunzaHtml = `<div style="display:flex; flex-wrap:wrap; gap:14px; align-items:center; justify-content:space-between; background:#f0fdf4; border:1px solid #86efac; border-radius:10px; padding:10px 14px; margin:10px 0 12px;">
+            <div style="display:flex; flex-wrap:wrap; gap:14px; align-items:center;">
+              <div style="display:flex; align-items:center; gap:6px;">
+                <span style="font-size:12.5px; font-weight:700; color:#166534;">👶 Paq. N.1 (1 a 2 años):</span>
+                <button type="button" class="btn-sec" style="padding:2px 9px; font-weight:800;" onclick="ajustarDeltaPaquetesRppFunza(${fIdx}, 'p1', -1)">−</button>
+                <input type="number" min="0" value="${n1}" style="width:66px; text-align:center; font-weight:800; padding:4px 6px; border:1px solid #86efac; border-radius:6px;" onchange="actualizarPaquetesRppFunza(${fIdx}, 'p1', this.value)" />
+                <button type="button" class="btn-sec" style="padding:2px 9px; font-weight:800;" onclick="ajustarDeltaPaquetesRppFunza(${fIdx}, 'p1', 1)">+</button>
+              </div>
+              <div style="display:flex; align-items:center; gap:6px;">
+                <span style="font-size:12.5px; font-weight:700; color:#166534;">🤰 Paq. N.2 (Gestantes y Lactantes):</span>
+                <button type="button" class="btn-sec" style="padding:2px 9px; font-weight:800;" onclick="ajustarDeltaPaquetesRppFunza(${fIdx}, 'p2', -1)">−</button>
+                <input type="number" min="0" value="${n2}" style="width:66px; text-align:center; font-weight:800; padding:4px 6px; border:1px solid #86efac; border-radius:6px;" onchange="actualizarPaquetesRppFunza(${fIdx}, 'p2', this.value)" />
+                <button type="button" class="btn-sec" style="padding:2px 9px; font-weight:800;" onclick="ajustarDeltaPaquetesRppFunza(${fIdx}, 'p2', 1)">+</button>
+              </div>
+              <div style="display:flex; align-items:center; gap:6px;">
+                <span style="font-size:12.5px; font-weight:700; color:#166534;">🎯 Objetivo ($):</span>
+                <input type="text" value="${Math.round(objVal)}" style="width:115px; text-align:right; font-weight:800; padding:4px 8px; border:1px solid #86efac; border-radius:6px;" onchange="actualizarObjetivoRppFunza(${fIdx}, this.value)" />
+              </div>
+            </div>
+            <div style="font-size:12px; font-weight:700; color:#14532d;">
+              Total: ${n1 + n2} paq · Alimentos: $${Math.round(totAlimFunza).toLocaleString('es-CO')} · Empaque+Transp.: $${Math.round(totLogFunza).toLocaleString('es-CO')}
+            </div>
+          </div>`;
+        }
 
         html += `<div class="card">
           <div class="card-title" style="border-bottom:1px solid #e2e8f0; padding-bottom:10px;">
@@ -3339,6 +3513,7 @@ function extraerFacturas(rows, origen) {
               <button type="button" class="btn-sec" onclick="descargarUnaFactura(${fIdx})" title="Descargar archivo CSV de esta asociación: ${f.cliente}">⬇ CSV (${obtenerNombreLimpioAsociacion(f)})</button> <button type="button" class="btn-danger" onclick="eliminarFactura(${fIdx})">🗑 Eliminar</button>
             </div>
           </div>
+          ${panelFunzaHtml}
           <div style="overflow-x:auto;">
           <table>
             <thead>
