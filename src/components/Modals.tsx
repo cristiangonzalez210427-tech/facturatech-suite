@@ -378,6 +378,7 @@ export const UsersModal: React.FC = () => {
     ['acap_pazysalvo', '2. Paz y Salvo ACAP'],
     ['acap_productos', '3. Productos ACAP'],
     ['acap_historial', '4. Historial ACAP'],
+    ['acap_ia', '✨ Copiloto IA ACAP'],
     ['gestion_usuarios', '👥 Gestionar Usuarios'],
     ['config_nube', '☁ Configurar Supabase'],
   ];

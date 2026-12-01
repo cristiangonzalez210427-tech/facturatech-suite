@@ -69,6 +69,7 @@ export const Sidebar: React.FC = () => {
     { id: 'acap-pazysalvo', label: 'Paz y Salvo ACAP', perm: 'acap_pazysalvo', icon: <FileCheck2 className="w-4 h-4" />, badge: listaPysAcap.length },
     { id: 'acap-productos', label: 'Productos ACAP', perm: 'acap_productos', icon: <Package className="w-4 h-4" />, badge: directorioAcap.length },
     { id: 'acap-historial', label: 'Historial ACAP', perm: 'acap_historial', icon: <History className="w-4 h-4" />, badge: historialAcap.length },
+    { id: 'acap-ia', label: 'Copiloto IA (Gemini)', perm: 'acap_ia', icon: <Sparkles className="w-4 h-4" /> },
   ];
 
   const activeNav = empresaActiva === 'acap' ? navAcap : navLgc;

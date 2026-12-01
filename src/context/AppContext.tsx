@@ -51,6 +51,7 @@ export interface RegistroHistorialLgc {
   contrato: string;
   total: number;
   itemsCount: number;
+  ownerEmail?: string;
   facturaData?: FacturaLgc;
   pysData?: PazYSalvoLgcItem;
 }
@@ -77,6 +78,7 @@ export interface RegistroHistorialAcap {
   observaciones?: string;
   total: number;
   itemsCount: number;
+  ownerEmail?: string;
   facData?: FacturaAcap;
   pysData?: PazYSalvoAcapItem;
 }
@@ -148,6 +150,7 @@ interface AppContextValue {
   directorioLgc: ProductoDirectorioLgc[];
   guardarDirectorioLgc: (lista: ProductoDirectorioLgc[], omitirNube?: boolean) => void;
   historialLgc: RegistroHistorialLgc[];
+  historialLgcTodos: RegistroHistorialLgc[];
   guardarFacturaLgcEnHistorial: (fac: FacturaLgc) => void;
   agregarPysLgcEnHistorial: (pys: PazYSalvoLgcItem) => void;
   eliminarHistorialLgc: (id: string | number) => void;
@@ -165,6 +168,7 @@ interface AppContextValue {
   directorioAcap: ProductoDirectorioAcap[];
   guardarDirectorioAcap: (lista: ProductoDirectorioAcap[], omitirNube?: boolean) => void;
   historialAcap: RegistroHistorialAcap[];
+  historialAcapTodos: RegistroHistorialAcap[];
   guardarFacturaAcapEnHistorial: (fac: FacturaAcap) => void;
   agregarPysAcapEnHistorial: (pys: PazYSalvoAcapItem) => void;
   eliminarHistorialAcap: (id: string) => void;
@@ -307,26 +311,35 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     sessionStorage.removeItem(LAST_ACTIVITY_KEY);
   }, []);
 
+  const limpiarMesaTrabajo = useCallback(() => {
+    setFacturasLgc([]);
+    setFacturasAcap([]);
+    setListaPysAcap([]);
+  }, []);
+
   const cerrarSesionAutomatica = useCallback((motivo?: string) => {
     limpiarSesionStorage();
+    limpiarMesaTrabajo();
     setTimeoutModalVisible(false);
     setUsuarioActual(null);
     if (motivo) setLoginError(motivo);
-  }, [limpiarSesionStorage]);
+  }, [limpiarSesionStorage, limpiarMesaTrabajo]);
 
   const cerrarSesionManual = useCallback(() => {
     limpiarSesionStorage();
+    limpiarMesaTrabajo();
     setTimeoutModalVisible(false);
     setUsuarioActual(null);
     setLoginError('');
-  }, [limpiarSesionStorage]);
+  }, [limpiarSesionStorage, limpiarMesaTrabajo]);
 
   const cerrarSesionInmediata = useCallback(() => {
     limpiarSesionStorage();
+    limpiarMesaTrabajo();
     setTimeoutModalVisible(false);
     setUsuarioActual(null);
     setLoginError('');
-  }, [limpiarSesionStorage]);
+  }, [limpiarSesionStorage, limpiarMesaTrabajo]);
 
   const extenderSesionActiva = useCallback(() => {
     const now = Date.now();
@@ -337,11 +350,19 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     setTimeoutRemainingMs(SESSION_WARN_MS);
   }, []);
 
-  // Restaurar sesión activa solo tras recargar (F5) dentro de la misma pestaña (sessionStorage)
+  // Restaurar sesión ÚNICAMENTE si fue F5 / Recargar; nueva pestaña o cerrar/abrir siempre pide login
   useEffect(() => {
     localStorage.removeItem('lgc_auth_user');
     localStorage.removeItem('lgc_auth_token');
     localStorage.removeItem(LAST_ACTIVITY_KEY);
+
+    const navEntry = performance.getEntriesByType('navigation')[0] as PerformanceNavigationTiming | undefined;
+    const isReload = navEntry?.type === 'reload';
+    if (!isReload) {
+      limpiarSesionStorage();
+      return;
+    }
+
     const userId = sessionStorage.getItem('lgc_auth_user');
     const token = sessionStorage.getItem('lgc_auth_token');
     if (!userId || !token) return;
@@ -359,6 +380,8 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       const prim = obtenerPrimeraVistaPermitida(found);
       setVistaActiva(prim);
       setEmpresaActiva(prim.startsWith('acap') ? 'acap' : 'lgc');
+    } else {
+      limpiarSesionStorage();
     }
   }, []); // Solo al montar
 
@@ -455,11 +478,17 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
         }
 
         if (rowId.startsWith('ACAP_')) {
-          if (datos) nuevosAcap.push(datos as unknown as RegistroHistorialAcap);
+          if (datos) {
+            const ownerEmail = String(datos.ownerEmail || row.user_email || EMAIL_AUTORIZADO).toLowerCase();
+            nuevosAcap.push({ ...(datos as unknown as RegistroHistorialAcap), ownerEmail });
+          }
           return;
         }
 
-        if (datos) nuevosLgc.push(datos as unknown as RegistroHistorialLgc);
+        if (datos) {
+          const ownerEmail = String(datos.ownerEmail || row.user_email || EMAIL_AUTORIZADO).toLowerCase();
+          nuevosLgc.push({ ...(datos as unknown as RegistroHistorialLgc), ownerEmail });
+        }
       });
 
       if (nuevosAcap.length) {
@@ -551,13 +580,14 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     }
 
     setLoginError('');
+    limpiarMesaTrabajo();
     setUsuarioActual(usr);
     const prim = obtenerPrimeraVistaPermitida(usr);
     setVistaActiva(prim);
     setEmpresaActiva(prim.startsWith('acap') ? 'acap' : 'lgc');
     toast(`Bienvenido, ${usr.nombre.split(' ')[0]}`, 'success');
     return true;
-  }, [usuariosSistema, toast]);
+  }, [usuariosSistema, limpiarMesaTrabajo, toast]);
 
   const guardarUsuarios = useCallback((lista: UsuarioSistema[], omitirNube = false) => {
     const norm = asegurarSuperadminEnLista(lista);
@@ -610,7 +640,8 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     if (emp === 'acap') {
       const v: VistaId = tienePermiso('acap_facturas') ? 'acap'
         : tienePermiso('acap_pazysalvo') ? 'acap-pazysalvo'
-        : tienePermiso('acap_productos') ? 'acap-productos' : 'acap-historial';
+        : tienePermiso('acap_productos') ? 'acap-productos'
+        : tienePermiso('acap_historial') ? 'acap-historial' : 'acap-ia';
       setVistaActiva(v);
     } else {
       const v: VistaId = tienePermiso('lgc_facturas') ? 'facturas'
@@ -632,6 +663,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       'acap-pazysalvo': ['acap_acceso', 'acap_pazysalvo'],
       'acap-productos': ['acap_acceso', 'acap_productos'],
       'acap-historial': ['acap_acceso', 'acap_historial'],
+      'acap-ia': ['acap_acceso', 'acap_ia'],
     };
     const [reqEmp, reqMod] = mapVistaPerm[vista];
     if (usuarioActual && (!tienePermiso(reqEmp) || !tienePermiso(reqMod))) {
@@ -659,6 +691,8 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     }
   }, [supabaseClient]);
 
+  const emailActualNorm = (usuarioActual?.email || EMAIL_AUTORIZADO).toLowerCase();
+
   const guardarFacturaLgcEnHistorial = useCallback((fac: FacturaLgc) => {
     const tot = fac.items.filter(i => i.activo).reduce((s, it) => {
       const b = Math.round(it.cantidad * it.valorUnitario * 100) / 100;
@@ -674,23 +708,24 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       contrato: fac.contrato || '',
       total: tot,
       itemsCount: fac.items.filter(x => x.activo).length,
+      ownerEmail: emailActualNorm,
       facturaData: JSON.parse(JSON.stringify(fac)),
     };
     setHistorialLgc(prev => {
-      const next = [registro, ...prev].slice(0, 300);
+      const next = [registro, ...prev].slice(0, 500);
       localStorage.setItem('lgc_historial_v1', JSON.stringify(next));
       return next;
     });
     upsertRegistroSupabase(supabaseClient, {
       id: String(registro.id),
-      userEmail: usuarioActual?.email || EMAIL_AUTORIZADO,
+      userEmail: emailActualNorm,
       fecha: registro.fecha,
       nit: registro.nit,
       cliente: registro.cliente,
       total: registro.total,
       datos: registro,
     });
-  }, [supabaseClient, usuarioActual]);
+  }, [supabaseClient, emailActualNorm]);
 
   const agregarPysLgcEnHistorial = useCallback((pys: PazYSalvoLgcItem) => {
     const reg: RegistroHistorialLgc = {
@@ -702,14 +737,24 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       contrato: `Factura ${pys.facturaId} (${pys.mes})`,
       total: pys.valorNumerico || 0,
       itemsCount: 1,
+      ownerEmail: emailActualNorm,
       pysData: pys,
     };
     setHistorialLgc(prev => {
-      const next = [reg, ...prev].slice(0, 300);
+      const next = [reg, ...prev].slice(0, 500);
       localStorage.setItem('lgc_historial_v1', JSON.stringify(next));
       return next;
     });
-  }, []);
+    upsertRegistroSupabase(supabaseClient, {
+      id: String(reg.id),
+      userEmail: emailActualNorm,
+      fecha: reg.fecha,
+      nit: reg.nit,
+      cliente: reg.cliente,
+      total: reg.total,
+      datos: reg,
+    });
+  }, [supabaseClient, emailActualNorm]);
 
   const eliminarHistorialLgc = useCallback((id: string | number) => {
     setHistorialLgc(prev => {
@@ -721,14 +766,18 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
   }, [supabaseClient]);
 
   const limpiarHistorialLgc = useCallback(() => {
-    setHistorialLgc([]);
-    localStorage.setItem('lgc_historial_v1', '[]');
-  }, []);
+    setHistorialLgc(prev => {
+      const restantes = prev.filter(x => (x.ownerEmail || EMAIL_AUTORIZADO).toLowerCase() !== emailActualNorm);
+      localStorage.setItem('lgc_historial_v1', JSON.stringify(restantes));
+      return restantes;
+    });
+  }, [emailActualNorm]);
 
   const restaurarHistorialLgc = useCallback((data: RegistroHistorialLgc[]) => {
-    setHistorialLgc(data);
-    localStorage.setItem('lgc_historial_v1', JSON.stringify(data));
-  }, []);
+    const stamped = data.map(r => ({ ...r, ownerEmail: (r.ownerEmail || emailActualNorm).toLowerCase() }));
+    setHistorialLgc(stamped);
+    localStorage.setItem('lgc_historial_v1', JSON.stringify(stamped));
+  }, [emailActualNorm]);
 
   const enviarFacturasLgcAPazYSalvo = useCallback((facturas: FacturaLgc[], consecutivoIni: string, mes: string, fechaCert: string) => {
     const num = parseInt((consecutivoIni || '871').replace(/[^0-9]/g, ''), 10) || 871;
@@ -784,25 +833,26 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       observaciones: fac.observaciones,
       total: Math.round(tot),
       itemsCount: fac.items.filter(i => i.activo).length,
+      ownerEmail: emailActualNorm,
       facData: JSON.parse(JSON.stringify(fac)),
     };
     setHistorialAcap(prev => {
       const ix = prev.findIndex(x => String(x.id) === idStr);
       const next = ix >= 0 ? prev.map((x, i) => (i === ix ? reg : x)) : [reg, ...prev];
-      const capped = next.slice(0, 300);
+      const capped = next.slice(0, 500);
       localStorage.setItem('acap_historial_v1', JSON.stringify(capped));
       return capped;
     });
     upsertRegistroSupabase(supabaseClient, {
       id: idStr,
-      userEmail: usuarioActual?.email || EMAIL_AUTORIZADO,
+      userEmail: emailActualNorm,
       fecha: reg.fecha,
       nit: reg.nit,
       cliente: reg.cliente,
       total: reg.total,
       datos: reg,
     });
-  }, [configSiigo.fechaElab, supabaseClient, usuarioActual]);
+  }, [configSiigo.fechaElab, supabaseClient, emailActualNorm]);
 
   const agregarPysAcapEnHistorial = useCallback((pys: PazYSalvoAcapItem) => {
     const reg: RegistroHistorialAcap = {
@@ -814,23 +864,24 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       observaciones: `Factura ${pys.facturaId} · ${pys.mes} ${pys.anio}`,
       total: pys.valorNum,
       itemsCount: 1,
+      ownerEmail: emailActualNorm,
       pysData: pys,
     };
     setHistorialAcap(prev => {
-      const next = [reg, ...prev].slice(0, 300);
+      const next = [reg, ...prev].slice(0, 500);
       localStorage.setItem('acap_historial_v1', JSON.stringify(next));
       return next;
     });
     upsertRegistroSupabase(supabaseClient, {
       id: reg.id,
-      userEmail: usuarioActual?.email || EMAIL_AUTORIZADO,
+      userEmail: emailActualNorm,
       fecha: reg.fecha,
       nit: reg.nit,
       cliente: reg.cliente,
       total: reg.total,
       datos: reg,
     });
-  }, [supabaseClient, usuarioActual]);
+  }, [supabaseClient, emailActualNorm]);
 
   const eliminarHistorialAcap = useCallback((id: string) => {
     setHistorialAcap(prev => {
@@ -842,14 +893,28 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
   }, [supabaseClient]);
 
   const limpiarHistorialAcap = useCallback(() => {
-    setHistorialAcap([]);
-    localStorage.setItem('acap_historial_v1', '[]');
-  }, []);
+    setHistorialAcap(prev => {
+      const restantes = prev.filter(x => (x.ownerEmail || EMAIL_AUTORIZADO).toLowerCase() !== emailActualNorm);
+      localStorage.setItem('acap_historial_v1', JSON.stringify(restantes));
+      return restantes;
+    });
+  }, [emailActualNorm]);
 
   const restaurarHistorialAcap = useCallback((data: RegistroHistorialAcap[]) => {
-    setHistorialAcap(data);
-    localStorage.setItem('acap_historial_v1', JSON.stringify(data));
-  }, []);
+    const stamped = data.map(r => ({ ...r, ownerEmail: (r.ownerEmail || emailActualNorm).toLowerCase() }));
+    setHistorialAcap(stamped);
+    localStorage.setItem('acap_historial_v1', JSON.stringify(stamped));
+  }, [emailActualNorm]);
+
+  const historialLgcUsuario = useMemo(
+    () => historialLgc.filter(h => (h.ownerEmail || EMAIL_AUTORIZADO).toLowerCase() === emailActualNorm),
+    [historialLgc, emailActualNorm]
+  );
+
+  const historialAcapUsuario = useMemo(
+    () => historialAcap.filter(h => (h.ownerEmail || EMAIL_AUTORIZADO).toLowerCase() === emailActualNorm),
+    [historialAcap, emailActualNorm]
+  );
 
   const enviarFacturasAcapAPazYSalvo = useCallback((facturas: FacturaAcap[], mes: string, anio: string, fechaCert: string) => {
     const nuevas = facturas.map(f => {
@@ -885,12 +950,16 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     fechaVencLgc, setFechaVencLgc,
     facturasLgc, setFacturasLgc,
     directorioLgc, guardarDirectorioLgc,
-    historialLgc, guardarFacturaLgcEnHistorial, agregarPysLgcEnHistorial, eliminarHistorialLgc, limpiarHistorialLgc, restaurarHistorialLgc,
+    historialLgc: historialLgcUsuario,
+    historialLgcTodos: historialLgc,
+    guardarFacturaLgcEnHistorial, agregarPysLgcEnHistorial, eliminarHistorialLgc, limpiarHistorialLgc, restaurarHistorialLgc,
     listaPysLgc, setListaPysLgc, enviarFacturasLgcAPazYSalvo,
     configSiigo, setConfigSiigo,
     facturasAcap, setFacturasAcap,
     directorioAcap, guardarDirectorioAcap,
-    historialAcap, guardarFacturaAcapEnHistorial, agregarPysAcapEnHistorial, eliminarHistorialAcap, limpiarHistorialAcap, restaurarHistorialAcap,
+    historialAcap: historialAcapUsuario,
+    historialAcapTodos: historialAcap,
+    guardarFacturaAcapEnHistorial, agregarPysAcapEnHistorial, eliminarHistorialAcap, limpiarHistorialAcap, restaurarHistorialAcap,
     listaPysAcap, setListaPysAcap, enviarFacturasAcapAPazYSalvo,
   }), [
     toasts, toast, empresaActiva, vistaActiva, seleccionarEmpresa, mostrarVista,
@@ -899,10 +968,10 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     timeoutModalVisible, timeoutRemainingMs, extenderSesionActiva, cerrarSesionInmediata,
     supabaseClient, cloudStatus, guardarConfigSupabase, sincronizarTodoDesdeSupabase,
     fechaVencLgc, facturasLgc, directorioLgc, guardarDirectorioLgc,
-    historialLgc, guardarFacturaLgcEnHistorial, agregarPysLgcEnHistorial, eliminarHistorialLgc, limpiarHistorialLgc, restaurarHistorialLgc,
+    historialLgcUsuario, historialLgc, guardarFacturaLgcEnHistorial, agregarPysLgcEnHistorial, eliminarHistorialLgc, limpiarHistorialLgc, restaurarHistorialLgc,
     listaPysLgc, enviarFacturasLgcAPazYSalvo,
     configSiigo, facturasAcap, directorioAcap, guardarDirectorioAcap,
-    historialAcap, guardarFacturaAcapEnHistorial, agregarPysAcapEnHistorial, eliminarHistorialAcap, limpiarHistorialAcap, restaurarHistorialAcap,
+    historialAcapUsuario, historialAcap, guardarFacturaAcapEnHistorial, agregarPysAcapEnHistorial, eliminarHistorialAcap, limpiarHistorialAcap, restaurarHistorialAcap,
     listaPysAcap, enviarFacturasAcapAPazYSalvo,
   ]);
 

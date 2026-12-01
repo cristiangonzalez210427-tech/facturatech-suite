@@ -41,11 +41,12 @@ const MainShell: React.FC = () => {
           {vistaActiva === 'pazysalvo' && <LgcPazYSalvo key="pazysalvo" />}
           {vistaActiva === 'productos' && <LgcProductos key="productos" />}
           {vistaActiva === 'historial' && <LgcHistorial key="historial" />}
-          {vistaActiva === 'ia' && <LgcCopilotoIA key="ia" />}
+          {vistaActiva === 'ia' && <LgcCopilotoIA key="ia" modo="lgc" />}
           {vistaActiva === 'acap' && <AcapFacturador key="acap" />}
           {vistaActiva === 'acap-pazysalvo' && <AcapPazYSalvo key="acap-pazysalvo" />}
           {vistaActiva === 'acap-productos' && <AcapProductos key="acap-productos" />}
           {vistaActiva === 'acap-historial' && <AcapHistorial key="acap-historial" />}
+          {vistaActiva === 'acap-ia' && <LgcCopilotoIA key="acap-ia" modo="acap" />}
         </AnimatePresence>
       </main>
       <UsersModal />

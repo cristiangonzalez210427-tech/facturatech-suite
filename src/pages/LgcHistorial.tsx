@@ -7,7 +7,9 @@ import { descargarArchivoTexto, fmtCOP } from '../lib/formatters';
 
 export const LgcHistorial: React.FC = () => {
   const {
+    usuarioActual,
     historialLgc,
+    historialLgcTodos,
     fechaVencLgc,
     setFacturasLgc,
     mostrarVista,
@@ -19,9 +21,11 @@ export const LgcHistorial: React.FC = () => {
   } = useApp();
 
   const [q, setQ] = useState('');
-  const filtrados = historialLgc.filter(h => {
+  const [verTodos, setVerTodos] = useState(false);
+  const listaFuente = (usuarioActual?.rol === 'SUPERADMIN' && verTodos) ? historialLgcTodos : historialLgc;
+  const filtrados = listaFuente.filter(h => {
     const s = q.trim().toLowerCase();
-    return !s || h.nit.toLowerCase().includes(s) || h.cliente.toLowerCase().includes(s) || (h.contrato || '').toLowerCase().includes(s) || h.fecha.includes(s);
+    return !s || h.nit.toLowerCase().includes(s) || h.cliente.toLowerCase().includes(s) || (h.contrato || '').toLowerCase().includes(s) || h.fecha.includes(s) || (h.ownerEmail || '').toLowerCase().includes(s);
   });
 
   const importarJson = async (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -42,13 +46,26 @@ export const LgcHistorial: React.FC = () => {
     <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} className="bg-white rounded-2xl border border-slate-200/80 p-5 shadow-2xs space-y-4">
       <div className="flex flex-wrap items-center justify-between gap-3 pb-3 border-b border-slate-100">
         <div>
-          <h1 className="text-lg font-extrabold text-slate-900 m-0">Historial de Facturas — La Gran Cosecha ({historialLgc.length})</h1>
-          <p className="text-xs text-slate-500 mt-0.5 mb-0">Sincronizado en tiempo real con Supabase. Independiente de ACAP.</p>
+          <h1 className="text-lg font-extrabold text-slate-900 m-0">Historial de Facturas — La Gran Cosecha ({listaFuente.length})</h1>
+          <p className="text-xs text-slate-500 mt-0.5 mb-0">
+            Historial privado de <strong>{usuarioActual?.email}</strong> · Sincronizado con Supabase.
+          </p>
         </div>
         <div className="flex flex-wrap gap-2">
+          {usuarioActual?.rol === 'SUPERADMIN' && (
+            <button
+              type="button"
+              onClick={() => setVerTodos(v => !v)}
+              className={`px-3 py-1.5 rounded-xl text-xs font-bold border cursor-pointer transition ${
+                verTodos ? 'bg-slate-800 text-white border-slate-800' : 'bg-white text-slate-700 border-slate-300 hover:bg-slate-50'
+              }`}
+            >
+              {verTodos ? '👥 Viendo Todos los Usuarios' : '👤 Solo Mi Historial'}
+            </button>
+          )}
           <button
             type="button"
-            onClick={() => descargarArchivoTexto(JSON.stringify(historialLgc, null, 2), 'Respaldo_Historial_LGC.json', 'application/json')}
+            onClick={() => descargarArchivoTexto(JSON.stringify(listaFuente, null, 2), 'Respaldo_Historial_LGC.json', 'application/json')}
             className="inline-flex items-center gap-1 px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-xs font-bold text-slate-700 cursor-pointer"
           >
             <Download className="w-3.5 h-3.5" /> Respaldo JSON
@@ -60,7 +77,7 @@ export const LgcHistorial: React.FC = () => {
           {historialLgc.length > 0 && (
             <button
               type="button"
-              onClick={() => { if (confirm('¿Limpiar todo el historial local de La Gran Cosecha?')) limpiarHistorialLgc(); }}
+              onClick={() => { if (confirm('¿Limpiar tu historial de La Gran Cosecha?')) limpiarHistorialLgc(); }}
               className="px-3 py-1.5 rounded-xl bg-red-50 hover:bg-red-100 text-red-600 text-xs font-bold cursor-pointer"
             >
               Limpiar
