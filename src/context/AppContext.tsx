@@ -205,6 +205,21 @@ function cargarLocal<T>(key: string, fallback: T): T {
   }
 }
 
+function obtenerClavesDirectorioUsuario(emailRaw?: string | null) {
+  const norm = String(emailRaw || EMAIL_AUTORIZADO).trim().toLowerCase() || EMAIL_AUTORIZADO;
+  const esPrincipal = norm === EMAIL_AUTORIZADO;
+  const sufijo = esPrincipal ? '' : `__${norm}`;
+  return {
+    email: norm,
+    lgcLocal: `lgc_directorio_productos_v1${sufijo}`,
+    lgcUpdated: `lgc_directorio_productos_updated${sufijo}`,
+    lgcSupabaseId: `${CONFIG_DIR_LGC_ID}${sufijo}`,
+    acapLocal: `acap_directorio_productos_v1${sufijo}`,
+    acapUpdated: `acap_directorio_productos_updated${sufijo}`,
+    acapSupabaseId: `${CONFIG_DIR_ACAP_ID}${sufijo}`,
+  };
+}
+
 export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const [toasts, setToasts] = useState<ToastMessage[]>([]);
   const toast = useCallback((text: string, type: ToastMessage['type'] = 'success') => {
@@ -423,9 +438,10 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
   }, [usuarioActual, timeoutModalVisible, cerrarSesionAutomatica]);
 
   // Sincronización desde Supabase
-  const sincronizarTodoDesdeSupabase = useCallback(async (clientOverride?: SupabaseClient) => {
+  const sincronizarTodoDesdeSupabase = useCallback(async (clientOverride?: SupabaseClient, emailOverride?: string) => {
     const client = clientOverride || supabaseClient;
     if (!client) return;
+    const claves = obtenerClavesDirectorioUsuario(emailOverride || usuarioActual?.email);
     try {
       const { data, error } = await client.from('historial_facturas').select('*').order('created_at', { ascending: false });
       if (error || !Array.isArray(data)) {
@@ -453,27 +469,32 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
           return;
         }
 
-        if (rowId === CONFIG_DIR_LGC_ID && datos && Array.isArray(datos.productos)) {
+        if (rowId === claves.lgcSupabaseId && datos && Array.isArray(datos.productos)) {
           const cloudUpd = Number(datos.updatedAt) || 0;
-          const localUpd = Number(localStorage.getItem('lgc_directorio_productos_updated') || 0);
+          const localUpd = Number(localStorage.getItem(claves.lgcUpdated) || 0);
           if (cloudUpd > localUpd) {
             const merged = combinarDirectorioLgcConDefault(datos.productos as ProductoDirectorioLgc[]);
             setDirectorioLgc(merged);
-            localStorage.setItem('lgc_directorio_productos_v1', JSON.stringify(merged));
-            localStorage.setItem('lgc_directorio_productos_updated', String(cloudUpd));
+            localStorage.setItem(claves.lgcLocal, JSON.stringify(merged));
+            localStorage.setItem(claves.lgcUpdated, String(cloudUpd));
           }
           return;
         }
 
-        if (rowId === CONFIG_DIR_ACAP_ID && datos && Array.isArray(datos.productos)) {
+        if (rowId === claves.acapSupabaseId && datos && Array.isArray(datos.productos)) {
           const cloudUpd = Number(datos.updatedAt) || 0;
-          const localUpd = Number(localStorage.getItem('acap_directorio_productos_updated') || 0);
+          const localUpd = Number(localStorage.getItem(claves.acapUpdated) || 0);
           if (cloudUpd > localUpd) {
             const merged = combinarDirectorioAcapConDefault(datos.productos as ProductoDirectorioAcap[]);
             setDirectorioAcap(merged);
-            localStorage.setItem('acap_directorio_productos_v1', JSON.stringify(merged));
-            localStorage.setItem('acap_directorio_productos_updated', String(cloudUpd));
+            localStorage.setItem(claves.acapLocal, JSON.stringify(merged));
+            localStorage.setItem(claves.acapUpdated, String(cloudUpd));
           }
+          return;
+        }
+
+        // Ignorar configuraciones de directorios de otros usuarios
+        if (rowId.startsWith(CONFIG_DIR_LGC_ID) || rowId.startsWith(CONFIG_DIR_ACAP_ID) || rowId.startsWith('CONFIG_')) {
           return;
         }
 
@@ -515,11 +536,22 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     } catch {
       setCloudStatus('error');
     }
-  }, [supabaseClient]);
+  }, [supabaseClient, usuarioActual?.email]);
 
   useEffect(() => {
     if (supabaseClient) sincronizarTodoDesdeSupabase(supabaseClient);
   }, []); // Al montar app
+
+  // Recargar catálogos propios del usuario cuando cambia usuarioActual
+  useEffect(() => {
+    if (!usuarioActual) return;
+    const claves = obtenerClavesDirectorioUsuario(usuarioActual.email);
+    const localLgc = cargarLocal<ProductoDirectorioLgc[] | null>(claves.lgcLocal, null);
+    setDirectorioLgc(localLgc ? combinarDirectorioLgcConDefault(localLgc) : construirDirectorioLgcDefault());
+    const localAcap = cargarLocal<ProductoDirectorioAcap[] | null>(claves.acapLocal, null);
+    setDirectorioAcap(localAcap ? combinarDirectorioAcapConDefault(localAcap) : construirDirectorioAcapDefault());
+    if (supabaseClient) sincronizarTodoDesdeSupabase(supabaseClient, usuarioActual.email);
+  }, [usuarioActual?.email]);
 
   const guardarConfigSupabase = useCallback(async (urlRaw: string, keyRaw: string) => {
     const url = limpiarUrlSupabase(urlRaw);
@@ -674,24 +706,26 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     setVistaActiva(vista);
   }, [usuarioActual, tienePermiso, toast]);
 
-  // LGC Mutations
+  const emailActualNorm = (usuarioActual?.email || EMAIL_AUTORIZADO).toLowerCase();
+
+  // LGC Mutations (aisladas por usuario)
   const guardarDirectorioLgc = useCallback((lista: ProductoDirectorioLgc[], omitirNube = false) => {
     const now = Date.now();
+    const claves = obtenerClavesDirectorioUsuario(emailActualNorm);
     setDirectorioLgc(lista);
-    localStorage.setItem('lgc_directorio_productos_v1', JSON.stringify(lista));
-    localStorage.setItem('lgc_directorio_productos_updated', String(now));
+    localStorage.setItem(claves.lgcLocal, JSON.stringify(lista));
+    localStorage.setItem(claves.lgcUpdated, String(now));
     if (!omitirNube) {
       upsertRegistroSupabase(supabaseClient, {
-        id: CONFIG_DIR_LGC_ID,
+        id: claves.lgcSupabaseId,
+        userEmail: emailActualNorm,
         nit: 'CONFIG',
-        cliente: 'DIRECTORIO PRODUCTOS LGC',
+        cliente: `DIRECTORIO PRODUCTOS LGC (${emailActualNorm})`,
         total: lista.length,
-        datos: { id: CONFIG_DIR_LGC_ID, updatedAt: now, productos: lista },
+        datos: { id: claves.lgcSupabaseId, ownerEmail: emailActualNorm, updatedAt: now, productos: lista },
       });
     }
-  }, [supabaseClient]);
-
-  const emailActualNorm = (usuarioActual?.email || EMAIL_AUTORIZADO).toLowerCase();
+  }, [supabaseClient, emailActualNorm]);
 
   const guardarFacturaLgcEnHistorial = useCallback((fac: FacturaLgc) => {
     const tot = fac.items.filter(i => i.activo).reduce((s, it) => {
@@ -757,13 +791,18 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
   }, [supabaseClient, emailActualNorm]);
 
   const eliminarHistorialLgc = useCallback((id: string | number) => {
+    const item = historialLgc.find(x => String(x.id) === String(id));
+    if (item && usuarioActual?.rol !== 'SUPERADMIN' && (item.ownerEmail || EMAIL_AUTORIZADO).toLowerCase() !== emailActualNorm) {
+      toast('Solo puedes eliminar registros de tu propio usuario.', 'warning');
+      return;
+    }
     setHistorialLgc(prev => {
       const next = prev.filter(x => String(x.id) !== String(id));
       localStorage.setItem('lgc_historial_v1', JSON.stringify(next));
       return next;
     });
     eliminarRegistroSupabase(supabaseClient, String(id));
-  }, [supabaseClient]);
+  }, [supabaseClient, historialLgc, usuarioActual?.rol, emailActualNorm, toast]);
 
   const limpiarHistorialLgc = useCallback(() => {
     setHistorialLgc(prev => {
@@ -803,22 +842,24 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     mostrarVista('pazysalvo');
   }, [mostrarVista]);
 
-  // ACAP Mutations
+  // ACAP Mutations (aisladas por usuario)
   const guardarDirectorioAcap = useCallback((lista: ProductoDirectorioAcap[], omitirNube = false) => {
     const now = Date.now();
+    const claves = obtenerClavesDirectorioUsuario(emailActualNorm);
     setDirectorioAcap(lista);
-    localStorage.setItem('acap_directorio_productos_v1', JSON.stringify(lista));
-    localStorage.setItem('acap_directorio_productos_updated', String(now));
+    localStorage.setItem(claves.acapLocal, JSON.stringify(lista));
+    localStorage.setItem(claves.acapUpdated, String(now));
     if (!omitirNube) {
       upsertRegistroSupabase(supabaseClient, {
-        id: CONFIG_DIR_ACAP_ID,
+        id: claves.acapSupabaseId,
+        userEmail: emailActualNorm,
         nit: 'CONFIG_ACAP',
-        cliente: 'DIRECTORIO PRODUCTOS ACAP',
+        cliente: `DIRECTORIO PRODUCTOS ACAP (${emailActualNorm})`,
         total: lista.length,
-        datos: { id: CONFIG_DIR_ACAP_ID, updatedAt: now, productos: lista },
+        datos: { id: claves.acapSupabaseId, ownerEmail: emailActualNorm, updatedAt: now, productos: lista },
       });
     }
-  }, [supabaseClient]);
+  }, [supabaseClient, emailActualNorm]);
 
   const guardarFacturaAcapEnHistorial = useCallback((fac: FacturaAcap) => {
     const tot = fac.items.filter(i => i.activo).reduce((s, it) => s + it.cantidad * it.valorUnitario * (1 + (it.ivaPct || 0) / 100), 0);
@@ -884,13 +925,18 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
   }, [supabaseClient, emailActualNorm]);
 
   const eliminarHistorialAcap = useCallback((id: string) => {
+    const item = historialAcap.find(x => String(x.id) === String(id));
+    if (item && usuarioActual?.rol !== 'SUPERADMIN' && (item.ownerEmail || EMAIL_AUTORIZADO).toLowerCase() !== emailActualNorm) {
+      toast('Solo puedes eliminar registros de tu propio usuario.', 'warning');
+      return;
+    }
     setHistorialAcap(prev => {
       const next = prev.filter(x => String(x.id) !== String(id));
       localStorage.setItem('acap_historial_v1', JSON.stringify(next));
       return next;
     });
     eliminarRegistroSupabase(supabaseClient, id);
-  }, [supabaseClient]);
+  }, [supabaseClient, historialAcap, usuarioActual?.rol, emailActualNorm, toast]);
 
   const limpiarHistorialAcap = useCallback(() => {
     setHistorialAcap(prev => {
