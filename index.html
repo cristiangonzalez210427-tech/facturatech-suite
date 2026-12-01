@@ -201,6 +201,124 @@
     .msg.user { align-self: flex-end; background: var(--ai); color: #fff; border-bottom-right-radius: 2px; }
     .msg.bot { align-self: flex-start; background: #fff; border: 1px solid var(--border); border-bottom-left-radius: 2px; }
 
+    /* ================= LOGIN MODERNO SPLIT CARD ================= */
+    .login-overlay {
+      position: fixed; inset: 0; z-index: 99999;
+      background:
+        radial-gradient(circle at 18% 22%, rgba(209, 250, 229, 0.88) 0%, transparent 45%),
+        radial-gradient(circle at 86% 80%, rgba(220, 252, 231, 0.85) 0%, transparent 46%),
+        linear-gradient(135deg, #eef8f3 0%, #f8fafc 55%, #eff7f2 100%);
+      display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 18px;
+      overflow-y: auto;
+    }
+    .login-top-pill {
+      display: inline-flex; align-items: center; gap: 8px;
+      background: #ffffff; border: 1px solid #e2e8f0; border-radius: 999px;
+      padding: 6px 16px; margin-bottom: 16px;
+      box-shadow: 0 4px 14px rgba(15, 23, 42, 0.06);
+      font-size: 12.5px; color: #334155; font-weight: 600;
+    }
+    .login-top-pill .dot-badge {
+      width: 20px; height: 20px; border-radius: 50%; background: #dcfce7; color: #15803d;
+      display: inline-flex; align-items: center; justify-content: center; font-size: 11px; font-weight: 800;
+    }
+    .login-card {
+      background: #ffffff; border-radius: 22px; width: 100%; max-width: 780px;
+      box-shadow: 0 24px 60px -15px rgba(15, 23, 42, 0.16), 0 0 0 1px rgba(226, 232, 240, 0.85);
+      display: grid; grid-template-columns: 0.92fr 1.08fr; overflow: hidden;
+    }
+    .login-left {
+      background: linear-gradient(180deg, #effaf4 0%, #f5fbf7 60%, #edf8f1 100%);
+      border-right: 1px solid #e5efe9; padding: 26px 22px 20px;
+      display: flex; flex-direction: column; align-items: center; justify-content: space-between; text-align: center;
+      position: relative;
+    }
+    .login-brand-wrap { display: flex; flex-direction: column; align-items: center; }
+    .login-brand-top { font-size: 21px; font-weight: 800; color: #d97706; line-height: 1.05; font-family: Georgia, 'Times New Roman', serif; font-style: italic; }
+    .login-brand-main { font-size: 29px; font-weight: 900; color: #047857; line-height: 1.05; letter-spacing: -0.6px; margin-bottom: 6px; }
+    .login-brand-ribbon {
+      background: #dc2626; color: #ffffff; font-size: 9.5px; font-weight: 800; letter-spacing: 0.7px;
+      padding: 4px 14px; border-radius: 999px; box-shadow: 0 2px 6px rgba(220, 38, 38, 0.25);
+    }
+    .login-speech {
+      background: #ffffff; border: 1px solid #e2e8f0; border-radius: 14px;
+      padding: 10px 14px; margin: 14px 0 8px; max-width: 250px;
+      font-size: 12px; font-weight: 600; color: #334155; line-height: 1.35;
+      box-shadow: 0 4px 12px rgba(15, 23, 42, 0.05); position: relative;
+    }
+    .login-mascot-wrap {
+      width: 158px; height: 158px; border-radius: 50%;
+      background: radial-gradient(circle, rgba(209, 250, 229, 0.55) 0%, rgba(255,255,255,0) 72%);
+      display: flex; align-items: center; justify-content: center; margin: 2px auto 8px;
+    }
+    .login-mascot-wrap img {
+      width: 146px; height: auto; max-height: 152px; object-fit: contain; mix-blend-mode: multiply;
+    }
+    .login-bottom-pill {
+      width: 100%; background: #ffffff; border: 1px solid #e2e8f0; border-radius: 999px;
+      padding: 7px 12px; display: flex; align-items: center; justify-content: space-between; gap: 8px;
+      font-size: 11.5px; color: #334155; font-weight: 600; box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04);
+    }
+    .login-right {
+      padding: 30px 32px 26px; display: flex; flex-direction: column; justify-content: center; text-align: left; background: #ffffff;
+    }
+    .login-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; margin-bottom: 22px; }
+    .login-shield {
+      width: 38px; height: 38px; border-radius: 11px; background: #dcfce7; color: #15803d; border: 1px solid #bbf7d0;
+      display: flex; align-items: center; justify-content: center; font-size: 18px; flex-shrink: 0;
+    }
+    .login-acap-tag {
+      background: #f8fafc; border: 1px solid #e2e8f0; color: #334155; border-radius: 999px;
+      padding: 5px 11px; font-size: 11px; font-weight: 700; white-space: nowrap;
+    }
+    .login-field { margin-bottom: 15px; }
+    .login-field label { display: block; font-size: 12px; font-weight: 700; color: #334155; margin-bottom: 6px; }
+    .login-input-wrap {
+      position: relative; display: flex; align-items: center;
+      background: #f1f5f9; border: 1.5px solid #e2e8f0; border-radius: 11px; transition: border-color 0.15s, background 0.15s;
+    }
+    .login-input-wrap:focus-within { border-color: #16a34a; background: #ffffff; box-shadow: 0 0 0 3px rgba(22, 163, 74, 0.12); }
+    .login-input-ico { padding-left: 12px; color: #64748b; font-size: 14px; user-select: none; }
+    .login-input-wrap input {
+      border: none !important; background: transparent !important; box-shadow: none !important;
+      padding: 11px 38px 11px 10px !important; font-size: 13.5px !important; color: #0f172a !important; width: 100%;
+    }
+    .login-eye-btn {
+      position: absolute; right: 8px; background: none; border: none; color: #64748b;
+      cursor: pointer; padding: 4px 6px; font-size: 14px; border-radius: 6px;
+    }
+    .login-eye-btn:hover { background: #e2e8f0; color: #0f172a; }
+    .login-remember-row { display: flex; align-items: center; gap: 8px; margin: 4px 0 18px; font-size: 12.5px; color: #334155; font-weight: 600; cursor: pointer; }
+    .login-remember-row input { width: 15px; height: 15px; accent-color: #15803d; cursor: pointer; }
+    .login-submit-btn {
+      width: 100%; border: none; border-radius: 11px; padding: 12px 16px;
+      background: linear-gradient(135deg, #16a34a 0%, #15803d 100%); color: #ffffff;
+      font-size: 14px; font-weight: 700; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 8px;
+      box-shadow: 0 8px 18px -4px rgba(21, 128, 61, 0.4); transition: transform 0.12s, filter 0.12s;
+    }
+    .login-submit-btn:hover { filter: brightness(1.06); transform: translateY(-1px); }
+    @media (max-width: 720px) {
+      .login-card { grid-template-columns: 1fr; max-width: 420px; }
+      .login-left { border-right: none; border-bottom: 1px solid #e5efe9; padding: 20px 16px 16px; }
+      .login-mascot-wrap { width: 120px; height: 120px; }
+      .login-mascot-wrap img { width: 110px; max-height: 114px; }
+      .login-right { padding: 22px 20px; }
+    }
+
+    /* ================= GESTIÓN DE USUARIOS Y PERMISOS ================= */
+    .usr-layout { display: grid; grid-template-columns: 1.15fr 0.95fr; gap: 18px; align-items: start; }
+    @media (max-width: 880px) { .usr-layout { grid-template-columns: 1fr; } }
+    .perm-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 8px; }
+    @media (max-width: 540px) { .perm-grid { grid-template-columns: 1fr; } }
+    .perm-group { background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 10px; padding: 10px 12px; }
+    .perm-group h5 { margin: 0 0 8px; font-size: 11.5px; font-weight: 800; color: #0f172a; text-transform: uppercase; letter-spacing: 0.4px; }
+    .perm-chk { display: flex; align-items: center; gap: 7px; font-size: 12px; color: #334155; margin-bottom: 5px; cursor: pointer; font-weight: 500; }
+    .perm-chk:last-child { margin-bottom: 0; }
+    .perm-chk input { width: 14px; height: 14px; accent-color: #15803d; cursor: pointer; }
+    .usr-badge-rol { display: inline-block; padding: 2px 8px; border-radius: 999px; font-size: 10.5px; font-weight: 800; }
+    .usr-badge-active { background: #dcfce7; color: #15803d; border: 1px solid #86efac; }
+    .usr-badge-inactive { background: #fee2e2; color: #b91c1c; border: 1px solid #fecaca; }
+
     @media print {
       body * { visibility: hidden !important; }
       body:not(.print-acap) #printArea, body:not(.print-acap) #printArea * { visibility: visible !important; }
@@ -239,25 +357,78 @@ Santa Teresita, 18000000
   </div>
 
   <!-- ================= PANTALLA DE SEGURIDAD / LOGIN ================= -->
-  <div id="loginScreen" style="position:fixed; inset:0; background:rgba(15,23,42,0.96); backdrop-filter:blur(8px); z-index:99999; display:flex; align-items:center; justify-content:center; padding:15px;">
-    <div style="background:#fff; border-radius:18px; width:100%; max-width:420px; padding:34px 28px; box-shadow:0 25px 50px -12px rgba(0,0,0,0.5); text-align:center;">
-      <div style="width:54px; height:54px; background:#e0e7ff; color:#3730a3; border-radius:50%; display:flex; align-items:center; justify-content:center; margin:0 auto 16px; font-size:26px;">🔒</div>
-      <h2 style="margin:0 0 6px; font-size:21px; font-weight:800; color:#0f172a;">Acceso Protegido</h2>
-      <p style="margin:0 0 22px; font-size:13px; color:#64748b;">Suite de Facturación & Paz y Salvo LGC</p>
-      
-      <div style="text-align:left; margin-bottom:14px;">
-        <label style="font-size:12px; font-weight:700; color:#334155;">Correo Electrónico:</label>
-        <input type="email" id="loginEmail" placeholder="cristian.gonzalez210427@gmail.com" style="width:100%;" onkeydown="if(event.key==='Enter') document.getElementById('loginPassword').focus()" />
+  <div id="loginScreen" class="login-overlay">
+    <div class="login-top-pill">
+      <span class="dot-badge">🌿</span>
+      <span id="loginGreetingPill"><strong>¡Buenas tardes!</strong> · Mar, 1 de dic</span>
+    </div>
+
+    <div class="login-card">
+      <div class="login-left">
+        <div class="login-brand-wrap">
+          <div class="login-brand-top">La Gran</div>
+          <div class="login-brand-main">Cosecha</div>
+          <div class="login-brand-ribbon">ALIMENTOS FRESCOS TODOS LOS DÍAS</div>
+        </div>
+
+        <div class="login-speech" id="loginSpeechText">
+          ¡Buenas tardes! ¿Listo para una gran cosecha? 🌾
+        </div>
+
+        <div class="login-mascot-wrap">
+          <img id="loginMascotImg" alt="Mascota La Gran Cosecha" />
+        </div>
+
+        <div class="login-bottom-pill">
+          <span>🟢 <strong id="loginWeekCycle">Semana 1 / 5</strong> · Ciclo Facturación</span>
+          <span>🕒 <span id="loginLiveClock">00:00:00</span></span>
+        </div>
       </div>
-      <div style="text-align:left; margin-bottom:18px;">
-        <label style="font-size:12px; font-weight:700; color:#334155;">Contraseña de Seguridad:</label>
-        <input type="password" id="loginPassword" placeholder="••••••••" style="width:100%;" onkeydown="if(event.key==='Enter') autenticarUsuario()" />
+
+      <div class="login-right">
+        <div class="login-head">
+          <div style="display:flex; align-items:center; gap:11px;">
+            <div class="login-shield">🛡️</div>
+            <div>
+              <h2 style="margin:0; font-size:20px; font-weight:800; color:#0f172a; line-height:1.15;">Iniciar Sesión</h2>
+              <p style="margin:2px 0 0; font-size:12px; color:#64748b;">Ingresa tus credenciales para continuar</p>
+            </div>
+          </div>
+          <div class="login-acap-tag">🔒 LGC · ACAP</div>
+        </div>
+
+        <div class="login-field">
+          <label for="loginEmail">Correo electrónico o usuario</label>
+          <div class="login-input-wrap">
+            <span class="login-input-ico">✉️</span>
+            <input type="text" id="loginEmail" placeholder="cristian.admin@acap.com" autocomplete="username" onkeydown="if(event.key==='Enter') document.getElementById('loginPassword').focus()" />
+          </div>
+        </div>
+
+        <div class="login-field" style="margin-bottom:10px;">
+          <label for="loginPassword">Contraseña de acceso</label>
+          <div class="login-input-wrap">
+            <span class="login-input-ico">🔒</span>
+            <input type="password" id="loginPassword" placeholder="••••••••••" autocomplete="current-password" onkeydown="if(event.key==='Enter') autenticarUsuario()" />
+            <button type="button" id="btnToggleLoginPass" class="login-eye-btn" title="Mostrar / ocultar contraseña" onclick="toggleLoginPasswordVisibility()">👁️</button>
+          </div>
+        </div>
+
+        <label class="login-remember-row">
+          <input type="checkbox" id="loginRemember" checked />
+          <span>Recordar usuario y sesión</span>
+        </label>
+
+        <div id="loginError" style="display:none; color:#dc2626; font-size:12.5px; font-weight:600; margin-bottom:12px; background:#fef2f2; border:1px solid #fecaca; padding:9px 11px; border-radius:9px;"></div>
+
+        <button type="button" class="login-submit-btn" onclick="autenticarUsuario()">
+          Ingresar al Sistema <span>→</span>
+        </button>
+
+        <div style="margin-top:14px; font-size:11px; color:#94a3b8; text-align:center;">
+          Suite FacturaTech · Siigo · Paz y Salvo | Cifrado SHA-256 + Sync Nube
+        </div>
       </div>
-      
-      <div id="loginError" style="display:none; color:#dc2626; font-size:12.5px; font-weight:600; margin-bottom:14px; background:#fef2f2; border:1px solid #fecaca; padding:8px 10px; border-radius:8px;"></div>
-      
-      <button type="button" class="btn" style="width:100%; justify-content:center; padding:12px; font-size:14px; font-weight:700;" onclick="autenticarUsuario()">Ingresar a la Plataforma ➔</button>
-      <div style="margin-top:16px; font-size:11.5px; color:#94a3b8;">Acceso seguro con cifrado SHA-256</div>
     </div>
   </div>
 
@@ -287,6 +458,152 @@ Santa Teresita, 18000000
       <div style="display:flex; gap:10px; justify-content:flex-end;">
         <button type="button" class="btn-sec" onclick="probarYSincronizarSupabase()">Probar y Sincronizar Ahora</button>
         <button type="button" class="btn-ok" onclick="guardarConfigSupabase()">Guardar Conexión</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================= MODAL GESTIÓN DE USUARIOS, ROLES Y PERMISOS ================= -->
+  <div id="modalUsuarios" style="display:none; position:fixed; inset:0; background:rgba(15,23,42,0.65); backdrop-filter:blur(5px); z-index:99992; align-items:center; justify-content:center; padding:14px; overflow-y:auto;">
+    <div style="background:#fff; border-radius:18px; width:100%; max-width:1020px; padding:24px; box-shadow:0 24px 50px rgba(0,0,0,0.35); max-height:92vh; overflow-y:auto;">
+      <div style="display:flex; justify-content:space-between; align-items:center; gap:10px; padding-bottom:14px; border-bottom:1px solid #e2e8f0; margin-bottom:18px;">
+        <div>
+          <h3 style="margin:0; font-size:18px; font-weight:800; color:#0f172a;">👥 Gestión de Usuarios, Roles y Permisos</h3>
+          <div style="font-size:12px; color:#64748b; margin-top:2px;">Crea usuarios, cambia contraseñas y ajusta exactamente a qué empresas o módulos pueden entrar (sincronizado en la nube).</div>
+        </div>
+        <button type="button" onclick="cerrarModalUsuarios()" style="background:#f1f5f9; border:1px solid #cbd5e1; width:32px; height:32px; border-radius:8px; font-size:16px; cursor:pointer; color:#334155;">✕</button>
+      </div>
+
+      <div class="usr-layout">
+        <!-- Lista de Usuarios -->
+        <div>
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+            <strong style="font-size:13.5px; color:#0f172a;">Usuarios Registrados (<span id="lblTotalUsuarios">0</span>)</strong>
+            <button type="button" class="btn-sec" style="padding:5px 10px; font-size:11.5px;" onclick="limpiarFormUsuario()">➕ Nuevo Usuario</button>
+          </div>
+          <div style="border:1px solid #e2e8f0; border-radius:12px; overflow:hidden; background:#fff;">
+            <div style="overflow-x:auto; max-height:460px; overflow-y:auto;">
+              <table style="width:100%; border-collapse:collapse; font-size:12px;">
+                <thead style="background:#f8fafc; border-bottom:1px solid #e2e8f0; position:sticky; top:0;">
+                  <tr>
+                    <th style="padding:9px 10px; text-align:left; color:#475569;">Usuario</th>
+                    <th style="padding:9px 8px; text-align:left; color:#475569;">Rol / Estado</th>
+                    <th style="padding:9px 8px; text-align:left; color:#475569;">Accesos</th>
+                    <th style="padding:9px 10px; text-align:right; color:#475569;">Acciones</th>
+                  </tr>
+                </thead>
+                <tbody id="listaUsuariosBody"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <!-- Formulario Crear / Editar -->
+        <div style="background:#ffffff; border:1px solid #cbd5e1; border-radius:14px; padding:16px; box-shadow:0 4px 14px rgba(15,23,42,0.04);">
+          <h4 id="lblTituloFormUsuario" style="margin:0 0 12px; font-size:14.5px; font-weight:800; color:#047857;">➕ Crear Nuevo Usuario</h4>
+          <input type="hidden" id="formUsuarioId" value="" />
+
+          <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-bottom:10px;">
+            <div>
+              <label style="font-size:11.5px; font-weight:700; color:#334155;">Nombre completo *</label>
+              <input type="text" id="usrNombre" placeholder="Ej: María Pérez" style="width:100%;" />
+            </div>
+            <div>
+              <label style="font-size:11.5px; font-weight:700; color:#334155;">Rol base</label>
+              <select id="usrRol" onchange="aplicarPresetRolEnForm()" style="width:100%;">
+                <option value="SUPERADMIN">SUPERADMIN (Todo el sistema)</option>
+                <option value="ADMIN">ADMIN (LGC + ACAP sin usuarios)</option>
+                <option value="OPERADOR" selected>OPERADOR (Facturación ambos)</option>
+                <option value="OPERADOR_LGC">SOLO LA GRAN COSECHA</option>
+                <option value="OPERADOR_ACAP">SOLO ACAP (Siigo)</option>
+                <option value="SOLO_LECTURA">CONSULTA / HISTORIAL</option>
+              </select>
+            </div>
+          </div>
+
+          <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-bottom:10px;">
+            <div>
+              <label style="font-size:11.5px; font-weight:700; color:#334155;">Correo electrónico *</label>
+              <input type="email" id="usrEmail" placeholder="usuario@empresa.com" style="width:100%;" />
+            </div>
+            <div>
+              <label style="font-size:11.5px; font-weight:700; color:#334155;">Usuario alternativo (opcional)</label>
+              <input type="text" id="usrAlias" placeholder="ej: maria.acap" style="width:100%;" />
+            </div>
+          </div>
+
+          <div style="display:grid; grid-template-columns:1fr auto; gap:10px; align-items:end; margin-bottom:12px;">
+            <div>
+              <label style="font-size:11.5px; font-weight:700; color:#334155;">Contraseña <span id="lblHintClaveUsuario" style="font-weight:500; color:#64748b;">(obligatoria al crear)</span></label>
+              <input type="password" id="usrPassword" placeholder="Mínimo 4 caracteres" style="width:100%;" />
+            </div>
+            <label class="perm-chk" style="background:#f8fafc; border:1px solid #cbd5e1; padding:8px 12px; border-radius:8px; margin:0;">
+              <input type="checkbox" id="usrActivo" checked />
+              <span><strong>Activo</strong></span>
+            </label>
+          </div>
+
+          <div style="font-size:12px; font-weight:800; color:#0f172a; margin-bottom:4px;">Permisos por Empresa y Módulo:</div>
+          <div class="perm-grid">
+            <div class="perm-group">
+              <h5>🌾 La Gran Cosecha</h5>
+              <label class="perm-chk"><input type="checkbox" id="perm_lgc_acceso" checked /> Ver pestaña LGC</label>
+              <label class="perm-chk"><input type="checkbox" id="perm_lgc_facturas" checked /> 1. Facturador FacturaTech</label>
+              <label class="perm-chk"><input type="checkbox" id="perm_lgc_pazysalvo" checked /> 2. Crear Paz y Salvo</label>
+              <label class="perm-chk"><input type="checkbox" id="perm_lgc_productos" checked /> 3. Productos LGC</label>
+              <label class="perm-chk"><input type="checkbox" id="perm_lgc_historial" checked /> 4. Historial LGC</label>
+              <label class="perm-chk"><input type="checkbox" id="perm_lgc_ia" checked /> ✨ Copiloto IA (Gemini)</label>
+            </div>
+            <div class="perm-group">
+              <h5>🥦 ACAP & Sistema</h5>
+              <label class="perm-chk"><input type="checkbox" id="perm_acap_acceso" checked /> Ver pestaña ACAP</label>
+              <label class="perm-chk"><input type="checkbox" id="perm_acap_facturas" checked /> 1. Facturador Siigo</label>
+              <label class="perm-chk"><input type="checkbox" id="perm_acap_pazysalvo" checked /> 2. Paz y Salvo ACAP</label>
+              <label class="perm-chk"><input type="checkbox" id="perm_acap_productos" checked /> 3. Productos ACAP</label>
+              <label class="perm-chk"><input type="checkbox" id="perm_acap_historial" checked /> 4. Historial ACAP</label>
+              <hr style="border:none; border-top:1px dashed #cbd5e1; margin:6px 0;">
+              <label class="perm-chk"><input type="checkbox" id="perm_gestion_usuarios" /> 👥 Gestionar Usuarios</label>
+              <label class="perm-chk"><input type="checkbox" id="perm_config_nube" /> ☁ Configurar Supabase</label>
+            </div>
+          </div>
+
+          <div id="usrFormError" style="display:none; color:#dc2626; font-size:12px; font-weight:600; margin-top:10px; background:#fef2f2; border:1px solid #fecaca; padding:7px 10px; border-radius:8px;"></div>
+
+          <div style="display:flex; gap:8px; justify-content:flex-end; margin-top:14px;">
+            <button type="button" class="btn-sec" onclick="limpiarFormUsuario()">Limpiar</button>
+            <button type="button" class="btn-ok" onclick="guardarUsuarioAdmin()">💾 Guardar Usuario</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================= MODAL CAMBIAR MI CONTRASEÑA ================= -->
+  <div id="modalMiClave" style="display:none; position:fixed; inset:0; background:rgba(15,23,42,0.65); backdrop-filter:blur(4px); z-index:99993; align-items:center; justify-content:center; padding:15px;">
+    <div style="background:#fff; border-radius:16px; width:100%; max-width:420px; padding:24px; box-shadow:0 20px 45px rgba(0,0,0,0.3);">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:14px;">
+        <h3 style="margin:0; font-size:16.5px; font-weight:800; color:#0f172a;">🔑 Cambiar Mi Contraseña</h3>
+        <button type="button" onclick="cerrarModalMiClave()" style="background:none; border:none; font-size:18px; cursor:pointer; color:#64748b;">✕</button>
+      </div>
+      <div style="font-size:12px; color:#64748b; margin-bottom:14px;">
+        Usuario activo: <strong id="miClaveUsuarioLbl">-</strong>
+      </div>
+      <div style="margin-bottom:10px;">
+        <label style="font-size:12px; font-weight:700; color:#334155;">Contraseña actual</label>
+        <input type="password" id="miClaveActual" placeholder="••••••••" style="width:100%;" />
+      </div>
+      <div style="margin-bottom:10px;">
+        <label style="font-size:12px; font-weight:700; color:#334155;">Nueva contraseña (mínimo 4 caracteres)</label>
+        <input type="password" id="miClaveNueva" placeholder="••••••••" style="width:100%;" />
+      </div>
+      <div style="margin-bottom:12px;">
+        <label style="font-size:12px; font-weight:700; color:#334155;">Confirmar nueva contraseña</label>
+        <input type="password" id="miClaveConfirmar" placeholder="••••••••" style="width:100%;" onkeydown="if(event.key==='Enter') guardarMiNuevaClave()" />
+      </div>
+      <div id="miClaveError" style="display:none; color:#dc2626; font-size:12px; font-weight:600; margin-bottom:10px; background:#fef2f2; border:1px solid #fecaca; padding:7px 10px; border-radius:8px;"></div>
+      <div id="miClaveOk" style="display:none; color:#15803d; font-size:12px; font-weight:600; margin-bottom:10px; background:#f0fdf4; border:1px solid #bbf7d0; padding:7px 10px; border-radius:8px;"></div>
+      <div style="display:flex; gap:8px; justify-content:flex-end;">
+        <button type="button" class="btn-sec" onclick="cerrarModalMiClave()">Cancelar</button>
+        <button type="button" class="btn-ok" onclick="guardarMiNuevaClave()">Actualizar Contraseña</button>
       </div>
     </div>
   </div>
@@ -573,17 +890,23 @@ Santa Teresita, 18000000
       </button>
     </div>
 
-    <div style="display:flex; align-items:center; gap:8px;">
+    <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
       <span class="erp-pill" style="background:#f1f5f9; color:#475569; border:1px solid #e2e8f0;">
-        📅 <span id="lblLiveDate">Vie, 30 Oct</span>
+        📅 <span id="lblLiveDate">Mar, 1 Dic</span>
       </span>
-      <span class="erp-pill" style="background:#ecfdf5; color:#047857; border:1px solid #a7f3d0;">
-        ⚡ SUPERADMIN
+      <span class="erp-pill" id="lblUserRolePill" style="background:#ecfdf5; color:#047857; border:1px solid #a7f3d0;">
+        ⚡ <span id="lblUserRole">SUPERADMIN</span>
       </span>
       <button type="button" id="btnCloudStatus" class="erp-pill-btn" onclick="abrirModalSupabase()">
         ☁ Nube: <span id="lblCloudStatus">Conectado</span>
       </button>
-      <div id="userBadge" style="display:none; align-items:center; gap:6px;">
+      <div id="userBadge" style="display:none; align-items:center; gap:6px; flex-wrap:wrap;">
+        <button type="button" id="btnGestionUsuarios" class="erp-pill-btn" style="background:#eff6ff; color:#1d4ed8; border-color:#bfdbfe; display:none;" onclick="abrirModalUsuarios()">
+          👥 Usuarios y Permisos
+        </button>
+        <button type="button" id="btnCambiarMiClave" class="erp-pill-btn" style="background:#fffbeb; color:#b45309; border-color:#fde68a;" onclick="abrirModalMiClave()" title="Cambiar mi contraseña">
+          🔑 Clave
+        </button>
         <span class="erp-pill" style="background:#f0fdf4; color:#15803d; border:1px solid #bbf7d0;">
           👤 <span id="lblUserEmail">CRISTIAN</span>
         </span>
@@ -1734,12 +2057,279 @@ Santa Teresita, 18000000
     });
 
 
-    // ================= SEGURIDAD, AUTENTICACIÓN Y SUPABASE CLOUD SYNC =================
+    // ================= SEGURIDAD, AUTENTICACIÓN MULTIUSUARIO, PERMISOS Y SUPABASE =================
+    const LGC_MASCOTA_BASE64 = "data:image/png;base64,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";
     const HASH_CORRECTO = "201bce2458f00a54130c695ca8d1658319b32206d495adf175847b57bd4a4151"; // Admin123@
     const EMAIL_AUTORIZADO = "cristian.gonzalez210427@gmail.com";
+    const USUARIOS_STORAGE_KEY = 'lgc_usuarios_v1';
+    const USUARIOS_UPDATED_KEY = 'lgc_usuarios_updated';
+    const CONFIG_USUARIOS_SUPABASE_ID = 'CONFIG_USUARIOS_SISTEMA';
     const DEFAULT_SUPABASE_URL = "https://pexodzazlorjixiftcov.supabase.co";
     const DEFAULT_SUPABASE_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InBleG9kemF6bG9yaml4aWZ0Y292Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTMzNjc1OTgsImV4cCI6MjEwODk0MzU5OH0.3EinNTV0e-AvIpLhekYYva4W1fWBUk-zjYAfq2SZbP0";
     let supabaseClient = null;
+
+    const PERMISOS_CLAVES = [
+      'lgc_acceso', 'lgc_facturas', 'lgc_pazysalvo', 'lgc_productos', 'lgc_historial', 'lgc_ia',
+      'acap_acceso', 'acap_facturas', 'acap_pazysalvo', 'acap_productos', 'acap_historial',
+      'gestion_usuarios', 'config_nube'
+    ];
+
+    const PERMISOS_PRESETS = {
+      SUPERADMIN: {
+        lgc_acceso: true, lgc_facturas: true, lgc_pazysalvo: true, lgc_productos: true, lgc_historial: true, lgc_ia: true,
+        acap_acceso: true, acap_facturas: true, acap_pazysalvo: true, acap_productos: true, acap_historial: true,
+        gestion_usuarios: true, config_nube: true
+      },
+      ADMIN: {
+        lgc_acceso: true, lgc_facturas: true, lgc_pazysalvo: true, lgc_productos: true, lgc_historial: true, lgc_ia: true,
+        acap_acceso: true, acap_facturas: true, acap_pazysalvo: true, acap_productos: true, acap_historial: true,
+        gestion_usuarios: false, config_nube: true
+      },
+      OPERADOR: {
+        lgc_acceso: true, lgc_facturas: true, lgc_pazysalvo: true, lgc_productos: false, lgc_historial: true, lgc_ia: true,
+        acap_acceso: true, acap_facturas: true, acap_pazysalvo: true, acap_productos: false, acap_historial: true,
+        gestion_usuarios: false, config_nube: false
+      },
+      OPERADOR_LGC: {
+        lgc_acceso: true, lgc_facturas: true, lgc_pazysalvo: true, lgc_productos: true, lgc_historial: true, lgc_ia: true,
+        acap_acceso: false, acap_facturas: false, acap_pazysalvo: false, acap_productos: false, acap_historial: false,
+        gestion_usuarios: false, config_nube: false
+      },
+      OPERADOR_ACAP: {
+        lgc_acceso: false, lgc_facturas: false, lgc_pazysalvo: false, lgc_productos: false, lgc_historial: false, lgc_ia: false,
+        acap_acceso: true, acap_facturas: true, acap_pazysalvo: true, acap_productos: true, acap_historial: true,
+        gestion_usuarios: false, config_nube: false
+      },
+      SOLO_LECTURA: {
+        lgc_acceso: true, lgc_facturas: false, lgc_pazysalvo: false, lgc_productos: false, lgc_historial: true, lgc_ia: false,
+        acap_acceso: true, acap_facturas: false, acap_pazysalvo: false, acap_productos: false, acap_historial: true,
+        gestion_usuarios: false, config_nube: false
+      }
+    };
+
+    function crearDefaultSuperadmin() {
+      return {
+        id: 'usr_superadmin_1',
+        nombre: 'CRISTIAN GONZALEZ',
+        email: EMAIL_AUTORIZADO,
+        usuario: 'cristian.admin@acap.com',
+        passHash: HASH_CORRECTO,
+        rol: 'SUPERADMIN',
+        activo: true,
+        permisos: { ...PERMISOS_PRESETS.SUPERADMIN }
+      };
+    }
+
+    function normalizarUsuario(u) {
+      const rol = PERMISOS_PRESETS[u.rol] ? u.rol : 'OPERADOR';
+      const base = { ...PERMISOS_PRESETS[rol] };
+      if (u.permisos && typeof u.permisos === 'object') {
+        PERMISOS_CLAVES.forEach(k => {
+          if (typeof u.permisos[k] === 'boolean') base[k] = u.permisos[k];
+        });
+      }
+      if (rol === 'SUPERADMIN') {
+        PERMISOS_CLAVES.forEach(k => { base[k] = true; });
+      }
+      return {
+        id: String(u.id || ('usr_' + Date.now() + '_' + Math.floor(Math.random() * 1000))),
+        nombre: String(u.nombre || 'Usuario').trim(),
+        email: String(u.email || '').trim().toLowerCase(),
+        usuario: String(u.usuario || '').trim().toLowerCase(),
+        passHash: String(u.passHash || HASH_CORRECTO),
+        rol,
+        activo: u.activo !== false,
+        permisos: base
+      };
+    }
+
+    function asegurarSuperadminEnLista(lista) {
+      const limpia = (Array.isArray(lista) ? lista : []).map(normalizarUsuario).filter(u => u.email || u.usuario);
+      const idx = limpia.findIndex(u => u.email === EMAIL_AUTORIZADO || u.id === 'usr_superadmin_1');
+      if (idx === -1) {
+        limpia.unshift(crearDefaultSuperadmin());
+      } else {
+        limpia[idx].email = limpia[idx].email || EMAIL_AUTORIZADO;
+        limpia[idx].usuario = limpia[idx].usuario || 'cristian.admin@acap.com';
+        if (!limpia.some(u => u.rol === 'SUPERADMIN' && u.activo)) {
+          limpia[idx].rol = 'SUPERADMIN';
+          limpia[idx].activo = true;
+          limpia[idx].permisos = { ...PERMISOS_PRESETS.SUPERADMIN };
+        }
+      }
+      return limpia;
+    }
+
+    let usuariosSistema = [];
+    let usuarioActual = null;
+    let relojLoginTimer = null;
+
+    function cargarUsuariosSistema() {
+      try {
+        const raw = localStorage.getItem(USUARIOS_STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (Array.isArray(parsed) && parsed.length > 0) {
+            usuariosSistema = asegurarSuperadminEnLista(parsed);
+            return usuariosSistema;
+          }
+        }
+      } catch (e) {}
+      usuariosSistema = [crearDefaultSuperadmin()];
+      localStorage.setItem(USUARIOS_STORAGE_KEY, JSON.stringify(usuariosSistema));
+      return usuariosSistema;
+    }
+
+    function guardarUsuariosSistema(omitirNube = false) {
+      usuariosSistema = asegurarSuperadminEnLista(usuariosSistema);
+      const updatedAt = Date.now();
+      localStorage.setItem(USUARIOS_STORAGE_KEY, JSON.stringify(usuariosSistema));
+      localStorage.setItem(USUARIOS_UPDATED_KEY, String(updatedAt));
+      if (!omitirNube) sincronizarUsuariosHaciaSupabase(updatedAt);
+    }
+
+    async function sincronizarUsuariosHaciaSupabase(updatedAt) {
+      if (!supabaseClient) return;
+      try {
+        await supabaseClient.from('historial_facturas').upsert({
+          id: CONFIG_USUARIOS_SUPABASE_ID,
+          user_email: EMAIL_AUTORIZADO,
+          fecha: new Date().toISOString().slice(0, 10),
+          nit: 'CONFIG',
+          cliente: 'USUARIOS_SISTEMA_LGC_ACAP',
+          total: usuariosSistema.length,
+          datos: { id: CONFIG_USUARIOS_SUPABASE_ID, updatedAt: updatedAt || Date.now(), usuarios: usuariosSistema }
+        });
+      } catch (e) {
+        console.warn('Error sincronizando usuarios a Supabase:', e);
+      }
+    }
+
+    function buscarUsuarioPorCredencial(identificador) {
+      const id = String(identificador || '').trim().toLowerCase();
+      if (!id) return null;
+      return usuariosSistema.find(u => u.email === id || (u.usuario && u.usuario === id)) || null;
+    }
+
+    function tienePermiso(clave) {
+      if (!usuarioActual) return true;
+      if (usuarioActual.rol === 'SUPERADMIN') return true;
+      return !!(usuarioActual.permisos && usuarioActual.permisos[clave]);
+    }
+
+    function obtenerPrimeraVistaPermitida(u) {
+      const perms = (u && u.permisos) ? u.permisos : PERMISOS_PRESETS.SUPERADMIN;
+      if (u && u.rol === 'SUPERADMIN') return 'facturas';
+      const orden = [
+        ['lgc_acceso', 'lgc_facturas', 'facturas'],
+        ['lgc_acceso', 'lgc_pazysalvo', 'pazysalvo'],
+        ['lgc_acceso', 'lgc_productos', 'productos'],
+        ['lgc_acceso', 'lgc_historial', 'historial'],
+        ['lgc_acceso', 'lgc_ia', 'ia'],
+        ['acap_acceso', 'acap_facturas', 'acap'],
+        ['acap_acceso', 'acap_pazysalvo', 'acap-pazysalvo'],
+        ['acap_acceso', 'acap_productos', 'acap-productos'],
+        ['acap_acceso', 'acap_historial', 'acap-historial']
+      ];
+      for (const [reqEmp, reqMod, vista] of orden) {
+        if (perms[reqEmp] && perms[reqMod]) return vista;
+      }
+      if (perms.lgc_acceso) return 'facturas';
+      if (perms.acap_acceso) return 'acap';
+      return 'facturas';
+    }
+
+    window.aplicarPermisosUsuarioActual = function() {
+      if (!usuarioActual) return;
+      const p = usuarioActual.rol === 'SUPERADMIN' ? PERMISOS_PRESETS.SUPERADMIN : (usuarioActual.permisos || {});
+      const btnLgc = document.getElementById('emp-btn-lgc');
+      const btnAcap = document.getElementById('emp-btn-acap');
+      if (btnLgc) btnLgc.style.display = p.lgc_acceso ? 'inline-flex' : 'none';
+      if (btnAcap) btnAcap.style.display = p.acap_acceso ? 'inline-flex' : 'none';
+
+      const mapNav = {
+        'nav-facturas': !!(p.lgc_acceso && p.lgc_facturas),
+        'nav-pazysalvo': !!(p.lgc_acceso && p.lgc_pazysalvo),
+        'nav-productos': !!(p.lgc_acceso && p.lgc_productos),
+        'nav-historial': !!(p.lgc_acceso && p.lgc_historial),
+        'nav-ia': !!(p.lgc_acceso && p.lgc_ia),
+        'nav-acap': !!(p.acap_acceso && p.acap_facturas),
+        'nav-acap-pazysalvo': !!(p.acap_acceso && p.acap_pazysalvo),
+        'nav-acap-productos': !!(p.acap_acceso && p.acap_productos),
+        'nav-acap-historial': !!(p.acap_acceso && p.acap_historial)
+      };
+      Object.entries(mapNav).forEach(([id, vis]) => {
+        const el = document.getElementById(id);
+        if (el) el.style.display = vis ? 'inline-flex' : 'none';
+      });
+
+      const btnUsr = document.getElementById('btnGestionUsuarios');
+      if (btnUsr) btnUsr.style.display = (usuarioActual.rol === 'SUPERADMIN' || p.gestion_usuarios) ? 'inline-flex' : 'none';
+
+      const btnCloud = document.getElementById('btnCloudStatus');
+      if (btnCloud) btnCloud.style.display = (usuarioActual.rol === 'SUPERADMIN' || p.config_nube) ? 'inline-flex' : 'none';
+
+      const lblRol = document.getElementById('lblUserRole');
+      if (lblRol) lblRol.textContent = usuarioActual.rol || 'USUARIO';
+
+      const lblMail = document.getElementById('lblUserEmail');
+      if (lblMail) lblMail.textContent = usuarioActual.nombre ? `${usuarioActual.nombre.split(' ')[0]} · ${usuarioActual.usuario || usuarioActual.email}` : (usuarioActual.email || 'USUARIO');
+
+      const firstView = obtenerPrimeraVistaPermitida(usuarioActual);
+      const currentVisible = ['facturas', 'pazysalvo', 'productos', 'historial', 'ia', 'acap', 'acap-pazysalvo', 'acap-productos', 'acap-historial']
+        .find(v => document.getElementById('vista-' + v)?.style.display === 'block');
+      const mapVistaPerm = {
+        'facturas': 'lgc_facturas', 'pazysalvo': 'lgc_pazysalvo', 'productos': 'lgc_productos', 'historial': 'lgc_historial', 'ia': 'lgc_ia',
+        'acap': 'acap_facturas', 'acap-pazysalvo': 'acap_pazysalvo', 'acap-productos': 'acap_productos', 'acap-historial': 'acap_historial'
+      };
+      if (!currentVisible || !tienePermiso(mapVistaPerm[currentVisible])) {
+        mostrarVista(firstView);
+      }
+    };
+
+    function actualizarRelojYSaludoLogin() {
+      const now = new Date();
+      const h = now.getHours();
+      const saludo = h < 12 ? '¡Buenos días!' : (h < 19 ? '¡Buenas tardes!' : '¡Buenas noches!');
+      const dias = ['Dom', 'Lun', 'Mar', 'Mié', 'Jue', 'Vie', 'Sáb'];
+      const mesesCorto = ['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'sep', 'oct', 'nov', 'dic'];
+      const fechaStr = `${dias[now.getDay()]}, ${now.getDate()} de ${mesesCorto[now.getMonth()]}`;
+      const semanaMes = Math.min(5, Math.ceil(now.getDate() / 7));
+      const pad = n => String(n).padStart(2, '0');
+      const horaStr = `${pad(now.getHours())}:${pad(now.getMinutes())}:${pad(now.getSeconds())}`;
+
+      const elPill = document.getElementById('loginGreetingPill');
+      if (elPill) elPill.innerHTML = `<strong>${saludo}</strong> &nbsp;·&nbsp; ${fechaStr}`;
+      const elSpeech = document.getElementById('loginSpeechText');
+      if (elSpeech) elSpeech.textContent = `${saludo} ¿Listo para una gran cosecha? 🌾`;
+      const elWeek = document.getElementById('loginWeekCycle');
+      if (elWeek) elWeek.textContent = `Semana ${semanaMes} / 5`;
+      const elClock = document.getElementById('loginLiveClock');
+      if (elClock) elClock.textContent = horaStr;
+      const elTopDate = document.getElementById('lblLiveDate');
+      if (elTopDate) elTopDate.textContent = `${dias[now.getDay()]}, ${now.getDate()} ${mesesCorto[now.getMonth()]}`;
+    }
+
+    function inicializarVisualLogin() {
+      const img = document.getElementById('loginMascotImg');
+      if (img && !img.src) img.src = LGC_MASCOTA_BASE64;
+      actualizarRelojYSaludoLogin();
+      if (!relojLoginTimer) {
+        relojLoginTimer = setInterval(actualizarRelojYSaludoLogin, 1000);
+      }
+      const remembered = localStorage.getItem('lgc_remember_email');
+      const inp = document.getElementById('loginEmail');
+      if (remembered && inp && !inp.value) inp.value = remembered;
+    }
+
+    window.toggleLoginPasswordVisibility = function() {
+      const inp = document.getElementById('loginPassword');
+      const btn = document.getElementById('btnToggleLoginPass');
+      if (!inp) return;
+      const show = inp.type === 'password';
+      inp.type = show ? 'text' : 'password';
+      if (btn) btn.textContent = show ? '🙈' : '👁️';
+    };
 
     function limpiarUrlSupabase(raw) {
       if (!raw) return '';
@@ -1752,53 +2342,390 @@ Santa Teresita, 18000000
     }
 
     window.autenticarUsuario = async function() {
-      const email = document.getElementById('loginEmail').value.trim().toLowerCase();
+      cargarUsuariosSistema();
+      const identificador = document.getElementById('loginEmail').value.trim().toLowerCase();
       const pass = document.getElementById('loginPassword').value;
+      const remember = !!document.getElementById('loginRemember')?.checked;
       const errBox = document.getElementById('loginError');
 
-      if (!email || !pass) {
-        errBox.textContent = 'Por favor ingresa tu correo y contraseña.';
+      if (!identificador || !pass) {
+        errBox.textContent = 'Por favor ingresa tu correo/usuario y contraseña.';
         errBox.style.display = 'block';
         return;
       }
 
       const passHash = await sha256(pass);
+      const usr = buscarUsuarioPorCredencial(identificador);
 
-      if (email === EMAIL_AUTORIZADO && passHash === HASH_CORRECTO) {
-        localStorage.setItem('lgc_auth_user', email);
-        localStorage.setItem('lgc_auth_token', passHash);
-        document.getElementById('loginScreen').style.display = 'none';
-        errBox.style.display = 'none';
-        document.getElementById('lblUserEmail').textContent = email;
-        document.getElementById('userBadge').style.display = 'flex';
-        iniciarClienteSupabase();
-      } else {
-        errBox.textContent = 'Correo o contraseña incorrectos. Verifica tus credenciales.';
+      if (!usr) {
+        errBox.textContent = 'Usuario o contraseña incorrectos. Verifica tus credenciales.';
         errBox.style.display = 'block';
+        return;
       }
+      if (usr.activo === false) {
+        errBox.textContent = 'Este usuario está desactivado. Contacta al administrador.';
+        errBox.style.display = 'block';
+        return;
+      }
+      if (usr.passHash !== passHash) {
+        errBox.textContent = 'Usuario o contraseña incorrectos. Verifica tus credenciales.';
+        errBox.style.display = 'block';
+        return;
+      }
+
+      usuarioActual = usr;
+      if (remember) {
+        localStorage.setItem('lgc_auth_user', usr.email);
+        localStorage.setItem('lgc_auth_token', passHash);
+        localStorage.setItem('lgc_remember_email', identificador);
+        sessionStorage.removeItem('lgc_auth_user');
+        sessionStorage.removeItem('lgc_auth_token');
+      } else {
+        sessionStorage.setItem('lgc_auth_user', usr.email);
+        sessionStorage.setItem('lgc_auth_token', passHash);
+        localStorage.removeItem('lgc_auth_user');
+        localStorage.removeItem('lgc_auth_token');
+        localStorage.removeItem('lgc_remember_email');
+      }
+
+      document.getElementById('loginScreen').style.display = 'none';
+      errBox.style.display = 'none';
+      document.getElementById('userBadge').style.display = 'flex';
+      aplicarPermisosUsuarioActual();
+      if (!supabaseClient) iniciarClienteSupabase();
     };
 
     window.cerrarSesion = function() {
       if (confirm('¿Deseas cerrar la sesión segura?')) {
         localStorage.removeItem('lgc_auth_user');
         localStorage.removeItem('lgc_auth_token');
+        sessionStorage.removeItem('lgc_auth_user');
+        sessionStorage.removeItem('lgc_auth_token');
         location.reload();
       }
     };
 
     function verificarSesionActiva() {
-      const user = localStorage.getItem('lgc_auth_user');
-      const token = localStorage.getItem('lgc_auth_token');
-      if (user === EMAIL_AUTORIZADO && token === HASH_CORRECTO) {
+      cargarUsuariosSistema();
+      inicializarVisualLogin();
+      iniciarClienteSupabase();
+      const user = localStorage.getItem('lgc_auth_user') || sessionStorage.getItem('lgc_auth_user');
+      const token = localStorage.getItem('lgc_auth_token') || sessionStorage.getItem('lgc_auth_token');
+      const usr = buscarUsuarioPorCredencial(user);
+      if (usr && usr.activo !== false && token === usr.passHash) {
+        usuarioActual = usr;
         document.getElementById('loginScreen').style.display = 'none';
-        document.getElementById('lblUserEmail').textContent = user;
         document.getElementById('userBadge').style.display = 'flex';
-        iniciarClienteSupabase();
+        aplicarPermisosUsuarioActual();
       } else {
+        usuarioActual = null;
         document.getElementById('loginScreen').style.display = 'flex';
         document.getElementById('userBadge').style.display = 'none';
       }
     }
+
+    // ================= ADMINISTRACIÓN DE USUARIOS, ROLES Y CONTRASEÑAS =================
+    window.abrirModalUsuarios = function() {
+      if (!tienePermiso('gestion_usuarios')) {
+        alert('No tienes permiso para administrar usuarios y permisos.');
+        return;
+      }
+      cargarUsuariosSistema();
+      renderListaUsuarios();
+      limpiarFormUsuario();
+      document.getElementById('modalUsuarios').style.display = 'flex';
+    };
+
+    window.cerrarModalUsuarios = function() {
+      document.getElementById('modalUsuarios').style.display = 'none';
+    };
+
+    window.aplicarPresetRolEnForm = function() {
+      const rol = document.getElementById('usrRol').value;
+      const preset = PERMISOS_PRESETS[rol] || PERMISOS_PRESETS.OPERADOR;
+      PERMISOS_CLAVES.forEach(k => {
+        const chk = document.getElementById('perm_' + k);
+        if (chk) chk.checked = !!preset[k];
+      });
+    };
+
+    window.limpiarFormUsuario = function() {
+      document.getElementById('formUsuarioId').value = '';
+      document.getElementById('lblTituloFormUsuario').textContent = '➕ Crear Nuevo Usuario';
+      document.getElementById('usrNombre').value = '';
+      document.getElementById('usrEmail').value = '';
+      document.getElementById('usrAlias').value = '';
+      document.getElementById('usrPassword').value = '';
+      document.getElementById('lblHintClaveUsuario').textContent = '(obligatoria al crear)';
+      document.getElementById('usrRol').value = 'OPERADOR';
+      document.getElementById('usrActivo').checked = true;
+      document.getElementById('usrFormError').style.display = 'none';
+      aplicarPresetRolEnForm();
+    };
+
+    window.editarUsuarioAdmin = function(id) {
+      const usr = usuariosSistema.find(u => String(u.id) === String(id));
+      if (!usr) return;
+      document.getElementById('formUsuarioId').value = usr.id;
+      document.getElementById('lblTituloFormUsuario').textContent = `✏️ Editando: ${usr.nombre}`;
+      document.getElementById('usrNombre').value = usr.nombre || '';
+      document.getElementById('usrEmail').value = usr.email || '';
+      document.getElementById('usrAlias').value = usr.usuario || '';
+      document.getElementById('usrPassword').value = '';
+      document.getElementById('lblHintClaveUsuario').textContent = '(dejar vacío para conservar clave actual)';
+      document.getElementById('usrRol').value = PERMISOS_PRESETS[usr.rol] ? usr.rol : 'OPERADOR';
+      document.getElementById('usrActivo').checked = usr.activo !== false;
+      PERMISOS_CLAVES.forEach(k => {
+        const chk = document.getElementById('perm_' + k);
+        if (chk) chk.checked = !!(usr.permisos && usr.permisos[k]);
+      });
+      document.getElementById('usrFormError').style.display = 'none';
+    };
+
+    window.guardarUsuarioAdmin = async function() {
+      if (!tienePermiso('gestion_usuarios')) return;
+      const errBox = document.getElementById('usrFormError');
+      errBox.style.display = 'none';
+
+      const idEdit = document.getElementById('formUsuarioId').value.trim();
+      const nombre = document.getElementById('usrNombre').value.trim();
+      const email = document.getElementById('usrEmail').value.trim().toLowerCase();
+      const usuario = document.getElementById('usrAlias').value.trim().toLowerCase();
+      const pass = document.getElementById('usrPassword').value;
+      const rol = document.getElementById('usrRol').value;
+      const activo = !!document.getElementById('usrActivo').checked;
+
+      if (!nombre || !email) {
+        errBox.textContent = 'Nombre completo y correo electrónico son obligatorios.';
+        errBox.style.display = 'block';
+        return;
+      }
+      if (!idEdit && (!pass || pass.length < 4)) {
+        errBox.textContent = 'Al crear un usuario debes asignar una contraseña de al menos 4 caracteres.';
+        errBox.style.display = 'block';
+        return;
+      }
+      if (pass && pass.length < 4) {
+        errBox.textContent = 'La nueva contraseña debe tener mínimo 4 caracteres.';
+        errBox.style.display = 'block';
+        return;
+      }
+
+      const duplicado = usuariosSistema.find(u => String(u.id) !== String(idEdit) && (u.email === email || (usuario && (u.usuario === usuario || u.email === usuario))));
+      if (duplicado) {
+        errBox.textContent = `Ya existe otro usuario registrado con ese correo o alias (${duplicado.email}).`;
+        errBox.style.display = 'block';
+        return;
+      }
+
+      const permisos = {};
+      PERMISOS_CLAVES.forEach(k => {
+        permisos[k] = rol === 'SUPERADMIN' ? true : !!document.getElementById('perm_' + k)?.checked;
+      });
+
+      const passHash = pass ? await sha256(pass) : null;
+
+      if (idEdit) {
+        const idx = usuariosSistema.findIndex(u => String(u.id) === String(idEdit));
+        if (idx === -1) return;
+        const prev = usuariosSistema[idx];
+        const otrosSuper = usuariosSistema.filter(u => String(u.id) !== String(idEdit) && u.rol === 'SUPERADMIN' && u.activo);
+        if (prev.rol === 'SUPERADMIN' && (rol !== 'SUPERADMIN' || !activo) && otrosSuper.length === 0) {
+          errBox.textContent = 'Debe permanecer al menos un SUPERADMIN activo en el sistema.';
+          errBox.style.display = 'block';
+          return;
+        }
+        usuariosSistema[idx] = normalizarUsuario({
+          ...prev,
+          nombre, email, usuario, rol, activo, permisos,
+          passHash: passHash || prev.passHash
+        });
+        if (usuarioActual && String(usuarioActual.id) === String(idEdit)) {
+          usuarioActual = usuariosSistema[idx];
+          if (passHash) {
+            if (localStorage.getItem('lgc_auth_user')) localStorage.setItem('lgc_auth_token', passHash);
+            if (sessionStorage.getItem('lgc_auth_user')) sessionStorage.setItem('lgc_auth_token', passHash);
+          }
+        }
+      } else {
+        const nuevo = normalizarUsuario({
+          id: 'usr_' + Date.now(),
+          nombre, email, usuario, rol, activo, permisos, passHash
+        });
+        usuariosSistema.push(nuevo);
+      }
+
+      guardarUsuariosSistema();
+      renderListaUsuarios();
+      limpiarFormUsuario();
+      if (usuarioActual) aplicarPermisosUsuarioActual();
+      alert('✅ Usuario guardado correctamente y sincronizado.');
+    };
+
+    window.toggleActivoUsuarioAdmin = function(id) {
+      if (!tienePermiso('gestion_usuarios')) return;
+      const idx = usuariosSistema.findIndex(u => String(u.id) === String(id));
+      if (idx === -1) return;
+      const target = usuariosSistema[idx];
+      if (target.rol === 'SUPERADMIN' && target.activo) {
+        const otros = usuariosSistema.filter(u => String(u.id) !== String(id) && u.rol === 'SUPERADMIN' && u.activo);
+        if (!otros.length) {
+          alert('No puedes desactivar al único SUPERADMIN del sistema.');
+          return;
+        }
+      }
+      if (usuarioActual && String(usuarioActual.id) === String(id) && target.activo) {
+        alert('No puedes desactivar tu propio usuario mientras estás conectado.');
+        return;
+      }
+      target.activo = !target.activo;
+      guardarUsuariosSistema();
+      renderListaUsuarios();
+    };
+
+    window.cambiarClaveUsuarioAdmin = async function(id) {
+      if (!tienePermiso('gestion_usuarios')) return;
+      const idx = usuariosSistema.findIndex(u => String(u.id) === String(id));
+      if (idx === -1) return;
+      const target = usuariosSistema[idx];
+      const nueva = prompt(`Ingresa la nueva contraseña para ${target.nombre} (${target.email}) — mínimo 4 caracteres:`);
+      if (nueva === null) return;
+      if (nueva.length < 4) {
+        alert('La contraseña debe tener al menos 4 caracteres.');
+        return;
+      }
+      target.passHash = await sha256(nueva);
+      guardarUsuariosSistema();
+      if (usuarioActual && String(usuarioActual.id) === String(id)) {
+        usuarioActual = target;
+        if (localStorage.getItem('lgc_auth_user')) localStorage.setItem('lgc_auth_token', target.passHash);
+        if (sessionStorage.getItem('lgc_auth_user')) sessionStorage.setItem('lgc_auth_token', target.passHash);
+      }
+      alert(`🔑 Contraseña actualizada para ${target.nombre}.`);
+    };
+
+    window.eliminarUsuarioAdmin = function(id) {
+      if (!tienePermiso('gestion_usuarios')) return;
+      const target = usuariosSistema.find(u => String(u.id) === String(id));
+      if (!target) return;
+      if (target.id === 'usr_superadmin_1' || target.email === EMAIL_AUTORIZADO) {
+        alert('El Superadmin principal no se puede eliminar.');
+        return;
+      }
+      if (usuarioActual && String(usuarioActual.id) === String(id)) {
+        alert('No puedes eliminar el usuario con el que tienes sesión abierta.');
+        return;
+      }
+      if (!confirm(`¿Eliminar definitivamente al usuario "${target.nombre}" (${target.email})?`)) return;
+      usuariosSistema = usuariosSistema.filter(u => String(u.id) !== String(id));
+      guardarUsuariosSistema();
+      renderListaUsuarios();
+    };
+
+    function renderListaUsuarios() {
+      const tbody = document.getElementById('listaUsuariosBody');
+      const lblTot = document.getElementById('lblTotalUsuarios');
+      if (lblTot) lblTot.textContent = String(usuariosSistema.length);
+      if (!tbody) return;
+      tbody.innerHTML = '';
+
+      usuariosSistema.forEach(u => {
+        const p = u.permisos || {};
+        const acc = [];
+        if (p.lgc_acceso) acc.push('<span style="background:#ecfdf5;color:#047857;padding:2px 6px;border-radius:5px;font-weight:700;font-size:10px;">🌾 LGC</span>');
+        if (p.acap_acceso) acc.push('<span style="background:#f0fdf4;color:#15803d;padding:2px 6px;border-radius:5px;font-weight:700;font-size:10px;">🥦 ACAP</span>');
+        if (p.gestion_usuarios) acc.push('<span style="background:#eff6ff;color:#1d4ed8;padding:2px 6px;border-radius:5px;font-weight:700;font-size:10px;">👥 Admin</span>');
+
+        const tr = document.createElement('tr');
+        tr.style.borderBottom = '1px solid #f1f5f9';
+        tr.innerHTML = `
+          <td style="padding:9px 10px;">
+            <div style="font-weight:800; color:#0f172a;">${escapeHtml(u.nombre)}</div>
+            <div style="font-size:11px; color:#64748b;">${escapeHtml(u.email)}</div>
+            ${u.usuario ? `<div style="font-size:10.5px; color:#059669;">Usuario: ${escapeHtml(u.usuario)}</div>` : ''}
+          </td>
+          <td style="padding:9px 8px;">
+            <div style="font-weight:800; font-size:11px; color:#1e293b; margin-bottom:3px;">${escapeHtml(u.rol)}</div>
+            <span class="usr-badge-rol ${u.activo ? 'usr-badge-active' : 'usr-badge-inactive'}">${u.activo ? 'ACTIVO' : 'INACTIVO'}</span>
+          </td>
+          <td style="padding:9px 8px;">
+            <div style="display:flex; flex-wrap:wrap; gap:4px;">${acc.join('') || '<span style="color:#94a3b8;">Sin accesos</span>'}</div>
+          </td>
+          <td style="padding:9px 10px; text-align:right; white-space:nowrap;">
+            <button type="button" class="btn-sec" style="padding:4px 7px; font-size:11px;" onclick="editarUsuarioAdmin('${u.id}')" title="Editar permisos y datos">✏️</button>
+            <button type="button" class="btn-sec" style="padding:4px 7px; font-size:11px;" onclick="cambiarClaveUsuarioAdmin('${u.id}')" title="Cambiar contraseña">🔑</button>
+            <button type="button" class="btn-sec" style="padding:4px 7px; font-size:11px;" onclick="toggleActivoUsuarioAdmin('${u.id}')" title="Activar / Desactivar">${u.activo ? '⏸️' : '▶️'}</button>
+            ${(u.id !== 'usr_superadmin_1' && u.email !== EMAIL_AUTORIZADO) ? `<button type="button" class="btn-danger" style="padding:4px 7px; font-size:11px;" onclick="eliminarUsuarioAdmin('${u.id}')" title="Eliminar usuario">🗑️</button>` : ''}
+          </td>
+        `;
+        tbody.appendChild(tr);
+      });
+    }
+
+    // ================= CAMBIO DE CONTRASEÑA PROPIA =================
+    window.abrirModalMiClave = function() {
+      if (!usuarioActual) return;
+      document.getElementById('miClaveUsuarioLbl').textContent = `${usuarioActual.nombre} (${usuarioActual.email})`;
+      document.getElementById('miClaveActual').value = '';
+      document.getElementById('miClaveNueva').value = '';
+      document.getElementById('miClaveConfirmar').value = '';
+      document.getElementById('miClaveError').style.display = 'none';
+      document.getElementById('miClaveOk').style.display = 'none';
+      document.getElementById('modalMiClave').style.display = 'flex';
+    };
+
+    window.cerrarModalMiClave = function() {
+      document.getElementById('modalMiClave').style.display = 'none';
+    };
+
+    window.guardarMiNuevaClave = async function() {
+      if (!usuarioActual) return;
+      const actual = document.getElementById('miClaveActual').value;
+      const nueva = document.getElementById('miClaveNueva').value;
+      const confirmar = document.getElementById('miClaveConfirmar').value;
+      const errBox = document.getElementById('miClaveError');
+      const okBox = document.getElementById('miClaveOk');
+      errBox.style.display = 'none';
+      okBox.style.display = 'none';
+
+      if (!actual || !nueva || !confirmar) {
+        errBox.textContent = 'Completa todos los campos.';
+        errBox.style.display = 'block';
+        return;
+      }
+      if (nueva.length < 4) {
+        errBox.textContent = 'La nueva contraseña debe tener mínimo 4 caracteres.';
+        errBox.style.display = 'block';
+        return;
+      }
+      if (nueva !== confirmar) {
+        errBox.textContent = 'La confirmación no coincide con la nueva contraseña.';
+        errBox.style.display = 'block';
+        return;
+      }
+
+      const actualHash = await sha256(actual);
+      if (actualHash !== usuarioActual.passHash) {
+        errBox.textContent = 'La contraseña actual es incorrecta.';
+        errBox.style.display = 'block';
+        return;
+      }
+
+      const nuevoHash = await sha256(nueva);
+      const idx = usuariosSistema.findIndex(u => String(u.id) === String(usuarioActual.id));
+      if (idx !== -1) {
+        usuariosSistema[idx].passHash = nuevoHash;
+        usuarioActual = usuariosSistema[idx];
+      } else {
+        usuarioActual.passHash = nuevoHash;
+      }
+      guardarUsuariosSistema();
+      if (localStorage.getItem('lgc_auth_user')) localStorage.setItem('lgc_auth_token', nuevoHash);
+      if (sessionStorage.getItem('lgc_auth_user')) sessionStorage.setItem('lgc_auth_token', nuevoHash);
+      okBox.textContent = '✅ Tu contraseña ha sido actualizada y sincronizada.';
+      okBox.style.display = 'block';
+      setTimeout(() => cerrarModalMiClave(), 1100);
+    };
 
     // --- SUPABASE CLOUD DATABASE SYNC ---
     window.abrirModalSupabase = function() {
@@ -1890,6 +2817,28 @@ Santa Teresita, 18000000
           let nuevos = 0;
           let nuevosAcap = 0;
           data.forEach(row => {
+            if (String(row.id) === CONFIG_USUARIOS_SUPABASE_ID) {
+              if (row.datos && Array.isArray(row.datos.usuarios)) {
+                const cloudUpdated = Number(row.datos.updatedAt) || 0;
+                const localUpdated = Number(localStorage.getItem(USUARIOS_UPDATED_KEY) || 0);
+                if (cloudUpdated >= localUpdated) {
+                  usuariosSistema = asegurarSuperadminEnLista(row.datos.usuarios);
+                  localStorage.setItem(USUARIOS_STORAGE_KEY, JSON.stringify(usuariosSistema));
+                  localStorage.setItem(USUARIOS_UPDATED_KEY, String(cloudUpdated));
+                  if (usuarioActual) {
+                    const actualizado = usuariosSistema.find(u => String(u.id) === String(usuarioActual.id) || u.email === usuarioActual.email);
+                    if (actualizado && actualizado.activo !== false) {
+                      usuarioActual = actualizado;
+                      aplicarPermisosUsuarioActual();
+                    }
+                  }
+                  if (document.getElementById('modalUsuarios')?.style.display === 'flex') {
+                    renderListaUsuarios();
+                  }
+                }
+              }
+              return;
+            }
             if (String(row.id) === CONFIG_DIR_SUPABASE_ID) {
               if (row.datos && Array.isArray(row.datos.productos)) {
                 const cloudUpdated = Number(row.datos.updatedAt) || 0;
@@ -1961,7 +2910,7 @@ Santa Teresita, 18000000
       try {
         await supabaseClient.from('historial_facturas').upsert({
           id: String(item.id),
-          user_email: EMAIL_AUTORIZADO,
+          user_email: (usuarioActual && usuarioActual.email) ? usuarioActual.email : EMAIL_AUTORIZADO,
           fecha: item.fecha || '',
           nit: item.nit || '',
           cliente: item.empresa || '',
@@ -2090,7 +3039,18 @@ Santa Teresita, 18000000
     let empresaActiva = 'lgc';
 
     window.seleccionarEmpresaActiva = function(emp) {
-      empresaActiva = emp === 'acap' ? 'acap' : 'lgc';
+      const targetEmp = emp === 'acap' ? 'acap' : 'lgc';
+      if (usuarioActual) {
+        if (targetEmp === 'lgc' && !tienePermiso('lgc_acceso')) {
+          alert('Tu usuario no tiene permiso para acceder a LA GRAN COSECHA AJ SAS.');
+          return;
+        }
+        if (targetEmp === 'acap' && !tienePermiso('acap_acceso')) {
+          alert('Tu usuario no tiene permiso para acceder a ACAP.');
+          return;
+        }
+      }
+      empresaActiva = targetEmp;
       const btnLgc = document.getElementById('emp-btn-lgc');
       const btnAcap = document.getElementById('emp-btn-acap');
       const tabsLgc = document.getElementById('nav-tabs-lgc');
@@ -2103,10 +3063,38 @@ Santa Teresita, 18000000
       if (tabsAcap) tabsAcap.style.display = empresaActiva === 'acap' ? 'flex' : 'none';
       if (lblTit) lblTit.textContent = empresaActiva === 'acap' ? 'ASOCIACIÓN ACAP' : 'LA GRAN COSECHA AJ SAS';
       if (lblSub) lblSub.textContent = empresaActiva === 'acap' ? 'Siigo 31 Col · Fruver & Paz y Salvo ACAP' : 'FacturaTech 73 Col + Paz y Salvo';
-      mostrarVista(empresaActiva === 'acap' ? 'acap' : 'facturas');
+      const permVistas = usuarioActual ? (
+        empresaActiva === 'acap'
+          ? (tienePermiso('acap_facturas') ? 'acap' : (tienePermiso('acap_pazysalvo') ? 'acap-pazysalvo' : (tienePermiso('acap_productos') ? 'acap-productos' : 'acap-historial')))
+          : (tienePermiso('lgc_facturas') ? 'facturas' : (tienePermiso('lgc_pazysalvo') ? 'pazysalvo' : (tienePermiso('lgc_productos') ? 'productos' : (tienePermiso('lgc_historial') ? 'historial' : 'ia'))))
+      ) : (empresaActiva === 'acap' ? 'acap' : 'facturas');
+      mostrarVista(permVistas);
     };
 
     window.mostrarVista = function(vista) {
+      const mapVistaPerm = {
+        'facturas': ['lgc_acceso', 'lgc_facturas'],
+        'pazysalvo': ['lgc_acceso', 'lgc_pazysalvo'],
+        'productos': ['lgc_acceso', 'lgc_productos'],
+        'historial': ['lgc_acceso', 'lgc_historial'],
+        'ia': ['lgc_acceso', 'lgc_ia'],
+        'acap': ['acap_acceso', 'acap_facturas'],
+        'acap-pazysalvo': ['acap_acceso', 'acap_pazysalvo'],
+        'acap-productos': ['acap_acceso', 'acap_productos'],
+        'acap-historial': ['acap_acceso', 'acap_historial']
+      };
+      if (usuarioActual && mapVistaPerm[vista]) {
+        const [reqEmp, reqMod] = mapVistaPerm[vista];
+        if (!tienePermiso(reqEmp) || !tienePermiso(reqMod)) {
+          const alt = obtenerPrimeraVistaPermitida(usuarioActual);
+          if (alt && alt !== vista) {
+            vista = alt;
+          } else {
+            alert('No tienes permiso para ver este módulo.');
+            return;
+          }
+        }
+      }
       const todasVistas = ['facturas', 'pazysalvo', 'productos', 'historial', 'ia', 'acap', 'acap-pazysalvo', 'acap-productos', 'acap-historial'];
       const esAcap = vista.startsWith('acap');
       if ((esAcap && empresaActiva !== 'acap') || (!esAcap && empresaActiva !== 'lgc')) {
