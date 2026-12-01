@@ -47,6 +47,29 @@
     .nav-btn.active { background: #059669; color: #ffffff; box-shadow: 0 2px 4px rgba(5,150,105,0.25); }
     .nav-btn.ai-tab.active { background: #4f46e5; color: #ffffff; box-shadow: 0 2px 4px rgba(79,70,229,0.25); }
 
+    .empresa-switcher {
+      display: flex; gap: 8px; flex-wrap: wrap; align-items: center;
+      background: #0f172a; padding: 8px 24px; border-bottom: 2px solid #059669;
+    }
+    .emp-btn {
+      background: rgba(255,255,255,0.08); color: #cbd5e1; border: 1px solid rgba(255,255,255,0.16);
+      padding: 8px 18px; border-radius: 10px; font-size: 13.5px; font-weight: 800; cursor: pointer;
+      display: inline-flex; align-items: center; gap: 8px; transition: all 0.15s ease; letter-spacing: 0.2px;
+    }
+    .emp-btn:hover { background: rgba(255,255,255,0.16); color: #fff; }
+    .emp-btn.active { background: #059669; color: #ffffff; border-color: #34d399; box-shadow: 0 2px 8px rgba(5,150,105,0.35); }
+    .emp-btn.acap.active { background: #15803d; color: #ffffff; border-color: #86efac; box-shadow: 0 2px 8px rgba(22,163,74,0.35); }
+    .emp-btn small { font-weight: 600; opacity: 0.85; font-size: 11px; }
+
+    .pys-acap-logo { width: 175px; height: auto; }
+    .pys-acap-title { text-align: center; font-size: 13.5px; font-weight: bold; margin: 26px 0 38px; letter-spacing: 0.3px; }
+    .pys-acap-intro { font-size: 11.5px; font-weight: bold; line-height: 1.5; margin-bottom: 34px; text-align: left; }
+    .pys-acap-cert { font-size: 11.5px; line-height: 1.55; margin-bottom: 26px; }
+    .pys-acap-grid { display: grid; grid-template-columns: 118px 65px auto 190px auto 1fr; gap: 6px; font-size: 11.5px; align-items: baseline; margin: 16px 0 8px; }
+    .pys-acap-valrow { display: grid; grid-template-columns: 118px 22px 110px 1fr; gap: 6px; font-size: 11.5px; align-items: baseline; margin: 6px 0; }
+    .pys-acap-letras { text-align: center; font-size: 13px; font-weight: bold; margin: 14px 0 42px; }
+    .pys-acap-sign img { width: 155px; height: auto; display: block; margin: 0 0 6px; }
+
     .erp-pill {
       display: inline-flex; align-items: center; gap: 5px; padding: 4px 10px; border-radius: 999px;
       font-size: 11.5px; font-weight: 700; letter-spacing: 0.2px;
@@ -180,8 +203,10 @@
 
     @media print {
       body * { visibility: hidden !important; }
-      #printArea, #printArea * { visibility: visible !important; }
-      #printArea { position: fixed; left: 0; top: 0; width: 100%; margin: 0; padding: 0; background: #fff; }
+      body:not(.print-acap) #printArea, body:not(.print-acap) #printArea * { visibility: visible !important; }
+      body:not(.print-acap) #printArea { position: fixed; left: 0; top: 0; width: 100%; margin: 0; padding: 0; background: #fff; }
+      body.print-acap #printAreaAcap, body.print-acap #printAreaAcap * { visibility: visible !important; }
+      body.print-acap #printAreaAcap { position: fixed; left: 0; top: 0; width: 100%; margin: 0; padding: 0; background: #fff; }
       .pys-sheet { box-shadow: none !important; width: 100% !important; min-height: auto !important; padding: 15mm 18mm !important; page-break-after: always; }
     }
   </style>
@@ -467,7 +492,17 @@ Santa Teresita, 18000000
     </div>
   </div>
 
-    <div class="topbar">
+  <div class="empresa-switcher">
+    <span style="color:#94a3b8; font-size:11.5px; font-weight:700; margin-right:6px;">EMPRESA ACTIVA:</span>
+    <button type="button" class="emp-btn active" id="emp-btn-lgc" onclick="seleccionarEmpresaActiva('lgc')">
+      🌾 LA GRAN COSECHA AJ SAS <small>(FacturaTech)</small>
+    </button>
+    <button type="button" class="emp-btn acap" id="emp-btn-acap" onclick="seleccionarEmpresaActiva('acap')">
+      🥦 ACAP <small>(Siigo · Fruver)</small>
+    </button>
+  </div>
+
+  <div class="topbar">
     <div class="brand">
       <div style="display:flex; align-items:center; gap:12px;">
         <!-- Logo auténtico La Gran Cosecha -->
@@ -499,13 +534,13 @@ Santa Teresita, 18000000
 
         <div style="height:32px; width:1px; background:#e2e8f0; margin:0 4px;"></div>
         <div>
-          <div style="font-size:12px; font-weight:800; color:#0f172a; letter-spacing:0.4px;">SUITE FACTURACIÓN</div>
-          <div style="font-size:10.5px; font-weight:600; color:#059669;">FacturaTech 73 Col + ACAP Siigo 31 Col + Paz y Salvo</div>
+          <div style="font-size:12px; font-weight:800; color:#0f172a; letter-spacing:0.4px;" id="lblEmpresaTitulo">LA GRAN COSECHA AJ SAS</div>
+          <div style="font-size:10.5px; font-weight:600; color:#059669;" id="lblEmpresaSubtitulo">FacturaTech 73 Col + Paz y Salvo</div>
         </div>
       </div>
     </div>
 
-    <div class="nav-tabs">
+    <div class="nav-tabs" id="nav-tabs-lgc">
       <button type="button" class="nav-btn active" id="nav-facturas" onclick="mostrarVista('facturas')">
         <span style="font-size:14px;">📋</span> 1. Facturador FacturaTech
       </button>
@@ -518,11 +553,23 @@ Santa Teresita, 18000000
       <button type="button" class="nav-btn" id="nav-historial" onclick="mostrarVista('historial')">
         <span style="font-size:14px;">🕒</span> 4. Historial (<span id="badgeCount">0</span>)
       </button>
-      <button type="button" class="nav-btn" id="nav-acap" onclick="mostrarVista('acap')" style="border-color:#86efac;">
-        <span style="font-size:14px;">🥦</span> 5. ACAP / Siigo (<span id="badgeAcap">0</span>)
-      </button>
       <button type="button" class="nav-btn ai-tab" id="nav-ia" onclick="mostrarVista('ia')">
         <span style="font-size:14px;">✨</span> Copiloto IA (Gemini)
+      </button>
+    </div>
+
+    <div class="nav-tabs" id="nav-tabs-acap" style="display:none; background:#f0fdf4; border-color:#86efac;">
+      <button type="button" class="nav-btn active" id="nav-acap" onclick="mostrarVista('acap')">
+        <span style="font-size:14px;">🥦</span> 1. Facturador Siigo (<span id="badgeAcap">0</span>)
+      </button>
+      <button type="button" class="nav-btn" id="nav-acap-pazysalvo" onclick="mostrarVista('acap-pazysalvo')">
+        <span style="font-size:14px;">📄</span> 2. Paz y Salvo ACAP (<span id="badgePysAcap">0</span>)
+      </button>
+      <button type="button" class="nav-btn" id="nav-acap-productos" onclick="mostrarVista('acap-productos')">
+        <span style="font-size:14px;">📦</span> 3. Productos ACAP (<span id="badgeProdAcap">0</span>)
+      </button>
+      <button type="button" class="nav-btn" id="nav-acap-historial" onclick="mostrarVista('acap-historial')">
+        <span style="font-size:14px;">🕒</span> 4. Historial ACAP (<span id="badgeHistAcap">0</span>)
       </button>
     </div>
 
@@ -889,12 +936,170 @@ Santa Teresita, 18000000
           <div style="display:flex; gap:10px; flex-wrap:wrap;">
             <button type="button" class="btn" style="background:#10b981;" onclick="descargarTodoSiigoXlsx()">⬇ Descargar Excel Siigo (.xlsx)</button>
             <button type="button" class="btn-sec" onclick="descargarTodoSiigoCsv()">⬇ Descargar CSV Siigo (.csv)</button>
+            <button type="button" class="btn-ok" onclick="enviarLoteAcapAPazYSalvo()">📄 Generar Paz y Salvo ACAP de estas Facturas</button>
             <button type="button" class="btn-danger" onclick="limpiarMesaAcap()">🗑 Limpiar Mesa ACAP</button>
           </div>
         </div>
       </div>
 
       <div id="contenedorFacturasAcap"></div>
+    </div>
+
+    <!-- ================= VISTA 5B: PAZ Y SALVO ACAP INDEPENDIENTE ================= -->
+    <div id="vista-acap-pazysalvo" style="display:none;">
+      <div class="card" style="border-left:5px solid #16a34a;">
+        <div class="card-title">
+          <span>📄 Generador Oficial de Paz y Salvo ACAP (Formato Angie Balaguera · NIT 9001499932-1)</span>
+          <div style="display:flex; gap:8px; flex-wrap:wrap;">
+            <button type="button" class="btn" onclick="imprimirPazYSalvosAcap()">🖨 Imprimir / Guardar PDF ACAP</button>
+            <button type="button" class="btn-sec" onclick="descargarCsvPazYSalvoAcap()">⬇ Exportar CSV Paz y Salvo ACAP</button>
+          </div>
+        </div>
+        <div class="form-grid">
+          <div class="search-wrap" style="grid-column: span 2;">
+            <label>Asociación / Empresa (Escribe nombre o NIT):</label>
+            <input type="text" id="pysAcapEmpresa" autocomplete="off" placeholder="Escribe para buscar entre las 51 asociaciones..." onfocus="filtrarEmpresas('pysAcapEmpresa', 'resPysAcap', 'pysAcapNit')" oninput="filtrarEmpresas('pysAcapEmpresa', 'resPysAcap', 'pysAcapNit')" />
+            <div class="search-results" id="resPysAcap"></div>
+          </div>
+          <div>
+            <label>NIT Asociación:</label>
+            <input type="text" id="pysAcapNit" placeholder="Ej: 800.138.216-1" />
+          </div>
+          <div>
+            <label>Factura Número:</label>
+            <input type="text" id="pysAcapFacturaId" value="2254" />
+          </div>
+          <div>
+            <label>Mes Suministro:</label>
+            <select id="pysAcapMes">
+              <option value="ENERO">ENERO</option><option value="FEBRERO">FEBRERO</option><option value="MARZO">MARZO</option>
+              <option value="ABRIL">ABRIL</option><option value="MAYO">MAYO</option><option value="JUNIO">JUNIO</option>
+              <option value="JULIO">JULIO</option><option value="AGOSTO">AGOSTO</option><option value="SEPTIEMBRE">SEPTIEMBRE</option>
+              <option value="OCTUBRE">OCTUBRE</option><option value="NOVIEMBRE" selected>NOVIEMBRE</option><option value="DICIEMBRE">DICIEMBRE</option>
+            </select>
+          </div>
+          <div>
+            <label>Año Suministro:</label>
+            <input type="text" id="pysAcapAnio" value="2026" />
+          </div>
+          <div>
+            <label>Fecha Certificación (BOGOTA):</label>
+            <input type="text" id="pysAcapFechaCert" value="02 DE DICIEMBRE 2026" />
+          </div>
+          <div>
+            <label>Valor ($):</label>
+            <input type="text" id="pysAcapValor" placeholder="Ej: 1565825" oninput="actualizarLetrasPysAcap()" />
+          </div>
+          <div>
+            <label>NIT Emisor ACAP:</label>
+            <input type="text" id="pysAcapNitEmisor" value="9001499932-1" />
+          </div>
+          <div style="grid-column: span 2;">
+            <label>Suma en Letras (m/cte automático):</label>
+            <input type="text" id="pysAcapSumaLetras" placeholder="Se calcula automático..." />
+          </div>
+          <div>
+            <button type="button" class="btn" style="width:100%; justify-content:center;" onclick="agregarPazYSalvoAcap()">+ Agregar Certificado ACAP</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="card" id="listaPysAcapCard" style="display:none;">
+        <div class="card-title">
+          <span>Vista Previa Imprimible ACAP (<span id="countPysAcapListos">0</span> certificados)</span>
+          <button type="button" class="btn-danger" onclick="limpiarPazYSalvosAcap()">🗑 Borrar Certificados ACAP</button>
+        </div>
+        <div class="pys-preview-wrap">
+          <div id="printAreaAcap"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ================= VISTA 5C: DIRECTORIO DE PRODUCTOS ACAP INDEPENDIENTE ================= -->
+    <div id="vista-acap-productos" style="display:none;">
+      <div class="card" style="border-left:5px solid #16a34a;">
+        <div class="card-title">
+          <span>📦 Directorio Independiente de Productos ACAP / Siigo (Fruver + RPP + Refris)</span>
+          <div style="display:flex; gap:8px; flex-wrap:wrap;">
+            <button type="button" class="btn-sec" onclick="exportarDirectorioAcapJSON()">⬇ Exportar JSON ACAP</button>
+            <button type="button" class="btn-sec" onclick="document.getElementById('importDirAcapInput').click()">⬆ Importar JSON ACAP</button>
+            <button type="button" class="btn-danger" onclick="restaurarDirectorioAcapPorDefecto()">↺ Restaurar 67 Productos ACAP</button>
+            <input type="file" id="importDirAcapInput" accept=".json" style="display:none" onchange="importarDirectorioAcapJSON(event)" />
+          </div>
+        </div>
+        <div class="form-grid" style="margin-bottom:14px;">
+          <div style="grid-column: span 2;">
+            <label>Buscar producto ACAP:</label>
+            <input type="text" id="buscarProdAcap" placeholder="Buscar ej: Acelga, Banano, Tomate, Leche..." oninput="renderDirectorioProductosAcap()" />
+          </div>
+          <div>
+            <label>Filtrar por categoría ACAP:</label>
+            <select id="filtroCatProdAcap" onchange="renderDirectorioProductosAcap()">
+              <option value="">Todas las categorías ACAP</option>
+              <option value="Fruver ACAP 46">Fruver ACAP 46</option>
+              <option value="RPP Funza Siigo">RPP Funza Siigo</option>
+              <option value="Refris Funza Siigo">Refris Funza Siigo</option>
+              <option value="Personalizado">Personalizado</option>
+            </select>
+          </div>
+        </div>
+        <div class="form-grid" style="background:#f0fdf4; border:1px solid #bbf7d0; border-radius:10px; padding:12px; margin-bottom:16px;">
+          <div>
+            <label>Cód. Siigo:</label>
+            <input type="text" id="nuevoAcapCod" value="500" />
+          </div>
+          <div style="grid-column: span 2;">
+            <label>Descripción Producto ACAP:</label>
+            <input type="text" id="nuevoAcapDesc" placeholder="Ej: Brócoli fresco" />
+          </div>
+          <div>
+            <label>Cant. Base:</label>
+            <input type="number" id="nuevoAcapCantBase" value="1" min="1" />
+          </div>
+          <div>
+            <label>V. Unitario ($):</label>
+            <input type="number" id="nuevoAcapVu" value="4500" min="0" step="0.01" />
+          </div>
+          <div>
+            <label>IVA %:</label>
+            <select id="nuevoAcapIva">
+              <option value="0" selected>0%</option>
+              <option value="5">5%</option>
+              <option value="19">19%</option>
+            </select>
+          </div>
+          <div>
+            <label>Categoría ACAP:</label>
+            <select id="nuevoAcapCat">
+              <option value="Fruver ACAP 46">Fruver ACAP 46</option>
+              <option value="RPP Funza Siigo">RPP Funza Siigo</option>
+              <option value="Refris Funza Siigo">Refris Funza Siigo</option>
+              <option value="Personalizado">Personalizado</option>
+            </select>
+          </div>
+          <div>
+            <button type="button" class="btn" style="width:100%; justify-content:center;" onclick="agregarProductoDirectorioAcap()">+ Agregar Producto ACAP</button>
+          </div>
+        </div>
+        <div id="contenedorProductosAcap" style="overflow-x:auto;"></div>
+      </div>
+    </div>
+
+    <!-- ================= VISTA 5D: HISTORIAL ACAP INDEPENDIENTE ================= -->
+    <div id="vista-acap-historial" style="display:none;">
+      <div class="card" style="border-left:5px solid #16a34a;">
+        <div class="card-title">
+          <span>🕒 Historial Independiente ACAP (Facturas Siigo &amp; Paz y Salvos ACAP)</span>
+          <div style="display:flex; gap:8px; flex-wrap:wrap;">
+            <input type="text" id="buscarHistorialAcap" placeholder="Buscar por NIT, consecutivo, cliente o fecha..." oninput="renderHistorialAcap()" style="width:280px;" />
+            <button type="button" class="btn-sec" onclick="exportarRespaldoAcapJSON()">⬇ Respaldo ACAP (.json)</button>
+            <button type="button" class="btn-sec" onclick="document.getElementById('importHistAcapInput').click()">⬆ Restaurar ACAP (.json)</button>
+            <button type="button" class="btn-danger" onclick="limpiarTodoHistorialAcap()">🗑 Borrar Historial ACAP</button>
+            <input type="file" id="importHistAcapInput" accept=".json" style="display:none" onchange="importarRespaldoAcapJSON(event)" />
+          </div>
+        </div>
+        <div id="contenedorHistorialAcap"></div>
+      </div>
     </div>
 
     <!-- ================= VISTA 4: COPILOTO IA GEMINI ================= -->
@@ -1683,6 +1888,7 @@ Santa Teresita, 18000000
         if (!error && Array.isArray(data) && data.length > 0) {
           const idMap = new Set(historialGuardado.map(x => String(x.id)));
           let nuevos = 0;
+          let nuevosAcap = 0;
           data.forEach(row => {
             if (String(row.id) === CONFIG_DIR_SUPABASE_ID) {
               if (row.datos && Array.isArray(row.datos.productos)) {
@@ -1701,6 +1907,31 @@ Santa Teresita, 18000000
               }
               return;
             }
+            if (String(row.id) === 'CONFIG_DIRECTORIO_PRODUCTOS_ACAP') {
+              if (row.datos && Array.isArray(row.datos.productos) && typeof combinarDirectorioAcapConDefault === 'function') {
+                const cloudUpdated = Number(row.datos.updatedAt) || 0;
+                const localUpdated = Number(localStorage.getItem('acap_directorio_productos_updated') || 0);
+                if (cloudUpdated > localUpdated) {
+                  directorioProductosAcap = combinarDirectorioAcapConDefault(row.datos.productos);
+                  localStorage.setItem('acap_directorio_productos_v1', JSON.stringify(directorioProductosAcap));
+                  localStorage.setItem('acap_directorio_productos_updated', String(cloudUpdated));
+                  aplicarDirectorioAcapAPlantillas();
+                  actualizarBadgeProductosAcap();
+                  if (document.getElementById('vista-acap-productos')?.style.display !== 'none') {
+                    renderDirectorioProductosAcap();
+                  }
+                }
+              }
+              return;
+            }
+            if (String(row.id).startsWith('ACAP_')) {
+              const itemAcap = row.datos || { id: row.id, fecha: row.fecha, nit: row.nit, empresa: row.cliente, valor: row.total };
+              if (typeof historialAcap !== 'undefined' && !historialAcap.some(x => String(x.id) === String(itemAcap.id))) {
+                historialAcap.push(itemAcap);
+                nuevosAcap++;
+              }
+              return;
+            }
             const item = row.datos || { id: row.id, fecha: row.fecha, nit: row.nit, empresa: row.cliente, valor: row.total };
             if (!idMap.has(String(item.id))) {
               historialGuardado.push(item);
@@ -1708,6 +1939,11 @@ Santa Teresita, 18000000
               nuevos++;
             }
           });
+          if (nuevosAcap > 0 && typeof historialAcap !== 'undefined') {
+            localStorage.setItem('acap_historial_v1', JSON.stringify(historialAcap));
+            actualizarBadgeHistorialAcap();
+            renderHistorialAcap();
+          }
           if (nuevos > 0) {
             localStorage.setItem('lgc_historial_v1', JSON.stringify(historialGuardado));
             actualizarBadgeHistorial();
@@ -1851,14 +2087,53 @@ Santa Teresita, 18000000
       renderPazYSalvos();
     })();
 
+    let empresaActiva = 'lgc';
+
+    window.seleccionarEmpresaActiva = function(emp) {
+      empresaActiva = emp === 'acap' ? 'acap' : 'lgc';
+      const btnLgc = document.getElementById('emp-btn-lgc');
+      const btnAcap = document.getElementById('emp-btn-acap');
+      const tabsLgc = document.getElementById('nav-tabs-lgc');
+      const tabsAcap = document.getElementById('nav-tabs-acap');
+      const lblTit = document.getElementById('lblEmpresaTitulo');
+      const lblSub = document.getElementById('lblEmpresaSubtitulo');
+      if (btnLgc) btnLgc.classList.toggle('active', empresaActiva === 'lgc');
+      if (btnAcap) btnAcap.classList.toggle('active', empresaActiva === 'acap');
+      if (tabsLgc) tabsLgc.style.display = empresaActiva === 'lgc' ? 'flex' : 'none';
+      if (tabsAcap) tabsAcap.style.display = empresaActiva === 'acap' ? 'flex' : 'none';
+      if (lblTit) lblTit.textContent = empresaActiva === 'acap' ? 'ASOCIACIÓN ACAP' : 'LA GRAN COSECHA AJ SAS';
+      if (lblSub) lblSub.textContent = empresaActiva === 'acap' ? 'Siigo 31 Col · Fruver & Paz y Salvo ACAP' : 'FacturaTech 73 Col + Paz y Salvo';
+      mostrarVista(empresaActiva === 'acap' ? 'acap' : 'facturas');
+    };
+
     window.mostrarVista = function(vista) {
-      ['facturas', 'pazysalvo', 'productos', 'historial', 'acap', 'ia'].forEach(v => {
-        document.getElementById('vista-' + v).style.display = (v === vista) ? 'block' : 'none';
-        document.getElementById('nav-' + v).classList.toggle('active', v === vista);
+      const todasVistas = ['facturas', 'pazysalvo', 'productos', 'historial', 'ia', 'acap', 'acap-pazysalvo', 'acap-productos', 'acap-historial'];
+      const esAcap = vista.startsWith('acap');
+      if ((esAcap && empresaActiva !== 'acap') || (!esAcap && empresaActiva !== 'lgc')) {
+        empresaActiva = esAcap ? 'acap' : 'lgc';
+        document.getElementById('emp-btn-lgc')?.classList.toggle('active', !esAcap);
+        document.getElementById('emp-btn-acap')?.classList.toggle('active', esAcap);
+        const tabsLgc = document.getElementById('nav-tabs-lgc');
+        const tabsAcap = document.getElementById('nav-tabs-acap');
+        if (tabsLgc) tabsLgc.style.display = esAcap ? 'none' : 'flex';
+        if (tabsAcap) tabsAcap.style.display = esAcap ? 'flex' : 'none';
+        const lblTit = document.getElementById('lblEmpresaTitulo');
+        const lblSub = document.getElementById('lblEmpresaSubtitulo');
+        if (lblTit) lblTit.textContent = esAcap ? 'ASOCIACIÓN ACAP' : 'LA GRAN COSECHA AJ SAS';
+        if (lblSub) lblSub.textContent = esAcap ? 'Siigo 31 Col · Fruver & Paz y Salvo ACAP' : 'FacturaTech 73 Col + Paz y Salvo';
+      }
+      todasVistas.forEach(v => {
+        const div = document.getElementById('vista-' + v);
+        const btn = document.getElementById('nav-' + v);
+        if (div) div.style.display = (v === vista) ? 'block' : 'none';
+        if (btn) btn.classList.toggle('active', v === vista);
       });
       if (vista === 'productos') renderDirectorioProductos();
       if (vista === 'historial') renderHistorial();
       if (vista === 'acap') renderFacturasAcap();
+      if (vista === 'acap-pazysalvo' && typeof renderPazYSalvosAcap === 'function') renderPazYSalvosAcap();
+      if (vista === 'acap-productos' && typeof renderDirectorioProductosAcap === 'function') renderDirectorioProductosAcap();
+      if (vista === 'acap-historial' && typeof renderHistorialAcap === 'function') renderHistorialAcap();
     };
 
     // --- CONVERSOR DE NÚMEROS A LETRAS EN ESPAÑOL (COLOMBIA) ---
@@ -4302,6 +4577,7 @@ function extraerFacturas(rows, origen) {
     }
 
     window.imprimirPazYSalvos = function() {
+      document.body.classList.remove('print-acap');
       window.print();
     };
 
@@ -5163,6 +5439,7 @@ Responde SIEMPRE en JSON válido con esta estructura exacta:
       if (tipo === 'fruver_46' && (!valRaw || valRaw <= 0)) { alert('Ingresa el Valor Total Objetivo para ACAP Fruver.'); return; }
       const fac = construirFacturaAcap(nit, valRaw || 13928852, obs, tipo);
       facturasAcap.push(fac);
+      guardarFacturaAcapEnHistorial(fac);
       if (document.getElementById('acapValor')) document.getElementById('acapValor').value = '';
       renderFacturasAcap();
     };
@@ -5800,6 +6077,7 @@ Responde SIEMPRE en JSON válido con esta estructura exacta:
               <strong>$${tot.toLocaleString('es-CO', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</strong>
               <button type="button" class="btn-sec" style="background:#f0fdf4; border-color:#16a34a; color:#166534;" onclick="descargarUnaFacturaSiigoXlsx(${idx})">⬇ Excel Siigo</button>
               <button type="button" class="btn-sec" onclick="descargarUnaFacturaSiigoCsv(${idx})">⬇ CSV Siigo</button>
+              <button type="button" class="btn-ok" style="padding:5px 10px; font-size:12px;" onclick="enviarUnaFacturaAcapAPazYSalvo(${idx})">📄 Paz y Salvo</button>
               <button type="button" class="btn-danger" onclick="eliminarFacturaAcap(${idx})">🗑</button>
             </div>
           </div>
@@ -5843,6 +6121,551 @@ Responde SIEMPRE en JSON válido con esta estructura exacta:
       document.getElementById('resumenLoteAcap').textContent = `${facturasAcap.length} Factura(s) ACAP / Siigo — Total: $${Math.round(totGlobal).toLocaleString('es-CO')}`;
       cont.innerHTML = html;
     }
+
+    // ================= ACTIVOS OFICIALES ACAP + PAZ Y SALVO + DIRECTORIO + HISTORIAL INDEPENDIENTES =================
+    const ACAP_LOGO_BASE64 = "data:image/jpeg;base64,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";
+    const ACAP_FIRMA_BASE64 = "data:image/png;base64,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";
+    const ACAP_DIR_KEY = 'acap_directorio_productos_v1';
+    const ACAP_DIR_UPDATED_KEY = 'acap_directorio_productos_updated';
+    const ACAP_HIST_KEY = 'acap_historial_v1';
+    const ACAP_DIR_SUPABASE_ID = 'CONFIG_DIRECTORIO_PRODUCTOS_ACAP';
+
+    let directorioProductosAcap = [];
+    let historialAcap = [];
+    let listaPazYSalvosAcap = [];
+    const PLANTILLA_ACAP_FRUVER_DEFAULT = JSON.parse(JSON.stringify(PLANTILLA_ACAP_FRUVER_46));
+    const PLANTILLA_ACAP_REFRIS_DEFAULT = JSON.parse(JSON.stringify(PLANTILLA_ACAP_REFRIS_FUNZA));
+
+    try { historialAcap = JSON.parse(localStorage.getItem(ACAP_HIST_KEY) || '[]') || []; } catch (e) { historialAcap = []; }
+
+    function construirDirectorioAcapDefault() {
+      const lista = [];
+      PLANTILLA_ACAP_FRUVER_DEFAULT.forEach((it, idx) => {
+        lista.push({
+          id: `acap_fruver_${idx}`,
+          codigoProd: it.codigoProd || '500',
+          descripcion: it.descripcion,
+          cantBase: it.cantBase || 1,
+          valorUnitario: Number(it.valorUnitario) || 0,
+          ivaPct: Number(it.ivaPct) || 0,
+          categoria: 'Fruver ACAP 46',
+          origenTipo: 'fruver',
+          origenIndice: idx
+        });
+      });
+      (PLANTILLAS_REFRIGERIOS['rpp_funza_sin_barrera'] || []).forEach((it, idx) => {
+        lista.push({
+          id: `acap_rpp_${idx}`,
+          codigoProd: '500',
+          descripcion: it.descripcion,
+          cantBase: it.cantBase || 1,
+          valorUnitario: Number(it.valorUnitario) || 0,
+          ivaPct: Number(it.ivaPct) || 0,
+          categoria: 'RPP Funza Siigo',
+          origenTipo: 'rpp_funza',
+          origenIndice: idx
+        });
+      });
+      PLANTILLA_ACAP_REFRIS_DEFAULT.forEach((it, idx) => {
+        lista.push({
+          id: `acap_refri_${idx}`,
+          codigoProd: it.codigoProd || '500',
+          descripcion: it.descripcion,
+          cantBase: it.cantBase || 1,
+          valorUnitario: Number(it.valorUnitario) || 0,
+          ivaPct: Number(it.ivaPct) || 0,
+          categoria: 'Refris Funza Siigo',
+          origenTipo: 'refris_funza',
+          origenIndice: idx
+        });
+      });
+      return lista;
+    }
+
+    function combinarDirectorioAcapConDefault(lista) {
+      const defaults = construirDirectorioAcapDefault();
+      if (!Array.isArray(lista) || !lista.length) return defaults;
+      const porId = new Map(lista.map(p => [String(p.id), p]));
+      const resultado = defaults.map(d => porId.has(String(d.id)) ? { ...d, ...porId.get(String(d.id)) } : d);
+      const defaultIds = new Set(defaults.map(d => String(d.id)));
+      lista.forEach(p => { if (!defaultIds.has(String(p.id))) resultado.push(p); });
+      return resultado;
+    }
+
+    function aplicarDirectorioAcapAPlantillas() {
+      PLANTILLA_ACAP_FRUVER_46.splice(0, PLANTILLA_ACAP_FRUVER_46.length, ...JSON.parse(JSON.stringify(PLANTILLA_ACAP_FRUVER_DEFAULT)));
+      PLANTILLA_ACAP_REFRIS_FUNZA.splice(0, PLANTILLA_ACAP_REFRIS_FUNZA.length, ...JSON.parse(JSON.stringify(PLANTILLA_ACAP_REFRIS_DEFAULT)));
+      directorioProductosAcap.forEach(p => {
+        if (p.origenTipo === 'fruver' && PLANTILLA_ACAP_FRUVER_46[p.origenIndice]) {
+          Object.assign(PLANTILLA_ACAP_FRUVER_46[p.origenIndice], {
+            codigoProd: p.codigoProd || '500',
+            descripcion: p.descripcion,
+            cantBase: Number(p.cantBase) || 1,
+            valorUnitario: Number(p.valorUnitario) || 0,
+            ivaPct: Number(p.ivaPct) || 0
+          });
+        } else if (p.origenTipo === 'refris_funza' && PLANTILLA_ACAP_REFRIS_FUNZA[p.origenIndice]) {
+          Object.assign(PLANTILLA_ACAP_REFRIS_FUNZA[p.origenIndice], {
+            codigoProd: p.codigoProd || '500',
+            descripcion: p.descripcion,
+            cantBase: Number(p.cantBase) || 1,
+            valorUnitario: Number(p.valorUnitario) || 0,
+            ivaPct: Number(p.ivaPct) || 0
+          });
+        }
+      });
+    }
+
+    function actualizarBadgeProductosAcap() {
+      const b = document.getElementById('badgeProdAcap');
+      if (b) b.textContent = String(directorioProductosAcap.length);
+    }
+
+    function guardarDirectorioAcapLocalYCloud() {
+      const now = Date.now();
+      localStorage.setItem(ACAP_DIR_KEY, JSON.stringify(directorioProductosAcap));
+      localStorage.setItem(ACAP_DIR_UPDATED_KEY, String(now));
+      aplicarDirectorioAcapAPlantillas();
+      actualizarBadgeProductosAcap();
+      if (typeof supabaseClient !== 'undefined' && supabaseClient) {
+        supabaseClient.from('historial_facturas').upsert({
+          id: ACAP_DIR_SUPABASE_ID,
+          user_email: EMAIL_AUTORIZADO,
+          fecha: new Date().toISOString().slice(0, 10),
+          nit: '9001499932',
+          cliente: 'DIRECTORIO PRODUCTOS ACAP',
+          total: directorioProductosAcap.length,
+          datos: { id: ACAP_DIR_SUPABASE_ID, updatedAt: now, productos: directorioProductosAcap }
+        }).then(() => {}).catch(() => {});
+      }
+    }
+
+    window.renderDirectorioProductosAcap = function() {
+      const cont = document.getElementById('contenedorProductosAcap');
+      if (!cont) return;
+      const q = (document.getElementById('buscarProdAcap')?.value || '').toLowerCase();
+      const cat = document.getElementById('filtroCatProdAcap')?.value || '';
+      const lista = directorioProductosAcap.map((p, idx) => ({ p, idx })).filter(({ p }) => {
+        if (cat && p.categoria !== cat) return false;
+        if (q && !(p.descripcion || '').toLowerCase().includes(q) && !(p.codigoProd || '').toLowerCase().includes(q)) return false;
+        return true;
+      });
+      if (!lista.length) {
+        cont.innerHTML = '<div style="padding:18px; color:var(--muted); text-align:center;">No hay productos ACAP que coincidan con el filtro.</div>';
+        return;
+      }
+      let html = `<table><thead><tr><th>Cód. Siigo</th><th>Descripción Producto ACAP</th><th>Categoría</th><th class="num">Cant. Base</th><th class="num">V. Unitario ($)</th><th class="num">IVA %</th><th>Acción</th></tr></thead><tbody>`;
+      lista.forEach(({ p, idx }) => {
+        html += `<tr>
+          <td><input type="text" class="inline-code" value="${escapeHtml(p.codigoProd || '500')}" onchange="actualizarProductoDirectorioAcap(${idx}, 'codigoProd', this.value)" /></td>
+          <td><input type="text" class="inline-input" value="${escapeHtml(p.descripcion)}" onchange="actualizarProductoDirectorioAcap(${idx}, 'descripcion', this.value)" /></td>
+          <td><span class="badge">${escapeHtml(p.categoria || 'Personalizado')}</span></td>
+          <td class="num"><input type="number" min="1" class="inline-num" value="${p.cantBase || 1}" onchange="actualizarProductoDirectorioAcap(${idx}, 'cantBase', this.value)" /></td>
+          <td class="num"><input type="number" min="0" step="0.01" class="inline-num" style="width:110px;" value="${p.valorUnitario}" onchange="actualizarProductoDirectorioAcap(${idx}, 'valorUnitario', this.value)" /></td>
+          <td class="num"><select class="inline-select" onchange="actualizarProductoDirectorioAcap(${idx}, 'ivaPct', this.value)">${renderOpcionesIva(p.ivaPct)}</select></td>
+          <td><button type="button" class="btn-danger" style="padding:4px 8px; font-size:11.5px;" onclick="eliminarProductoDirectorioAcap(${idx})">🗑</button></td>
+        </tr>`;
+      });
+      html += '</tbody></table>';
+      cont.innerHTML = html;
+    };
+
+    window.actualizarProductoDirectorioAcap = function(idx, campo, val) {
+      const p = directorioProductosAcap[idx];
+      if (!p) return;
+      if (campo === 'codigoProd') p.codigoProd = String(val || '500').trim();
+      else if (campo === 'descripcion') p.descripcion = String(val || '').trim();
+      else if (campo === 'cantBase') p.cantBase = Math.max(1, parseInt(val, 10) || 1);
+      else if (campo === 'valorUnitario') p.valorUnitario = Math.max(0, Math.round((Number(val) || 0) * 100) / 100);
+      else if (campo === 'ivaPct') p.ivaPct = normalizarIvaTarifa(val);
+      guardarDirectorioAcapLocalYCloud();
+    };
+
+    window.agregarProductoDirectorioAcap = function() {
+      const desc = (document.getElementById('nuevoAcapDesc')?.value || '').trim();
+      if (!desc) { alert('Escribe el nombre del producto ACAP.'); return; }
+      directorioProductosAcap.unshift({
+        id: 'acap_custom_' + Date.now(),
+        codigoProd: (document.getElementById('nuevoAcapCod')?.value || '500').trim(),
+        descripcion: desc,
+        cantBase: Math.max(1, parseInt(document.getElementById('nuevoAcapCantBase')?.value, 10) || 1),
+        valorUnitario: Math.max(0, Number(document.getElementById('nuevoAcapVu')?.value) || 0),
+        ivaPct: normalizarIvaTarifa(document.getElementById('nuevoAcapIva')?.value || 0),
+        categoria: document.getElementById('nuevoAcapCat')?.value || 'Personalizado',
+        origenTipo: 'custom'
+      });
+      document.getElementById('nuevoAcapDesc').value = '';
+      guardarDirectorioAcapLocalYCloud();
+      renderDirectorioProductosAcap();
+    };
+
+    window.eliminarProductoDirectorioAcap = function(idx) {
+      if (!confirm('¿Eliminar este producto del directorio ACAP?')) return;
+      directorioProductosAcap.splice(idx, 1);
+      guardarDirectorioAcapLocalYCloud();
+      renderDirectorioProductosAcap();
+    };
+
+    window.restaurarDirectorioAcapPorDefecto = function() {
+      if (!confirm('¿Restaurar los 67 productos oficiales de ACAP (46 Fruver + 17 RPP Funza + 4 Refris Funza)?')) return;
+      directorioProductosAcap = construirDirectorioAcapDefault();
+      guardarDirectorioAcapLocalYCloud();
+      renderDirectorioProductosAcap();
+    };
+
+    window.exportarDirectorioAcapJSON = function() {
+      descargarArchivoTexto(JSON.stringify(directorioProductosAcap, null, 2), 'Directorio_Productos_ACAP_Siigo.json');
+    };
+
+    window.importarDirectorioAcapJSON = async function(ev) {
+      const f = ev.target.files?.[0];
+      if (!f) return;
+      try {
+        const arr = JSON.parse(await f.text());
+        if (!Array.isArray(arr)) throw new Error('El archivo debe contener una lista de productos JSON.');
+        directorioProductosAcap = combinarDirectorioAcapConDefault(arr);
+        guardarDirectorioAcapLocalYCloud();
+        renderDirectorioProductosAcap();
+        alert(`Directorio ACAP importado: ${directorioProductosAcap.length} productos.`);
+      } catch (err) { alert('Error importando JSON ACAP: ' + err.message); }
+      ev.target.value = '';
+    };
+
+    // --- HISTORIAL INDEPENDIENTE ACAP ---
+    function actualizarBadgeHistorialAcap() {
+      const b = document.getElementById('badgeHistAcap');
+      if (b) b.textContent = String(historialAcap.length);
+    }
+
+    function guardarFacturaAcapEnHistorial(fac) {
+      if (!fac) return;
+      const tot = calcularTotalItems(fac.items);
+      const idStr = String(fac.id).startsWith('ACAP_') ? String(fac.id) : ('ACAP_' + fac.id);
+      const cfg = obtenerConfigSiigo();
+      const registro = {
+        id: idStr,
+        tipoRegistro: 'FACTURA_ACAP',
+        fecha: cfg.fechaElab || new Date().toISOString().slice(0, 10),
+        nit: String(fac.nit),
+        empresa: fac.cliente,
+        consecutivo: fac.consecutivo,
+        observaciones: fac.observaciones || '',
+        valor: tot,
+        itemsCount: fac.items.filter(i => i.activo).length,
+        facData: JSON.parse(JSON.stringify(fac))
+      };
+      const ix = historialAcap.findIndex(x => String(x.id) === idStr);
+      if (ix >= 0) historialAcap[ix] = registro;
+      else historialAcap.unshift(registro);
+      localStorage.setItem(ACAP_HIST_KEY, JSON.stringify(historialAcap));
+      actualizarBadgeHistorialAcap();
+      if (typeof sincronizarHaciaSupabase === 'function') sincronizarHaciaSupabase(registro);
+    }
+
+    window.renderHistorialAcap = function() {
+      const cont = document.getElementById('contenedorHistorialAcap');
+      if (!cont) return;
+      const q = (document.getElementById('buscarHistorialAcap')?.value || '').toLowerCase();
+      const lista = historialAcap.filter(h =>
+        !q || (h.nit || '').toLowerCase().includes(q) || (h.empresa || '').toLowerCase().includes(q) ||
+        String(h.consecutivo || '').includes(q) || (h.observaciones || '').toLowerCase().includes(q) || (h.fecha || '').includes(q)
+      );
+      if (!lista.length) {
+        cont.innerHTML = '<div style="padding:20px; text-align:center; color:var(--muted);">Aún no hay registros guardados en el Historial ACAP.</div>';
+        return;
+      }
+      let html = `<table><thead><tr><th>Tipo</th><th>Fecha</th><th>Consecutivo / Factura</th><th>NIT</th><th>Asociación / Tercero</th><th class="num">Total ($)</th><th>Acciones</th></tr></thead><tbody>`;
+      lista.forEach((h, i) => {
+        const realIdx = historialAcap.indexOf(h);
+        const esPys = h.tipoRegistro === 'PYS_ACAP';
+        html += `<tr>
+          <td><span class="badge ${esPys ? 'badge-ok' : ''}">${esPys ? '📄 Paz y Salvo' : '🥦 Factura Siigo'}</span></td>
+          <td>${escapeHtml(h.fecha || '')}</td>
+          <td><strong>${escapeHtml(String(h.consecutivo || h.facturaId || ''))}</strong></td>
+          <td>${escapeHtml(h.nit || '')}</td>
+          <td>${escapeHtml(h.empresa || '')}</td>
+          <td class="num"><strong>$${Math.round(Number(h.valor) || 0).toLocaleString('es-CO')}</strong></td>
+          <td style="white-space:nowrap;">
+            ${!esPys ? `<button type="button" class="btn-sec" style="padding:4px 8px; font-size:11.5px;" onclick="cargarDeHistorialAcap(${realIdx})">↩ Facturador</button> ` : ''}
+            <button type="button" class="btn-sec" style="padding:4px 8px; font-size:11.5px;" onclick="enviarHistorialAcapAPazYSalvo(${realIdx})">📄 Paz y Salvo</button>
+            ${!esPys ? ` <button type="button" class="btn-sec" style="padding:4px 8px; font-size:11.5px; background:#f0fdf4;" onclick="descargarExcelDeHistorialAcap(${realIdx})">⬇ Siigo</button>` : ''}
+            <button type="button" class="btn-danger" style="padding:4px 8px; font-size:11.5px;" onclick="eliminarItemHistorialAcap(${realIdx})">🗑</button>
+          </td>
+        </tr>`;
+      });
+      html += '</tbody></table>';
+      cont.innerHTML = html;
+    };
+
+    window.cargarDeHistorialAcap = function(idx) {
+      const h = historialAcap[idx];
+      if (!h || !h.facData) return;
+      facturasAcap.push(JSON.parse(JSON.stringify(h.facData)));
+      mostrarVista('acap');
+    };
+
+    window.descargarExcelDeHistorialAcap = async function(idx) {
+      const h = historialAcap[idx];
+      if (!h || !h.facData) return;
+      const blob = await generarXlsxSiigoBlob([h.facData]);
+      descargarBlob(blob, `Siigo_${h.consecutivo || 'ACAP'}_${obtenerNombreLimpioAsociacion(h.facData)}.xlsx`);
+    };
+
+    window.eliminarItemHistorialAcap = function(idx) {
+      const h = historialAcap[idx];
+      if (!h) return;
+      historialAcap.splice(idx, 1);
+      localStorage.setItem(ACAP_HIST_KEY, JSON.stringify(historialAcap));
+      actualizarBadgeHistorialAcap();
+      renderHistorialAcap();
+      if (typeof eliminarEnSupabase === 'function') eliminarEnSupabase(h.id);
+    };
+
+    window.limpiarTodoHistorialAcap = function() {
+      if (!historialAcap.length) return;
+      if (!confirm('¿Borrar TODO el historial independiente de ACAP? (No afecta el historial de La Gran Cosecha)')) return;
+      historialAcap = [];
+      localStorage.setItem(ACAP_HIST_KEY, '[]');
+      actualizarBadgeHistorialAcap();
+      renderHistorialAcap();
+    };
+
+    window.exportarRespaldoAcapJSON = function() {
+      descargarArchivoTexto(JSON.stringify(historialAcap, null, 2), 'Respaldo_Historial_ACAP.json');
+    };
+
+    window.importarRespaldoAcapJSON = async function(ev) {
+      const f = ev.target.files?.[0];
+      if (!f) return;
+      try {
+        const arr = JSON.parse(await f.text());
+        if (!Array.isArray(arr)) throw new Error('Formato JSON inválido.');
+        historialAcap = arr;
+        localStorage.setItem(ACAP_HIST_KEY, JSON.stringify(historialAcap));
+        actualizarBadgeHistorialAcap();
+        renderHistorialAcap();
+      } catch (err) { alert('Error importando historial ACAP: ' + err.message); }
+      ev.target.value = '';
+    };
+
+    // --- PAZ Y SALVO ACAP OFICIAL (LOGO + FIRMA ANGIE BALAGUERA) ---
+    function numeroALetrasAcap(num) {
+      const base = numeroALetras(Math.round(Number(num) || 0)).toLowerCase();
+      return base.charAt(0).toUpperCase() + base.slice(1) + ' pesos m/cte';
+    }
+
+    function formatearNumeroPysAcap(n) {
+      return Math.round(Number(n) || 0).toLocaleString('es-CO');
+    }
+
+    function actualizarBadgePysAcap() {
+      const b = document.getElementById('badgePysAcap');
+      const c = document.getElementById('countPysAcapListos');
+      if (b) b.textContent = String(listaPazYSalvosAcap.length);
+      if (c) c.textContent = String(listaPazYSalvosAcap.length);
+    }
+
+    window.actualizarLetrasPysAcap = function() {
+      const val = limpiarNumero(document.getElementById('pysAcapValor')?.value || '0');
+      const el = document.getElementById('pysAcapSumaLetras');
+      if (el) el.value = val > 0 ? numeroALetrasAcap(val) : '';
+    };
+
+    function crearObjPysAcap({ fechaEmision, nombreEmpresa, nit, facturaId, mes, anio, valorNum, sumaLetras, nitEmisor }) {
+      const v = Math.round(Number(valorNum) || 0);
+      return {
+        fechaEmision: fechaEmision || '02 DE DICIEMBRE 2026',
+        nombreEmpresa: nombreEmpresa || 'ASOCIACION',
+        nit: nit || '',
+        facturaId: String(facturaId || '2254'),
+        mes: (mes || 'NOVIEMBRE').toUpperCase(),
+        anio: String(anio || '2026'),
+        valorNumerico: v,
+        valorFormatted: formatearNumeroPysAcap(v),
+        sumaLetras: sumaLetras || numeroALetrasAcap(v),
+        nitEmisor: nitEmisor || '9001499932-1'
+      };
+    }
+
+    window.agregarPazYSalvoAcap = function() {
+      const nit = (document.getElementById('pysAcapNit')?.value || '').trim();
+      const emp = (document.getElementById('pysAcapEmpresa')?.value || '').trim() || DIRECTORIO_EMPRESAS[nit.replace(/[^0-9]/g, '')] || 'ASOCIACION';
+      const val = limpiarNumero(document.getElementById('pysAcapValor')?.value || '0');
+      if (!val || val <= 0) { alert('Ingresa un valor válido para el Paz y Salvo ACAP.'); return; }
+      const item = crearObjPysAcap({
+        fechaEmision: document.getElementById('pysAcapFechaCert')?.value,
+        nombreEmpresa: emp,
+        nit,
+        facturaId: document.getElementById('pysAcapFacturaId')?.value,
+        mes: document.getElementById('pysAcapMes')?.value,
+        anio: document.getElementById('pysAcapAnio')?.value,
+        valorNum: val,
+        sumaLetras: document.getElementById('pysAcapSumaLetras')?.value,
+        nitEmisor: document.getElementById('pysAcapNitEmisor')?.value
+      });
+      listaPazYSalvosAcap.push(item);
+
+      const reg = {
+        id: 'ACAP_PYS_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+        tipoRegistro: 'PYS_ACAP',
+        fecha: new Date().toISOString().slice(0, 10),
+        nit: item.nit,
+        empresa: item.nombreEmpresa,
+        consecutivo: item.facturaId,
+        facturaId: item.facturaId,
+        valor: item.valorNumerico,
+        pysData: item
+      };
+      historialAcap.unshift(reg);
+      localStorage.setItem(ACAP_HIST_KEY, JSON.stringify(historialAcap));
+      actualizarBadgeHistorialAcap();
+      if (typeof sincronizarHaciaSupabase === 'function') sincronizarHaciaSupabase(reg);
+      renderPazYSalvosAcap();
+    };
+
+    window.enviarUnaFacturaAcapAPazYSalvo = function(idx) {
+      const f = facturasAcap[idx];
+      if (!f) return;
+      const tot = Math.round(calcularTotalItems(f.items));
+      listaPazYSalvosAcap.push(crearObjPysAcap({
+        fechaEmision: document.getElementById('pysAcapFechaCert')?.value,
+        nombreEmpresa: DIRECTORIO_EMPRESAS[f.nit] || f.cliente,
+        nit: f.nit,
+        facturaId: f.consecutivo,
+        mes: document.getElementById('pysAcapMes')?.value || 'NOVIEMBRE',
+        anio: document.getElementById('pysAcapAnio')?.value || '2026',
+        valorNum: tot,
+        nitEmisor: document.getElementById('pysAcapNitEmisor')?.value
+      }));
+      mostrarVista('acap-pazysalvo');
+    };
+
+    window.enviarLoteAcapAPazYSalvo = function() {
+      if (!facturasAcap.length) return;
+      facturasAcap.forEach(f => {
+        const tot = Math.round(calcularTotalItems(f.items));
+        listaPazYSalvosAcap.push(crearObjPysAcap({
+          fechaEmision: document.getElementById('pysAcapFechaCert')?.value,
+          nombreEmpresa: DIRECTORIO_EMPRESAS[f.nit] || f.cliente,
+          nit: f.nit,
+          facturaId: f.consecutivo,
+          mes: document.getElementById('pysAcapMes')?.value || 'NOVIEMBRE',
+          anio: document.getElementById('pysAcapAnio')?.value || '2026',
+          valorNum: tot,
+          nitEmisor: document.getElementById('pysAcapNitEmisor')?.value
+        }));
+      });
+      mostrarVista('acap-pazysalvo');
+    };
+
+    window.enviarHistorialAcapAPazYSalvo = function(idx) {
+      const h = historialAcap[idx];
+      if (!h) return;
+      if (h.pysData) {
+        listaPazYSalvosAcap.push(JSON.parse(JSON.stringify(h.pysData)));
+      } else {
+        listaPazYSalvosAcap.push(crearObjPysAcap({
+          fechaEmision: document.getElementById('pysAcapFechaCert')?.value,
+          nombreEmpresa: h.empresa,
+          nit: h.nit,
+          facturaId: h.consecutivo || h.facturaId || '2254',
+          mes: document.getElementById('pysAcapMes')?.value || 'NOVIEMBRE',
+          anio: document.getElementById('pysAcapAnio')?.value || '2026',
+          valorNum: h.valor,
+          nitEmisor: document.getElementById('pysAcapNitEmisor')?.value
+        }));
+      }
+      mostrarVista('acap-pazysalvo');
+    };
+
+    window.renderPazYSalvosAcap = function() {
+      actualizarBadgePysAcap();
+      const card = document.getElementById('listaPysAcapCard');
+      const area = document.getElementById('printAreaAcap');
+      if (!card || !area) return;
+      card.style.display = listaPazYSalvosAcap.length ? 'block' : 'none';
+      if (!listaPazYSalvosAcap.length) { area.innerHTML = ''; return; }
+
+      let htmlHojas = '';
+      listaPazYSalvosAcap.forEach(d => {
+        htmlHojas += `<div class="pys-sheet" style="margin-bottom:24px;">
+          <div class="pys-top">
+            <div class="pys-date">BOGOTA<br>${escapeHtml(d.fechaEmision)}</div>
+            <img src="${ACAP_LOGO_BASE64}" class="pys-acap-logo" alt="Logo ACAP" />
+          </div>
+          <div class="pys-acap-title">PAZ Y SALVO</div>
+          <div class="pys-acap-intro">
+            LA ASOCIACION CAMPESINA DE AGRICULTORES Y PRODUCTORES (ACAP), CON NIT ${escapeHtml(d.nitEmisor || '9001499932-1')} realizamos despachos de alimentos Agrícolas (Frutas, Verdura y Hortalizas) &nbsp; en el Departamento de Cundinamarca.
+          </div>
+          <div class="pys-acap-cert">
+            <div>ACAP, certifica que la Asociación:</div>
+            <div style="font-weight:bold; text-transform:uppercase;">${escapeHtml(d.nombreEmpresa)}</div>
+            <div style="font-weight:bold;">NIT &nbsp; ${escapeHtml(d.nit)}</div>
+          </div>
+          <div style="font-size:11.5px; margin-bottom:14px;">Se encuentra al dia con los pagos de las siguientes facturas:</div>
+          <div class="pys-acap-grid">
+            <strong>Factura Numero:</strong>
+            <strong style="text-align:center;">${escapeHtml(d.facturaId)}</strong>
+            <span>Correspondiente al suministro del mes de</span>
+            <strong style="text-align:center;">${escapeHtml(d.mes)}</strong>
+            <span>del</span>
+            <strong>${escapeHtml(d.anio || '2026')}</strong>
+          </div>
+          <div class="pys-acap-valrow">
+            <strong style="text-align:right; padding-right:10px;">Valor</strong>
+            <strong>$</strong>
+            <strong style="text-align:right;">${escapeHtml(d.valorFormatted)}</strong>
+            <span></span>
+          </div>
+          <div class="pys-acap-letras">${escapeHtml(d.sumaLetras)}</div>
+          <div class="pys-acap-sign">
+            <img src="${ACAP_FIRMA_BASE64}" alt="Firma Representante Legal ACAP" />
+            <div style="font-weight:bold; font-size:11.5px;">ANGIE DANIELA BALAGUERA VACCA</div>
+            <div style="font-weight:bold; font-size:11.5px;">Representante Legal</div>
+            <div style="font-weight:bold; font-size:11.5px;">Cel 314- 7902477</div>
+          </div>
+        </div>`;
+      });
+      area.innerHTML = htmlHojas;
+    };
+
+    window.imprimirPazYSalvosAcap = function() {
+      if (!listaPazYSalvosAcap.length) { alert('Agrega al menos un certificado Paz y Salvo ACAP.'); return; }
+      document.body.classList.add('print-acap');
+      const cleanup = () => document.body.classList.remove('print-acap');
+      window.addEventListener('afterprint', cleanup, { once: true });
+      window.print();
+      setTimeout(cleanup, 1500);
+    };
+
+    window.limpiarPazYSalvosAcap = function() {
+      listaPazYSalvosAcap = [];
+      renderPazYSalvosAcap();
+    };
+
+    window.descargarCsvPazYSalvoAcap = function() {
+      if (!listaPazYSalvosAcap.length) return;
+      const header = 'EMISOR;FECHA;FACTURA;ASOCIACION;NIT;MES;ANIO;VALOR;SUMA_EN_LETRAS';
+      const rows = listaPazYSalvosAcap.map(d => [
+        'ACAP', d.fechaEmision, d.facturaId, d.nombreEmpresa, d.nit, d.mes, d.anio, d.valorFormatted, d.sumaLetras
+      ].join(';'));
+      descargarArchivoTexto([header, ...rows].join('\r\n'), `PazYSalvo_ACAP_Lote_${listaPazYSalvosAcap.length}.csv`);
+    };
+
+    // Inicialización del módulo ACAP independiente
+    (function initModuloAcapIndependiente() {
+      try {
+        const rawDir = JSON.parse(localStorage.getItem(ACAP_DIR_KEY) || 'null');
+        directorioProductosAcap = combinarDirectorioAcapConDefault(rawDir);
+      } catch (e) {
+        directorioProductosAcap = construirDirectorioAcapDefault();
+      }
+      aplicarDirectorioAcapAPlantillas();
+      actualizarBadgeProductosAcap();
+      actualizarBadgeHistorialAcap();
+      actualizarBadgePysAcap();
+      actualizarBadgeAcap();
+    })();
   </script>
 </body>
 </html>
