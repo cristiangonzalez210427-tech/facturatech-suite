@@ -231,6 +231,14 @@ function fechaUltimoDiaMes(): string {
   return `${y}-${m}-${d}`;
 }
 
+export function hoyLocalIso(): string {
+  const hoy = new Date();
+  const y = hoy.getFullYear();
+  const m = String(hoy.getMonth() + 1).padStart(2, '0');
+  const d = String(hoy.getDate()).padStart(2, '0');
+  return `${y}-${m}-${d}`;
+}
+
 export function fechaCertificadoHoy(): string {
   const hoy = new Date();
   const meses = ['ENERO', 'FEBRERO', 'MARZO', 'ABRIL', 'MAYO', 'JUNIO', 'JULIO', 'AGOSTO', 'SEPTIEMBRE', 'OCTUBRE', 'NOVIEMBRE', 'DICIEMBRE'];
@@ -994,12 +1002,13 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       const iv = it.ivaPct > 0 ? Math.round(b * (it.ivaPct / 100) * 100) / 100 : 0;
       return Math.round((s + b + iv) * 100) / 100;
     }, 0);
+    const idFinal = fac.id || Date.now() + Math.floor(Math.random() * 10000);
     const registro: RegistroHistorialLgc = {
-      id: fac.id || Date.now() + Math.random(),
+      id: idFinal,
       tipo: 'FACTURA',
-      fecha: new Date().toISOString().slice(0, 10),
+      fecha: hoyLocalIso(),
       nit: fac.nit,
-      cliente: DIRECTORIO_EMPRESAS[fac.nit] || fac.cliente || `NIT ${fac.nit}`,
+      cliente: clientesDirectorio[fac.nit] || DIRECTORIO_EMPRESAS[fac.nit] || fac.cliente || `NIT ${fac.nit}`,
       contrato: fac.contrato || '',
       total: tot,
       itemsCount: fac.items.filter(x => x.activo).length,
@@ -1007,9 +1016,11 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       facturaData: JSON.parse(JSON.stringify(fac)),
     };
     setHistorialLgc(prev => {
-      const next = [registro, ...prev].slice(0, 500);
-      localStorage.setItem('lgc_historial_v1', JSON.stringify(next));
-      return next;
+      const ix = prev.findIndex(x => String(x.id) === String(idFinal));
+      const next = ix >= 0 ? prev.map((x, i) => (i === ix ? registro : x)) : [registro, ...prev];
+      const capped = next.slice(0, 500);
+      localStorage.setItem('lgc_historial_v1', JSON.stringify(capped));
+      return capped;
     });
     upsertRegistroSupabase(supabaseClient, {
       id: String(registro.id),
@@ -1020,13 +1031,13 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       total: registro.total,
       datos: registro,
     });
-  }, [supabaseClient, emailActualNorm]);
+  }, [supabaseClient, emailActualNorm, clientesDirectorio]);
 
   const agregarPysLgcEnHistorial = useCallback((pys: PazYSalvoLgcItem) => {
     const reg: RegistroHistorialLgc = {
-      id: Date.now() + Math.random(),
+      id: Date.now() + Math.floor(Math.random() * 100000),
       tipo: 'PAZ Y SALVO',
-      fecha: new Date().toISOString().slice(0, 10),
+      fecha: hoyLocalIso(),
       nit: pys.nit,
       cliente: pys.nombreEmpresa,
       contrato: `Factura ${pys.facturaId} (${pys.mes})`,
@@ -1088,7 +1099,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       }, 0));
       const emp = clientesDirectorio[f.nit] || DIRECTORIO_EMPRESAS[f.nit] || f.cliente || `ASOCIACION NIT ${f.nit}`;
       return {
-        fechaEmision: fechaCert,
+        fechaEmision: fechaCert || fechaCertificadoHoy(),
         nombreEmpresa: emp,
         nit: f.nit,
         mes,
@@ -1100,8 +1111,9 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       };
     });
     setListaPysLgc(nuevas);
+    nuevas.forEach(agregarPysLgcEnHistorial);
     mostrarVista('pazysalvo');
-  }, [mostrarVista, clientesDirectorio]);
+  }, [mostrarVista, clientesDirectorio, agregarPysLgcEnHistorial]);
 
   // ACAP Mutations (aisladas por usuario)
   const guardarDirectorioAcap = useCallback((lista: ProductoDirectorioAcap[], omitirNube = false) => {
@@ -1128,7 +1140,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     const reg: RegistroHistorialAcap = {
       id: idStr,
       tipo: 'FACTURA SIIGO',
-      fecha: configSiigo.fechaElab || new Date().toISOString().slice(0, 10),
+      fecha: hoyLocalIso(),
       consecutivo: fac.consecutivo,
       nit: fac.nit,
       cliente: fac.cliente,
@@ -1158,9 +1170,9 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
 
   const agregarPysAcapEnHistorial = useCallback((pys: PazYSalvoAcapItem) => {
     const reg: RegistroHistorialAcap = {
-      id: `ACAP_PYS_${Date.now()}`,
+      id: `ACAP_PYS_${Date.now()}_${Math.floor(Math.random() * 10000)}`,
       tipo: 'PAZ Y SALVO ACAP',
-      fecha: new Date().toISOString().slice(0, 10),
+      fecha: hoyLocalIso(),
       nit: pys.nit,
       cliente: pys.nombreEmpresa,
       observaciones: `Factura ${pys.facturaId} · ${pys.mes} ${pys.anio}`,
@@ -1227,7 +1239,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     const nuevas = facturas.map(f => {
       const tot = Math.round(f.items.filter(i => i.activo).reduce((s, it) => s + it.cantidad * it.valorUnitario * (1 + (it.ivaPct || 0) / 100), 0));
       return {
-        fechaEmision: fechaCert,
+        fechaEmision: fechaCert || fechaCertificadoHoy(),
         nitEmisor: '9001499932-1',
         nombreEmpresa: f.cliente || clientesDirectorio[f.nit] || DIRECTORIO_EMPRESAS[f.nit] || `TERCERO NIT ${f.nit}`,
         nit: f.nit,
@@ -1240,8 +1252,9 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       };
     });
     setListaPysAcap(prev => [...nuevas, ...prev]);
+    nuevas.forEach(agregarPysAcapEnHistorial);
     mostrarVista('acap-pazysalvo');
-  }, [mostrarVista, clientesDirectorio]);
+  }, [mostrarVista, clientesDirectorio, agregarPysAcapEnHistorial]);
 
   const persistirClientesDirectorio = useCallback((next: Record<string, string>) => {
     const now = Date.now();
