@@ -36,10 +36,10 @@ export const LoginScreen: React.FC = () => {
 
   return (
     <div
-      className="fixed inset-0 z-50 flex flex-col items-center justify-center p-4 overflow-y-auto"
+      className="min-h-[100dvh] w-full flex flex-col items-center justify-start md:justify-center px-4 pt-5 pb-12"
       style={{
         background: darkMode
-          ? 'radial-gradient(circle at 14% 20%, rgba(16, 185, 129, 0.14) 0%, transparent 45%), #0b1120'
+          ? 'radial-gradient(circle at 14% 20%, rgba(16, 185, 129, 0.14) 0%, transparent 45%), #0f172a'
           : 'radial-gradient(circle at 14% 20%, rgba(209, 250, 229, 0.42) 0%, transparent 42%), radial-gradient(circle at 86% 84%, rgba(220, 252, 231, 0.36) 0%, transparent 44%), #f7faf9',
       }}
     >
@@ -73,7 +73,7 @@ export const LoginScreen: React.FC = () => {
       >
         {/* Panel Izquierdo */}
         <div
-          className={`border-b md:border-b-0 md:border-r px-6 py-6 flex flex-col items-center justify-between text-center ${
+          className={`border-b md:border-b-0 md:border-r px-5 py-4 md:px-6 md:py-6 flex flex-col items-center justify-between text-center ${
             darkMode ? 'border-slate-700/80' : 'border-emerald-100/80'
           }`}
           style={{
@@ -90,7 +90,7 @@ export const LoginScreen: React.FC = () => {
             </div>
           </div>
 
-          <div className="relative bg-white border border-slate-200/90 rounded-xl px-4 py-2.5 my-3 max-w-[245px] text-[11.5px] font-semibold text-slate-700 shadow-xs">
+          <div className="relative bg-white border border-slate-200/90 rounded-xl px-4 py-2 my-2 md:my-3 max-w-[245px] text-[11.5px] font-semibold text-slate-700 shadow-xs">
             {saludo} ¿Listo para una gran cosecha? 🌾
             <span className="absolute -bottom-1.5 left-1/2 -translate-x-1/2 w-2.5 h-2.5 bg-white border-r border-b border-slate-200/90 rotate-45" />
           </div>
@@ -98,7 +98,7 @@ export const LoginScreen: React.FC = () => {
           <motion.div
             animate={{ y: [0, -4, 0] }}
             transition={{ repeat: Infinity, duration: 4.5, ease: 'easeInOut' }}
-            className={`w-44 h-44 rounded-full flex items-center justify-center my-1 overflow-hidden ${
+            className={`w-28 h-28 md:w-44 md:h-44 rounded-full flex items-center justify-center my-1 overflow-hidden ${
               darkMode ? 'bg-emerald-50/95 ring-4 ring-emerald-400/20 shadow-lg' : ''
             }`}
             style={
@@ -110,7 +110,7 @@ export const LoginScreen: React.FC = () => {
             <img
               src={LGC_MASCOTA_BASE64}
               alt="Mascota La Gran Cosecha"
-              className="h-[172px] w-auto object-contain mix-blend-multiply"
+              className="h-[108px] md:h-[172px] w-auto object-contain mix-blend-multiply"
             />
           </motion.div>
 
