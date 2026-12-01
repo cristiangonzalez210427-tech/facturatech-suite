@@ -8,7 +8,7 @@ export const LoginScreen: React.FC = () => {
   const { iniciarSesion, loginError, setLoginError } = useApp();
   const [identificador, setIdentificador] = useState(() => localStorage.getItem('lgc_remember_email') || '');
   const [password, setPassword] = useState('');
-  const [remember, setRemember] = useState(true);
+  const [remember, setRemember] = useState(false);
   const [showPass, setShowPass] = useState(false);
   const [now, setNow] = useState(() => new Date());
   const [submitting, setSubmitting] = useState(false);
@@ -106,7 +106,7 @@ export const LoginScreen: React.FC = () => {
         </div>
 
         {/* Panel Derecho */}
-        <form onSubmit={handleSubmit} className="p-7 sm:p-8 flex flex-col justify-center bg-white">
+        <form onSubmit={handleSubmit} autoComplete="off" className="p-7 sm:p-8 flex flex-col justify-center bg-white">
           <div className="flex items-start justify-between gap-2 mb-6">
             <div className="flex items-center gap-3">
               <div className="w-10 h-10 rounded-xl bg-emerald-50 border border-emerald-200/80 text-emerald-700 flex items-center justify-center shrink-0">
@@ -131,11 +131,13 @@ export const LoginScreen: React.FC = () => {
               <Mail className="w-4 h-4 text-slate-500 ml-3 shrink-0" />
               <input
                 id="loginEmail"
+                name="lgc_user_field"
                 type="text"
                 value={identificador}
                 onChange={e => { setIdentificador(e.target.value); if (loginError) setLoginError(''); }}
-                placeholder="cristian.admin@acap.com"
-                autoComplete="username"
+                placeholder="Ingresa tu correo o usuario"
+                autoComplete="off"
+                spellCheck={false}
                 className="w-full bg-transparent border-0 px-2.5 py-2.5 text-sm text-slate-900 focus:outline-none"
               />
             </div>
@@ -149,11 +151,12 @@ export const LoginScreen: React.FC = () => {
               <Lock className="w-4 h-4 text-slate-500 ml-3 shrink-0" />
               <input
                 id="loginPassword"
+                name="lgc_pass_field"
                 type={showPass ? 'text' : 'password'}
                 value={password}
                 onChange={e => { setPassword(e.target.value); if (loginError) setLoginError(''); }}
-                placeholder="••••••••••"
-                autoComplete="current-password"
+                placeholder="Ingresa tu contraseña"
+                autoComplete="new-password"
                 className="w-full bg-transparent border-0 pl-2.5 pr-10 py-2.5 text-sm text-slate-900 focus:outline-none"
               />
               <button
