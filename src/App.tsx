@@ -3,6 +3,7 @@ import { AnimatePresence } from 'framer-motion';
 import { LoginScreen } from './components/LoginScreen';
 import {
   ChangePasswordModal,
+  ClientesDirectorioModal,
   SessionTimeoutModal,
   SupabaseModal,
   ToastContainer,
@@ -52,6 +53,7 @@ const MainShell: React.FC = () => {
       <UsersModal />
       <ChangePasswordModal />
       <SupabaseModal />
+      <ClientesDirectorioModal />
       <SessionTimeoutModal />
       <ToastContainer />
     </div>

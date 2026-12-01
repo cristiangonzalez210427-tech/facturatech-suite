@@ -69,12 +69,18 @@ export const LoginScreen: React.FC = () => {
         initial={{ opacity: 0, scale: 0.96, y: 12 }}
         animate={{ opacity: 1, scale: 1, y: 0 }}
         transition={{ type: 'spring', stiffness: 320, damping: 28 }}
-        className="bg-white rounded-[20px] w-full max-w-[760px] grid grid-cols-1 md:grid-cols-[0.92fr_1.08fr] overflow-hidden shadow-[0_20px_50px_-16px_rgba(15,23,42,0.14)] ring-1 ring-slate-200/80"
+        className="bg-white rounded-[20px] w-full max-w-[760px] grid grid-cols-1 md:grid-cols-[0.92fr_1.08fr] overflow-hidden shadow-[0_20px_50px_-16px_rgba(15,23,42,0.14)] ring-1 ring-slate-200/80 dark:ring-slate-700/80"
       >
         {/* Panel Izquierdo */}
         <div
-          className="border-b md:border-b-0 md:border-r border-emerald-100/80 px-6 py-6 flex flex-col items-center justify-between text-center"
-          style={{ background: 'linear-gradient(180deg, #f2faf5 0%, #f7fcf9 58%, #eff8f2 100%)' }}
+          className={`border-b md:border-b-0 md:border-r px-6 py-6 flex flex-col items-center justify-between text-center ${
+            darkMode ? 'border-slate-700/80' : 'border-emerald-100/80'
+          }`}
+          style={{
+            background: darkMode
+              ? 'linear-gradient(180deg, #13202a 0%, #162231 58%, #111b27 100%)'
+              : 'linear-gradient(180deg, #f2faf5 0%, #f7fcf9 58%, #eff8f2 100%)',
+          }}
         >
           <div className="flex flex-col items-center">
             <div className="text-[21px] font-bold text-amber-600 leading-tight font-serif italic">La Gran</div>
@@ -92,8 +98,14 @@ export const LoginScreen: React.FC = () => {
           <motion.div
             animate={{ y: [0, -4, 0] }}
             transition={{ repeat: Infinity, duration: 4.5, ease: 'easeInOut' }}
-            className="w-44 h-44 rounded-full flex items-center justify-center my-1"
-            style={{ background: 'radial-gradient(circle, rgba(220,252,231,0.5) 0%, rgba(255,255,255,0) 70%)' }}
+            className={`w-44 h-44 rounded-full flex items-center justify-center my-1 overflow-hidden ${
+              darkMode ? 'bg-emerald-50/95 ring-4 ring-emerald-400/20 shadow-lg' : ''
+            }`}
+            style={
+              darkMode
+                ? undefined
+                : { background: 'radial-gradient(circle, rgba(220,252,231,0.5) 0%, rgba(255,255,255,0) 70%)' }
+            }
           >
             <img
               src={LGC_MASCOTA_BASE64}
@@ -115,7 +127,7 @@ export const LoginScreen: React.FC = () => {
         </div>
 
         {/* Panel Derecho */}
-        <form onSubmit={handleSubmit} autoComplete="off" className="p-7 sm:p-8 flex flex-col justify-center bg-white">
+        <form onSubmit={handleSubmit} className="p-7 sm:p-8 flex flex-col justify-center bg-white">
           <div className="flex items-start justify-between gap-2 mb-6">
             <div className="flex items-center gap-3">
               <div className="w-10 h-10 rounded-xl bg-emerald-50 border border-emerald-200/80 text-emerald-700 flex items-center justify-center shrink-0">
@@ -140,12 +152,12 @@ export const LoginScreen: React.FC = () => {
               <Mail className="w-4 h-4 text-slate-500 ml-3 shrink-0" />
               <input
                 id="loginEmail"
-                name="lgc_user_field"
+                name="username"
                 type="text"
                 value={identificador}
                 onChange={e => { setIdentificador(e.target.value); if (loginError) setLoginError(''); }}
                 placeholder="Ingresa tu correo o usuario"
-                autoComplete="off"
+                autoComplete="username"
                 spellCheck={false}
                 className="w-full bg-transparent border-0 px-2.5 py-2.5 text-sm text-slate-900 focus:outline-none"
               />
@@ -160,12 +172,12 @@ export const LoginScreen: React.FC = () => {
               <Lock className="w-4 h-4 text-slate-500 ml-3 shrink-0" />
               <input
                 id="loginPassword"
-                name="lgc_pass_field"
+                name="password"
                 type={showPass ? 'text' : 'password'}
                 value={password}
                 onChange={e => { setPassword(e.target.value); if (loginError) setLoginError(''); }}
                 placeholder="Ingresa tu contraseña"
-                autoComplete="new-password"
+                autoComplete="current-password"
                 className="w-full bg-transparent border-0 pl-2.5 pr-10 py-2.5 text-sm text-slate-900 focus:outline-none"
               />
               <button

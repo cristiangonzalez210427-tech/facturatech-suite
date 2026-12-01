@@ -38,6 +38,7 @@ export const AcapFacturador: React.FC = () => {
     plantillasGuardadas,
     guardarPlantillaPersonalizada,
     eliminarPlantillaPersonalizada,
+    clientesDirectorio,
     toast,
   } = useApp();
 
@@ -286,7 +287,19 @@ export const AcapFacturador: React.FC = () => {
           </div>
           <div className="md:col-span-2">
             <label className="block text-[11.5px] font-bold text-slate-700 mb-1">NIT</label>
-            <input type="text" value={nitInput} onChange={e => setNitInput(e.target.value)} placeholder="900244596" className="w-full px-3 py-2 border border-slate-300 rounded-xl text-xs font-mono" />
+            <input
+              type="text"
+              value={nitInput}
+              onChange={e => {
+                const v = e.target.value;
+                setNitInput(v);
+                const digits = v.trim().replace(/[^0-9]/g, '');
+                const encontrado = clientesDirectorio[digits];
+                if (encontrado) setClienteTxt(encontrado);
+              }}
+              placeholder="900244596"
+              className="w-full px-3 py-2 border border-slate-300 rounded-xl text-xs font-mono"
+            />
           </div>
           <div className="md:col-span-2">
             <label className="block text-[11.5px] font-bold text-slate-700 mb-1">Plantilla ACAP</label>

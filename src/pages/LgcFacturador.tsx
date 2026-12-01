@@ -55,6 +55,7 @@ export const LgcFacturador: React.FC = () => {
     plantillasGuardadas,
     guardarPlantillaPersonalizada,
     eliminarPlantillaPersonalizada,
+    clientesDirectorio,
     toast,
   } = useApp();
 
@@ -346,7 +347,18 @@ export const LgcFacturador: React.FC = () => {
             <input
               type="text"
               value={nitInput}
-              onChange={e => setNitInput(e.target.value)}
+              onChange={e => {
+                const v = e.target.value;
+                setNitInput(v);
+                const digits = v.trim().replace(/[^0-9]/g, '');
+                const encontrado = clientesDirectorio[digits];
+                if (encontrado) {
+                  setClienteTxt(encontrado);
+                  const det = detectarPerfilAsociacion(digits, encontrado);
+                  setTipoCanasta(det.tipo);
+                  setBadgePerfil(det.badge);
+                }
+              }}
               placeholder="Ej: 800136100"
               className="w-full px-3 py-2 border border-slate-300 rounded-xl text-xs font-mono"
             />

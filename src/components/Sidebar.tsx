@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { motion } from 'framer-motion';
 import {
+  Building2,
   ChevronLeft,
   ChevronRight,
   Clock,
@@ -33,6 +34,8 @@ export const Sidebar: React.FC = () => {
     setModalUsuariosOpen,
     setModalMiClaveOpen,
     setModalSupabaseOpen,
+    setClientesModalOpen,
+    clientesDirectorio,
     cloudStatus,
     directorioLgc,
     historialLgc,
@@ -272,6 +275,23 @@ export const Sidebar: React.FC = () => {
             </button>
           )}
         </div>
+
+        <button
+          type="button"
+          onClick={() => setClientesModalOpen(true)}
+          title="Directorio de Clientes / Asociaciones"
+          className="w-full flex items-center justify-between gap-2 px-3 py-2 rounded-xl text-xs font-bold text-emerald-700 bg-emerald-50/80 hover:bg-emerald-100/80 border border-emerald-200/70 transition cursor-pointer"
+        >
+          <span className="flex items-center gap-2 min-w-0">
+            <Building2 className="w-4 h-4 shrink-0" />
+            {!collapsed && <span className="truncate">Directorio Clientes</span>}
+          </span>
+          {!collapsed && (
+            <span className="px-1.5 py-0.5 rounded-full bg-white text-emerald-800 text-[10px] font-extrabold shrink-0">
+              {Object.keys(clientesDirectorio).length}
+            </span>
+          )}
+        </button>
 
         <button
           type="button"

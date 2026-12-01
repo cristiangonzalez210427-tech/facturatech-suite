@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
 import {
+  Building2,
   CheckCircle2,
   Clock,
   Cloud,
@@ -9,6 +10,8 @@ import {
   PauseCircle,
   PlayCircle,
   Plus,
+  RotateCcw,
+  Search,
   Trash2,
   Users,
   X,
@@ -543,6 +546,154 @@ export const UsersModal: React.FC = () => {
                   <button type="button" onClick={guardar} className="px-4 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold cursor-pointer">Guardar Usuario</button>
                 </div>
               </div>
+            </div>
+          </motion.div>
+        </motion.div>
+      )}
+    </AnimatePresence>
+  );
+};
+
+export const ClientesDirectorioModal: React.FC = () => {
+  const {
+    clientesModalOpen,
+    setClientesModalOpen,
+    clientesDirectorio,
+    guardarClienteDirectorio,
+    eliminarClienteDirectorio,
+    restaurarClientesBase,
+  } = useApp();
+
+  const [busqueda, setBusqueda] = useState('');
+  const [nitForm, setNitForm] = useState('');
+  const [nombreForm, setNombreForm] = useState('');
+
+  const norm = (s: string) => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+  const q = norm(busqueda.trim());
+
+  const entries = Object.entries(clientesDirectorio)
+    .sort((a, b) => a[1].localeCompare(b[1], 'es'))
+    .filter(([nit, nombre]) => !q || nit.includes(q) || norm(nombre).includes(q));
+
+  const onSave = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!nitForm.trim() || !nombreForm.trim()) return;
+    guardarClienteDirectorio(nitForm, nombreForm);
+    setNitForm('');
+    setNombreForm('');
+  };
+
+  return (
+    <AnimatePresence>
+      {clientesModalOpen && (
+        <motion.div
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          exit={{ opacity: 0 }}
+          className="fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4"
+        >
+          <motion.div
+            initial={{ scale: 0.94, opacity: 0 }}
+            animate={{ scale: 1, opacity: 1 }}
+            exit={{ scale: 0.94, opacity: 0 }}
+            className="bg-white rounded-2xl w-full max-w-2xl p-6 shadow-2xl border border-slate-200 flex flex-col max-h-[88vh]"
+          >
+            <div className="flex items-start justify-between gap-3 pb-3 border-b border-slate-100">
+              <div>
+                <h3 className="text-base font-extrabold text-slate-900 flex items-center gap-2 m-0">
+                  <Building2 className="w-4 h-4 text-emerald-600" />
+                  Directorio de Clientes y Asociaciones ({Object.keys(clientesDirectorio).length})
+                </h3>
+                <p className="text-xs text-slate-500 mt-0.5 mb-0">
+                  Agrega o actualiza asociaciones/clientes por NIT para sugerirlos automáticamente al facturar.
+                </p>
+              </div>
+              <button type="button" onClick={() => setClientesModalOpen(false)} className="text-slate-400 hover:text-slate-700 cursor-pointer">
+                <X className="w-4 h-4" />
+              </button>
+            </div>
+
+            <form onSubmit={onSave} className="mt-4 p-3 rounded-xl bg-slate-50 border border-slate-200 grid grid-cols-1 sm:grid-cols-[150px_1fr_auto] gap-2 items-end">
+              <div>
+                <label className="block text-[11px] font-bold text-slate-700 mb-1">NIT *</label>
+                <input
+                  type="text"
+                  value={nitForm}
+                  onChange={e => setNitForm(e.target.value)}
+                  placeholder="Ej: 800136100"
+                  className="w-full px-2.5 py-1.5 bg-white border border-slate-300 rounded-lg text-xs font-mono"
+                />
+              </div>
+              <div>
+                <label className="block text-[11px] font-bold text-slate-700 mb-1">Razón Social / Asociación *</label>
+                <input
+                  type="text"
+                  value={nombreForm}
+                  onChange={e => setNombreForm(e.target.value)}
+                  placeholder="Ej: ASOCIACION LOS OSITOS"
+                  className="w-full px-2.5 py-1.5 bg-white border border-slate-300 rounded-lg text-xs uppercase"
+                />
+              </div>
+              <button
+                type="submit"
+                className="inline-flex items-center justify-center gap-1 px-3.5 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold cursor-pointer h-[30px]"
+              >
+                <Plus className="w-3.5 h-3.5" /> Guardar
+              </button>
+            </form>
+
+            <div className="mt-3 flex flex-wrap items-center justify-between gap-2">
+              <div className="relative flex-1 min-w-[200px]">
+                <Search className="w-3.5 h-3.5 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
+                <input
+                  type="text"
+                  value={busqueda}
+                  onChange={e => setBusqueda(e.target.value)}
+                  placeholder="Buscar por nombre o NIT..."
+                  className="w-full pl-8 pr-3 py-1.5 bg-slate-50 border border-slate-200 rounded-xl text-xs"
+                />
+              </div>
+              <button
+                type="button"
+                onClick={restaurarClientesBase}
+                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-[11px] font-bold cursor-pointer"
+                title="Restaurar todas las asociaciones base sin borrar las tuyas"
+              >
+                <RotateCcw className="w-3.5 h-3.5" /> Restaurar base
+              </button>
+            </div>
+
+            <div className="mt-3 flex-1 overflow-y-auto border border-slate-200 rounded-xl divide-y divide-slate-100">
+              {entries.length === 0 ? (
+                <div className="p-6 text-center text-xs text-slate-500">No hay coincidencias en el directorio.</div>
+              ) : (
+                entries.map(([nit, nombre]) => (
+                  <div key={nit} className="px-3 py-2 flex items-center justify-between gap-3 hover:bg-slate-50 text-xs">
+                    <div className="min-w-0 flex-1">
+                      <div className="font-bold text-slate-800 truncate">{nombre}</div>
+                      <div className="text-[11px] font-mono text-emerald-700">NIT {nit}</div>
+                    </div>
+                    <div className="flex items-center gap-1 shrink-0">
+                      <button
+                        type="button"
+                        onClick={() => { setNitForm(nit); setNombreForm(nombre); }}
+                        className="p-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-600 cursor-pointer"
+                        title="Editar"
+                      >
+                        <Edit3 className="w-3.5 h-3.5" />
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => eliminarClienteDirectorio(nit)}
+                        className="p-1.5 rounded-lg bg-red-50 hover:bg-red-100 text-red-600 cursor-pointer"
+                        title="Eliminar"
+                      >
+                        <Trash2 className="w-3.5 h-3.5" />
+                      </button>
+                    </div>
+                  </div>
+                ))
+              )}
             </div>
           </motion.div>
         </motion.div>

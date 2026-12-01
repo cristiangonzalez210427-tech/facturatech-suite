@@ -8,7 +8,7 @@ import { DIRECTORIO_EMPRESAS } from '../data/lgcData';
 import { descargarArchivoTexto, formatearNumeroPysAcap, limpiarNumero, numeroALetrasAcap } from '../lib/formatters';
 
 export const AcapPazYSalvo: React.FC = () => {
-  const { listaPysAcap, setListaPysAcap, agregarPysAcapEnHistorial, toast } = useApp();
+  const { listaPysAcap, setListaPysAcap, agregarPysAcapEnHistorial, clientesDirectorio, toast } = useApp();
 
   const [empresa, setEmpresa] = useState('');
   const [nit, setNit] = useState('900244596');
@@ -23,7 +23,7 @@ export const AcapPazYSalvo: React.FC = () => {
 
   const agregar = () => {
     if (!valNum || valNum <= 0) { toast('Ingresa un valor válido.', 'error'); return; }
-    const empFinal = empresa.trim().toUpperCase() || DIRECTORIO_EMPRESAS[nit] || `TERCERO NIT ${nit}`;
+    const empFinal = empresa.trim().toUpperCase() || clientesDirectorio[nit] || DIRECTORIO_EMPRESAS[nit] || `TERCERO NIT ${nit}`;
     const item = {
       fechaEmision: fechaCert.trim() || fechaCertificadoHoy(),
       nitEmisor: '9001499932-1',
@@ -82,7 +82,18 @@ export const AcapPazYSalvo: React.FC = () => {
           </div>
           <div className="md:col-span-2">
             <label className="block text-[11.5px] font-bold text-slate-700 mb-1">NIT</label>
-            <input type="text" value={nit} onChange={e => setNit(e.target.value)} className="w-full px-3 py-2 border border-slate-300 rounded-xl text-xs font-mono" />
+            <input
+              type="text"
+              value={nit}
+              onChange={e => {
+                const v = e.target.value;
+                setNit(v);
+                const digits = v.trim().replace(/[^0-9]/g, '');
+                const encontrado = clientesDirectorio[digits];
+                if (encontrado) setEmpresa(encontrado);
+              }}
+              className="w-full px-3 py-2 border border-slate-300 rounded-xl text-xs font-mono"
+            />
           </div>
           <div className="md:col-span-2">
             <label className="block text-[11.5px] font-bold text-slate-700 mb-1">No. Factura</label>

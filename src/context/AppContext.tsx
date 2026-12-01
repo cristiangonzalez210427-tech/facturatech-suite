@@ -133,6 +133,14 @@ interface AppContextValue {
   setModalMiClaveOpen: (v: boolean) => void;
   modalSupabaseOpen: boolean;
   setModalSupabaseOpen: (v: boolean) => void;
+  clientesModalOpen: boolean;
+  setClientesModalOpen: (v: boolean) => void;
+
+  // Directorio de Clientes / Asociaciones
+  clientesDirectorio: Record<string, string>;
+  guardarClienteDirectorio: (nit: string, nombre: string) => void;
+  eliminarClienteDirectorio: (nit: string) => void;
+  restaurarClientesBase: () => void;
 
   // Auth & Security
   usuarioActual: UsuarioSistema | null;
@@ -240,6 +248,9 @@ function obtenerClavesDirectorioUsuario(emailRaw?: string | null) {
     plantillasLocal: `lgc_plantillas_nit_v1${sufijo}`,
     plantillasUpdated: `lgc_plantillas_nit_updated${sufijo}`,
     plantillasSupabaseId: `CONFIG_PLANTILLAS_USUARIO${sufijo}`,
+    clientesLocal: `lgc_clientes_dir_v1${sufijo}`,
+    clientesUpdated: `lgc_clientes_dir_updated${sufijo}`,
+    clientesSupabaseId: `CONFIG_CLIENTES_USUARIO${sufijo}`,
   };
 }
 
@@ -254,6 +265,10 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
   const [plantillasGuardadas, setPlantillasGuardadas] = useState<PlantillaPersonalizada[]>(() =>
     cargarLocal<PlantillaPersonalizada[]>(obtenerClavesDirectorioUsuario().plantillasLocal, [])
   );
+  const [clientesDirectorio, setClientesDirectorio] = useState<Record<string, string>>(() => {
+    const saved = cargarLocal<Record<string, string> | null>(obtenerClavesDirectorioUsuario().clientesLocal, null);
+    return saved && typeof saved === 'object' ? saved : { ...DIRECTORIO_EMPRESAS };
+  });
   const [toasts, setToasts] = useState<ToastMessage[]>([]);
   const toast = useCallback((text: string, type: ToastMessage['type'] = 'success') => {
     const id = Date.now() + Math.random();
@@ -280,6 +295,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
   const [modalUsuariosOpen, setModalUsuariosOpen] = useState(false);
   const [modalMiClaveOpen, setModalMiClaveOpen] = useState(false);
   const [modalSupabaseOpen, setModalSupabaseOpen] = useState(false);
+  const [clientesModalOpen, setClientesModalOpen] = useState(false);
 
   // Inactivity 5+10 min
   const [timeoutModalVisible, setTimeoutModalVisible] = useState(false);
@@ -538,6 +554,18 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
           return;
         }
 
+        if (rowId === claves.clientesSupabaseId && datos && datos.clientes && typeof datos.clientes === 'object') {
+          const cloudUpd = Number(datos.updatedAt) || 0;
+          const localUpd = Number(localStorage.getItem(claves.clientesUpdated) || 0);
+          if (cloudUpd > localUpd) {
+            const nextClientes = datos.clientes as Record<string, string>;
+            setClientesDirectorio(nextClientes);
+            localStorage.setItem(claves.clientesLocal, JSON.stringify(nextClientes));
+            localStorage.setItem(claves.clientesUpdated, String(cloudUpd));
+          }
+          return;
+        }
+
         // Ignorar configuraciones de directorios de otros usuarios
         if (rowId.startsWith(CONFIG_DIR_LGC_ID) || rowId.startsWith(CONFIG_DIR_ACAP_ID) || rowId.startsWith('CONFIG_')) {
           return;
@@ -597,6 +625,8 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     setDirectorioAcap(localAcap ? combinarDirectorioAcapConDefault(localAcap) : construirDirectorioAcapDefault());
     const localPlantillas = cargarLocal<PlantillaPersonalizada[]>(claves.plantillasLocal, []);
     setPlantillasGuardadas(Array.isArray(localPlantillas) ? localPlantillas : []);
+    const localClientes = cargarLocal<Record<string, string> | null>(claves.clientesLocal, null);
+    setClientesDirectorio(localClientes && typeof localClientes === 'object' ? localClientes : { ...DIRECTORIO_EMPRESAS });
     if (supabaseClient) sincronizarTodoDesdeSupabase(supabaseClient, usuarioActual.email);
   }, [usuarioActual?.email]);
 
@@ -872,7 +902,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
         const b = it.cantidad * it.valorUnitario;
         return s + b + (it.ivaPct > 0 ? b * (it.ivaPct / 100) : 0);
       }, 0));
-      const emp = DIRECTORIO_EMPRESAS[f.nit] || f.cliente || `ASOCIACION NIT ${f.nit}`;
+      const emp = clientesDirectorio[f.nit] || DIRECTORIO_EMPRESAS[f.nit] || f.cliente || `ASOCIACION NIT ${f.nit}`;
       return {
         fechaEmision: fechaCert,
         nombreEmpresa: emp,
@@ -887,7 +917,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     });
     setListaPysLgc(nuevas);
     mostrarVista('pazysalvo');
-  }, [mostrarVista]);
+  }, [mostrarVista, clientesDirectorio]);
 
   // ACAP Mutations (aisladas por usuario)
   const guardarDirectorioAcap = useCallback((lista: ProductoDirectorioAcap[], omitirNube = false) => {
@@ -1015,7 +1045,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       return {
         fechaEmision: fechaCert,
         nitEmisor: '9001499932-1',
-        nombreEmpresa: f.cliente || DIRECTORIO_EMPRESAS[f.nit] || `TERCERO NIT ${f.nit}`,
+        nombreEmpresa: f.cliente || clientesDirectorio[f.nit] || DIRECTORIO_EMPRESAS[f.nit] || `TERCERO NIT ${f.nit}`,
         nit: f.nit,
         facturaId: String(f.consecutivo || ''),
         mes,
@@ -1027,7 +1057,57 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     });
     setListaPysAcap(prev => [...nuevas, ...prev]);
     mostrarVista('acap-pazysalvo');
-  }, [mostrarVista]);
+  }, [mostrarVista, clientesDirectorio]);
+
+  const persistirClientesDirectorio = useCallback((next: Record<string, string>) => {
+    const now = Date.now();
+    const claves = obtenerClavesDirectorioUsuario(emailActualNorm);
+    localStorage.setItem(claves.clientesLocal, JSON.stringify(next));
+    localStorage.setItem(claves.clientesUpdated, String(now));
+    upsertRegistroSupabase(supabaseClient, {
+      id: claves.clientesSupabaseId,
+      userEmail: emailActualNorm,
+      nit: 'CLIENTES_DIR',
+      cliente: `DIRECTORIO CLIENTES (${emailActualNorm})`,
+      total: Object.keys(next).length,
+      datos: { id: claves.clientesSupabaseId, ownerEmail: emailActualNorm, updatedAt: now, clientes: next },
+    });
+  }, [emailActualNorm, supabaseClient]);
+
+  const guardarClienteDirectorio = useCallback((nitRaw: string, nombreRaw: string) => {
+    const nit = nitRaw.trim().replace(/[^0-9]/g, '');
+    const nombre = nombreRaw.trim().toUpperCase();
+    if (!nit || !nombre) {
+      toast('Ingresa un NIT numérico y una razón social válida.', 'error');
+      return;
+    }
+    setClientesDirectorio(prev => {
+      const next = { ...prev, [nit]: nombre };
+      persistirClientesDirectorio(next);
+      return next;
+    });
+    toast(`Cliente NIT ${nit} guardado en el directorio`, 'success');
+  }, [persistirClientesDirectorio, toast]);
+
+  const eliminarClienteDirectorio = useCallback((nitRaw: string) => {
+    const nit = nitRaw.trim();
+    setClientesDirectorio(prev => {
+      const next = { ...prev };
+      delete next[nit];
+      persistirClientesDirectorio(next);
+      return next;
+    });
+    toast(`Cliente NIT ${nit} eliminado del directorio`, 'info');
+  }, [persistirClientesDirectorio, toast]);
+
+  const restaurarClientesBase = useCallback(() => {
+    setClientesDirectorio(prev => {
+      const next = { ...DIRECTORIO_EMPRESAS, ...prev };
+      persistirClientesDirectorio(next);
+      return next;
+    });
+    toast('Asociaciones base restauradas al directorio', 'success');
+  }, [persistirClientesDirectorio, toast]);
 
   const guardarPlantillaPersonalizada = useCallback((p: Omit<PlantillaPersonalizada, 'id' | 'creadaEn' | 'ownerEmail'>) => {
     const now = Date.now();
@@ -1083,6 +1163,8 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     modalUsuariosOpen, setModalUsuariosOpen,
     modalMiClaveOpen, setModalMiClaveOpen,
     modalSupabaseOpen, setModalSupabaseOpen,
+    clientesModalOpen, setClientesModalOpen,
+    clientesDirectorio, guardarClienteDirectorio, eliminarClienteDirectorio, restaurarClientesBase,
     usuarioActual, usuariosSistema, loginError, setLoginError,
     iniciarSesion, cerrarSesionManual, tienePermiso, guardarUsuarios, actualizarClavePropia,
     timeoutModalVisible, timeoutRemainingMs, extenderSesionActiva, cerrarSesionInmediata,
@@ -1106,7 +1188,8 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
   }), [
     darkMode, toggleDarkMode,
     toasts, toast, empresaActiva, vistaActiva, seleccionarEmpresa, mostrarVista,
-    modalUsuariosOpen, modalMiClaveOpen, modalSupabaseOpen,
+    modalUsuariosOpen, modalMiClaveOpen, modalSupabaseOpen, clientesModalOpen,
+    clientesDirectorio, guardarClienteDirectorio, eliminarClienteDirectorio, restaurarClientesBase,
     usuarioActual, usuariosSistema, loginError, iniciarSesion, cerrarSesionManual, tienePermiso, guardarUsuarios, actualizarClavePropia,
     timeoutModalVisible, timeoutRemainingMs, extenderSesionActiva, cerrarSesionInmediata,
     supabaseClient, cloudStatus, guardarConfigSupabase, sincronizarTodoDesdeSupabase,
