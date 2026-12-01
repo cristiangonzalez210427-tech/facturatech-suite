@@ -1,11 +1,11 @@
 import React, { useEffect, useState } from 'react';
 import { motion } from 'framer-motion';
-import { ArrowRight, Clock, Eye, EyeOff, Lock, Mail, ShieldCheck, Sprout } from 'lucide-react';
+import { ArrowRight, Clock, Eye, EyeOff, Lock, Mail, Moon, ShieldCheck, Sprout, Sun } from 'lucide-react';
 import { LGC_MASCOTA_BASE64 } from '../data/assets';
 import { useApp } from '../context/AppContext';
 
 export const LoginScreen: React.FC = () => {
-  const { iniciarSesion, loginError, setLoginError } = useApp();
+  const { iniciarSesion, loginError, setLoginError, darkMode, toggleDarkMode } = useApp();
   const [identificador, setIdentificador] = useState(() => localStorage.getItem('lgc_remember_email') || '');
   const [password, setPassword] = useState('');
   const [remember, setRemember] = useState(false);
@@ -38,10 +38,19 @@ export const LoginScreen: React.FC = () => {
     <div
       className="fixed inset-0 z-50 flex flex-col items-center justify-center p-4 overflow-y-auto"
       style={{
-        background:
-          'radial-gradient(circle at 14% 20%, rgba(209, 250, 229, 0.42) 0%, transparent 42%), radial-gradient(circle at 86% 84%, rgba(220, 252, 231, 0.36) 0%, transparent 44%), #f7faf9',
+        background: darkMode
+          ? 'radial-gradient(circle at 14% 20%, rgba(16, 185, 129, 0.14) 0%, transparent 45%), #0b1120'
+          : 'radial-gradient(circle at 14% 20%, rgba(209, 250, 229, 0.42) 0%, transparent 42%), radial-gradient(circle at 86% 84%, rgba(220, 252, 231, 0.36) 0%, transparent 44%), #f7faf9',
       }}
     >
+      <button
+        type="button"
+        onClick={toggleDarkMode}
+        className="fixed top-4 right-4 z-50 p-2.5 rounded-full bg-white border border-slate-200 shadow-sm text-slate-600 hover:text-slate-900 cursor-pointer transition"
+        title={darkMode ? 'Cambiar a Modo Claro' : 'Cambiar a Modo Oscuro'}
+      >
+        {darkMode ? <Sun className="w-4 h-4 text-amber-500" /> : <Moon className="w-4 h-4" />}
+      </button>
       <motion.div
         initial={{ opacity: 0, y: -10 }}
         animate={{ opacity: 1, y: 0 }}

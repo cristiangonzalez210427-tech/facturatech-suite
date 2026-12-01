@@ -29,7 +29,7 @@ import {
   VistaId,
 } from '../lib/auth';
 import { FacturaLgc } from '../lib/facturatech';
-import { formatearNumeroPysAcap, formatearPesosCol, numeroALetras, numeroALetrasAcap } from '../lib/formatters';
+import { formatearNumeroPysAcap, formatearPesosCol, ItemFacturaComun, numeroALetras, numeroALetrasAcap } from '../lib/formatters';
 import { ConfigSiigo, FacturaAcap } from '../lib/siigo';
 import {
   CONFIG_DIR_ACAP_ID,
@@ -102,8 +102,23 @@ export interface ToastMessage {
   type: 'success' | 'error' | 'info' | 'warning';
 }
 
+export interface PlantillaPersonalizada {
+  id: string;
+  empresa: 'lgc' | 'acap';
+  nombre: string;
+  nit: string;
+  cliente: string;
+  tipoCanasta: string;
+  observaciones: string;
+  items: ItemFacturaComun[];
+  creadaEn: string;
+  ownerEmail: string;
+}
+
 interface AppContextValue {
   // UI & Toasts
+  darkMode: boolean;
+  toggleDarkMode: () => void;
   toasts: ToastMessage[];
   toast: (text: string, type?: ToastMessage['type']) => void;
   empresaActiva: 'lgc' | 'acap';
@@ -177,6 +192,11 @@ interface AppContextValue {
   listaPysAcap: PazYSalvoAcapItem[];
   setListaPysAcap: React.Dispatch<React.SetStateAction<PazYSalvoAcapItem[]>>;
   enviarFacturasAcapAPazYSalvo: (facturas: FacturaAcap[], mes: string, anio: string, fechaCert: string) => void;
+
+  // Custom Templates by NIT
+  plantillasGuardadas: PlantillaPersonalizada[];
+  guardarPlantillaPersonalizada: (p: Omit<PlantillaPersonalizada, 'id' | 'creadaEn' | 'ownerEmail'>) => void;
+  eliminarPlantillaPersonalizada: (id: string) => void;
 }
 
 const AppContext = createContext<AppContextValue | null>(null);
@@ -217,10 +237,23 @@ function obtenerClavesDirectorioUsuario(emailRaw?: string | null) {
     acapLocal: `acap_directorio_productos_v1${sufijo}`,
     acapUpdated: `acap_directorio_productos_updated${sufijo}`,
     acapSupabaseId: `${CONFIG_DIR_ACAP_ID}${sufijo}`,
+    plantillasLocal: `lgc_plantillas_nit_v1${sufijo}`,
+    plantillasUpdated: `lgc_plantillas_nit_updated${sufijo}`,
+    plantillasSupabaseId: `CONFIG_PLANTILLAS_USUARIO${sufijo}`,
   };
 }
 
 export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
+  const [darkMode, setDarkMode] = useState<boolean>(() => localStorage.getItem('lgc_dark_mode') === '1');
+  useEffect(() => {
+    document.documentElement.classList.toggle('dark', darkMode);
+    localStorage.setItem('lgc_dark_mode', darkMode ? '1' : '0');
+  }, [darkMode]);
+  const toggleDarkMode = useCallback(() => setDarkMode(d => !d), []);
+
+  const [plantillasGuardadas, setPlantillasGuardadas] = useState<PlantillaPersonalizada[]>(() =>
+    cargarLocal<PlantillaPersonalizada[]>(obtenerClavesDirectorioUsuario().plantillasLocal, [])
+  );
   const [toasts, setToasts] = useState<ToastMessage[]>([]);
   const toast = useCallback((text: string, type: ToastMessage['type'] = 'success') => {
     const id = Date.now() + Math.random();
@@ -493,6 +526,18 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
           return;
         }
 
+        if (rowId === claves.plantillasSupabaseId && datos && Array.isArray(datos.plantillas)) {
+          const cloudUpd = Number(datos.updatedAt) || 0;
+          const localUpd = Number(localStorage.getItem(claves.plantillasUpdated) || 0);
+          if (cloudUpd > localUpd) {
+            const list = datos.plantillas as PlantillaPersonalizada[];
+            setPlantillasGuardadas(list);
+            localStorage.setItem(claves.plantillasLocal, JSON.stringify(list));
+            localStorage.setItem(claves.plantillasUpdated, String(cloudUpd));
+          }
+          return;
+        }
+
         // Ignorar configuraciones de directorios de otros usuarios
         if (rowId.startsWith(CONFIG_DIR_LGC_ID) || rowId.startsWith(CONFIG_DIR_ACAP_ID) || rowId.startsWith('CONFIG_')) {
           return;
@@ -550,6 +595,8 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     setDirectorioLgc(localLgc ? combinarDirectorioLgcConDefault(localLgc) : construirDirectorioLgcDefault());
     const localAcap = cargarLocal<ProductoDirectorioAcap[] | null>(claves.acapLocal, null);
     setDirectorioAcap(localAcap ? combinarDirectorioAcapConDefault(localAcap) : construirDirectorioAcapDefault());
+    const localPlantillas = cargarLocal<PlantillaPersonalizada[]>(claves.plantillasLocal, []);
+    setPlantillasGuardadas(Array.isArray(localPlantillas) ? localPlantillas : []);
     if (supabaseClient) sincronizarTodoDesdeSupabase(supabaseClient, usuarioActual.email);
   }, [usuarioActual?.email]);
 
@@ -982,7 +1029,55 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     mostrarVista('acap-pazysalvo');
   }, [mostrarVista]);
 
+  const guardarPlantillaPersonalizada = useCallback((p: Omit<PlantillaPersonalizada, 'id' | 'creadaEn' | 'ownerEmail'>) => {
+    const now = Date.now();
+    const claves = obtenerClavesDirectorioUsuario(emailActualNorm);
+    const nueva: PlantillaPersonalizada = {
+      ...p,
+      id: `tpl_${now}_${Math.floor(Math.random() * 1000)}`,
+      creadaEn: new Date().toISOString().slice(0, 10),
+      ownerEmail: emailActualNorm,
+      items: JSON.parse(JSON.stringify(p.items)),
+    };
+    setPlantillasGuardadas(prev => {
+      const next = [nueva, ...prev];
+      localStorage.setItem(claves.plantillasLocal, JSON.stringify(next));
+      localStorage.setItem(claves.plantillasUpdated, String(now));
+      upsertRegistroSupabase(supabaseClient, {
+        id: claves.plantillasSupabaseId,
+        userEmail: emailActualNorm,
+        nit: 'PLANTILLA',
+        cliente: `PLANTILLAS USUARIO (${emailActualNorm})`,
+        total: next.length,
+        datos: { id: claves.plantillasSupabaseId, ownerEmail: emailActualNorm, updatedAt: now, plantillas: next },
+      });
+      return next;
+    });
+    toast(`Plantilla "${p.nombre}" guardada para NIT ${p.nit}`, 'success');
+  }, [emailActualNorm, supabaseClient, toast]);
+
+  const eliminarPlantillaPersonalizada = useCallback((id: string) => {
+    const now = Date.now();
+    const claves = obtenerClavesDirectorioUsuario(emailActualNorm);
+    setPlantillasGuardadas(prev => {
+      const next = prev.filter(x => x.id !== id);
+      localStorage.setItem(claves.plantillasLocal, JSON.stringify(next));
+      localStorage.setItem(claves.plantillasUpdated, String(now));
+      upsertRegistroSupabase(supabaseClient, {
+        id: claves.plantillasSupabaseId,
+        userEmail: emailActualNorm,
+        nit: 'PLANTILLA',
+        cliente: `PLANTILLAS USUARIO (${emailActualNorm})`,
+        total: next.length,
+        datos: { id: claves.plantillasSupabaseId, ownerEmail: emailActualNorm, updatedAt: now, plantillas: next },
+      });
+      return next;
+    });
+    toast('Plantilla eliminada', 'info');
+  }, [emailActualNorm, supabaseClient, toast]);
+
   const value = useMemo<AppContextValue>(() => ({
+    darkMode, toggleDarkMode,
     toasts, toast,
     empresaActiva, vistaActiva, seleccionarEmpresa, mostrarVista,
     modalUsuariosOpen, setModalUsuariosOpen,
@@ -1007,7 +1102,9 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     historialAcapTodos: historialAcap,
     guardarFacturaAcapEnHistorial, agregarPysAcapEnHistorial, eliminarHistorialAcap, limpiarHistorialAcap, restaurarHistorialAcap,
     listaPysAcap, setListaPysAcap, enviarFacturasAcapAPazYSalvo,
+    plantillasGuardadas, guardarPlantillaPersonalizada, eliminarPlantillaPersonalizada,
   }), [
+    darkMode, toggleDarkMode,
     toasts, toast, empresaActiva, vistaActiva, seleccionarEmpresa, mostrarVista,
     modalUsuariosOpen, modalMiClaveOpen, modalSupabaseOpen,
     usuarioActual, usuariosSistema, loginError, iniciarSesion, cerrarSesionManual, tienePermiso, guardarUsuarios, actualizarClavePropia,
@@ -1019,6 +1116,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     configSiigo, facturasAcap, directorioAcap, guardarDirectorioAcap,
     historialAcapUsuario, historialAcap, guardarFacturaAcapEnHistorial, agregarPysAcapEnHistorial, eliminarHistorialAcap, limpiarHistorialAcap, restaurarHistorialAcap,
     listaPysAcap, enviarFacturasAcapAPazYSalvo,
+    plantillasGuardadas, guardarPlantillaPersonalizada, eliminarPlantillaPersonalizada,
   ]);
 
   return <AppContext.Provider value={value}>{children}</AppContext.Provider>;

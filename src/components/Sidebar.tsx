@@ -10,9 +10,11 @@ import {
   History,
   KeyRound,
   LogOut,
+  Moon,
   Package,
   Sparkles,
   Sprout,
+  Sun,
   Users,
   Wheat,
 } from 'lucide-react';
@@ -38,6 +40,8 @@ export const Sidebar: React.FC = () => {
     listaPysAcap,
     directorioAcap,
     historialAcap,
+    darkMode,
+    toggleDarkMode,
   } = useApp();
 
   const [collapsed, setCollapsed] = useState(false);
@@ -268,6 +272,16 @@ export const Sidebar: React.FC = () => {
             </button>
           )}
         </div>
+
+        <button
+          type="button"
+          onClick={toggleDarkMode}
+          title={darkMode ? 'Cambiar a Modo Claro' : 'Cambiar a Modo Oscuro'}
+          className="w-full flex items-center justify-center gap-2 px-3 py-2 rounded-xl text-xs font-bold text-slate-700 bg-white hover:bg-slate-100 border border-slate-200 transition cursor-pointer"
+        >
+          {darkMode ? <Sun className="w-4 h-4 text-amber-500 shrink-0" /> : <Moon className="w-4 h-4 text-slate-500 shrink-0" />}
+          {!collapsed && <span>{darkMode ? 'Modo Claro' : 'Modo Oscuro'}</span>}
+        </button>
 
         <button
           type="button"

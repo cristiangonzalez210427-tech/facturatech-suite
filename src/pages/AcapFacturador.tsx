@@ -1,8 +1,8 @@
 import React, { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Download, FileCheck2, FileSpreadsheet, Plus, RefreshCw, Trash2, Upload } from 'lucide-react';
+import { BookmarkPlus, Download, FileCheck2, FileSpreadsheet, Plus, RefreshCw, Star, Trash2, Upload, X } from 'lucide-react';
 import { ClienteAutocomplete } from '../components/ClienteAutocomplete';
-import { useApp } from '../context/AppContext';
+import { PlantillaPersonalizada, useApp } from '../context/AppContext';
 import { DIRECTORIO_EMPRESAS } from '../data/lgcData';
 import {
   calcularLinea,
@@ -35,6 +35,9 @@ export const AcapFacturador: React.FC = () => {
     directorioAcap,
     guardarFacturaAcapEnHistorial,
     enviarFacturasAcapAPazYSalvo,
+    plantillasGuardadas,
+    guardarPlantillaPersonalizada,
+    eliminarPlantillaPersonalizada,
     toast,
   } = useApp();
 
@@ -44,6 +47,9 @@ export const AcapFacturador: React.FC = () => {
   const [valorInput, setValorInput] = useState('');
   const [obsInput, setObsInput] = useState('');
   const [pasteTxt, setPasteTxt] = useState('');
+  const [tplModalFacIdx, setTplModalFacIdx] = useState<number | null>(null);
+  const [tplNombre, setTplNombre] = useState('');
+  const [tplSoloActivos, setTplSoloActivos] = useState(true);
 
   const siguienteConsecutivo = () => {
     if (!facturasAcap.length) return configSiigo.consecutivoIni;
@@ -74,6 +80,77 @@ export const AcapFacturador: React.FC = () => {
     setFacturasAcap(prev => [...prev, fac]);
     guardarFacturaAcapEnHistorial(fac);
     toast(`Preset ${p.obs} agregado`, 'success');
+  };
+
+  const nitFiltro = nitInput.trim().replace(/[^0-9]/g, '');
+  const plantillasAcap = plantillasGuardadas
+    .filter(p => p.empresa === 'acap')
+    .slice()
+    .sort((a, b) => {
+      if (!nitFiltro) return 0;
+      const aMatch = a.nit === nitFiltro ? 0 : 1;
+      const bMatch = b.nit === nitFiltro ? 0 : 1;
+      return aMatch - bMatch;
+    });
+
+  const usarPlantillaAcap = (tpl: PlantillaPersonalizada) => {
+    const valRaw = limpiarNumero(valorInput);
+    const itemsClon = tpl.items.map(it => ({
+      ...it,
+      cantBase: it.cantidad > 0 ? it.cantidad : (it.cantBase || 1),
+    }));
+    const totalGuardado = calcularTotalItems(itemsClon);
+    const fac: FacturaAcap = {
+      id: Date.now() + Math.floor(Math.random() * 10000),
+      consecutivo: siguienteConsecutivo(),
+      nit: tpl.nit,
+      cliente: tpl.cliente,
+      tipoCanasta: tpl.tipoCanasta || 'fruver_46',
+      granTotalExcel: valRaw > 0 ? valRaw : totalGuardado,
+      observaciones: obsInput.trim() || tpl.observaciones || '',
+      items: itemsClon,
+    };
+    if (valRaw > 0) {
+      cuadrarFruverAcap(fac, directorioAcap);
+      setValorInput('');
+    }
+    setFacturasAcap(prev => [...prev, fac]);
+    guardarFacturaAcapEnHistorial(fac);
+    toast(
+      valRaw > 0
+        ? `Plantilla "${tpl.nombre}" ajustada a ${formatearPesosCol(valRaw)}`
+        : `Plantilla "${tpl.nombre}" cargada (#${fac.consecutivo})`,
+      'success'
+    );
+  };
+
+  const abrirModalGuardarPlantilla = (fIdx: number) => {
+    const fac = facturasAcap[fIdx];
+    if (!fac) return;
+    setTplNombre(`${fac.cliente.split(' ').slice(0, 2).join(' ')} (${fac.items.filter(i => i.activo).length} ítems)`);
+    setTplSoloActivos(true);
+    setTplModalFacIdx(fIdx);
+  };
+
+  const confirmarGuardarPlantilla = () => {
+    if (tplModalFacIdx === null) return;
+    const fac = facturasAcap[tplModalFacIdx];
+    if (!fac) return;
+    const itemsBase = tplSoloActivos ? fac.items.filter(i => i.activo) : fac.items;
+    if (!itemsBase.length) {
+      toast('No hay ítems para guardar en la plantilla.', 'error');
+      return;
+    }
+    guardarPlantillaPersonalizada({
+      empresa: 'acap',
+      nombre: tplNombre.trim() || `Plantilla ${fac.nit}`,
+      nit: fac.nit,
+      cliente: fac.cliente,
+      tipoCanasta: fac.tipoCanasta || 'fruver_46',
+      observaciones: fac.observaciones || '',
+      items: itemsBase.map(it => ({ ...it })),
+    });
+    setTplModalFacIdx(null);
   };
 
   const procesarArchivo = async (files: FileList | null) => {
@@ -244,6 +321,56 @@ export const AcapFacturador: React.FC = () => {
             🥤 Refris Funza Nov $432.450
           </button>
         </div>
+
+        {/* Plantillas Personalizadas por NIT */}
+        <div className="pt-2 border-t border-slate-100 flex flex-wrap gap-1.5 items-center">
+          <span className="text-[11px] font-bold text-amber-600 inline-flex items-center gap-1 mr-1">
+            <Star className="w-3.5 h-3.5 fill-amber-400 text-amber-500" />
+            PLANTILLAS POR NIT:
+          </span>
+          {plantillasAcap.length === 0 ? (
+            <span className="text-[11px] text-slate-400">
+              Edita una factura abajo y pulsa &quot;Plantilla&quot; para guardarla por NIT y reutilizarla aquí.
+            </span>
+          ) : (
+            plantillasAcap.map(tpl => {
+              const coincideNit = Boolean(nitFiltro && tpl.nit === nitFiltro);
+              const totalTpl = calcularTotalItems(tpl.items);
+              return (
+                <div
+                  key={tpl.id}
+                  className={`inline-flex items-center rounded-lg border text-[11px] transition ${
+                    coincideNit
+                      ? 'bg-amber-50 border-amber-400 text-amber-900 ring-1 ring-amber-300'
+                      : 'bg-slate-50 border-slate-200 text-slate-700'
+                  }`}
+                >
+                  <button
+                    type="button"
+                    onClick={() => usarPlantillaAcap(tpl)}
+                    title={`NIT ${tpl.nit} · ${tpl.cliente} · ${tpl.items.filter(i => i.activo).length} ítems · Clic para cargar${valorInput ? ` y cuadrar a ${valorInput}` : ''}`}
+                    className="px-2.5 py-1 font-bold hover:text-teal-700 cursor-pointer inline-flex items-center gap-1.5"
+                  >
+                    <span>{tpl.nombre}</span>
+                    <span className="font-mono text-[10px] opacity-75">NIT {tpl.nit}</span>
+                    <span className="text-[10px] font-semibold opacity-75">({formatearPesosCol(totalTpl)})</span>
+                    {coincideNit && (
+                      <span className="px-1 py-0.2 rounded bg-amber-200/80 text-amber-950 text-[9px] font-extrabold">NIT</span>
+                    )}
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => eliminarPlantillaPersonalizada(tpl.id)}
+                    title="Eliminar plantilla"
+                    className="pr-1.5 pl-0.5 py-1 text-slate-400 hover:text-red-500 cursor-pointer"
+                  >
+                    <X className="w-3 h-3" />
+                  </button>
+                </div>
+              );
+            })
+          )}
+        </div>
       </div>
 
       {/* Importar Excel / Pegar */}
@@ -346,6 +473,15 @@ export const AcapFacturador: React.FC = () => {
                         <FileCheck2 className="w-4 h-4" />
                       </button>
 
+                      <button
+                        type="button"
+                        onClick={() => abrirModalGuardarPlantilla(fIdx)}
+                        className="inline-flex items-center gap-1 px-2.5 py-2 rounded-xl bg-indigo-50 hover:bg-indigo-100 text-indigo-700 border border-indigo-200 text-xs font-bold cursor-pointer"
+                        title="Guardar ítems y precios como plantilla para este NIT"
+                      >
+                        <BookmarkPlus className="w-3.5 h-3.5" /> Plantilla
+                      </button>
+
                       <button type="button" onClick={() => setFacturasAcap(prev => prev.filter((_, i) => i !== fIdx))} className="p-2 rounded-xl bg-red-50 hover:bg-red-100 text-red-600 cursor-pointer">
                         <Trash2 className="w-4 h-4" />
                       </button>
@@ -396,6 +532,72 @@ export const AcapFacturador: React.FC = () => {
           </AnimatePresence>
         </div>
       )}
+
+      {/* Modal Guardar Plantilla por NIT */}
+      <AnimatePresence>
+        {tplModalFacIdx !== null && facturasAcap[tplModalFacIdx] && (
+          <motion.div
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            className="fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4"
+          >
+            <motion.div
+              initial={{ scale: 0.94 }}
+              animate={{ scale: 1 }}
+              exit={{ scale: 0.94 }}
+              className="bg-white rounded-2xl w-full max-w-md p-6 shadow-2xl border border-slate-200 space-y-4"
+            >
+              <div className="flex items-start justify-between gap-2">
+                <div>
+                  <h3 className="text-base font-extrabold text-slate-900 flex items-center gap-2">
+                    <BookmarkPlus className="w-4 h-4 text-indigo-600" />
+                    Guardar Plantilla por NIT
+                  </h3>
+                  <p className="text-xs text-slate-500 mt-0.5">
+                    NIT <span className="font-mono font-bold">{facturasAcap[tplModalFacIdx].nit}</span> · {facturasAcap[tplModalFacIdx].cliente}
+                  </p>
+                </div>
+                <button type="button" onClick={() => setTplModalFacIdx(null)} className="text-slate-400 hover:text-slate-600 cursor-pointer">
+                  <X className="w-4 h-4" />
+                </button>
+              </div>
+
+              <div>
+                <label className="block text-xs font-bold text-slate-700 mb-1">Nombre de la plantilla</label>
+                <input
+                  type="text"
+                  value={tplNombre}
+                  onChange={e => setTplNombre(e.target.value)}
+                  placeholder="Ej. Fruver Los Ositos sin cilantro..."
+                  className="w-full px-3 py-2 bg-slate-50 border border-slate-300 rounded-xl text-sm"
+                />
+              </div>
+
+              <label className="flex items-center gap-2 text-xs text-slate-600 cursor-pointer select-none">
+                <input
+                  type="checkbox"
+                  checked={tplSoloActivos}
+                  onChange={e => setTplSoloActivos(e.target.checked)}
+                  className="accent-teal-600 rounded"
+                />
+                <span>
+                  Guardar solo ítems activos ({facturasAcap[tplModalFacIdx].items.filter(i => i.activo).length} de {facturasAcap[tplModalFacIdx].items.length})
+                </span>
+              </label>
+
+              <div className="flex justify-end gap-2 pt-2">
+                <button type="button" onClick={() => setTplModalFacIdx(null)} className="px-4 py-2 rounded-xl bg-slate-100 text-xs font-bold text-slate-700 cursor-pointer">
+                  Cancelar
+                </button>
+                <button type="button" onClick={confirmarGuardarPlantilla} className="px-4 py-2 rounded-xl bg-teal-600 hover:bg-teal-700 text-white text-xs font-bold cursor-pointer">
+                  Guardar Plantilla
+                </button>
+              </div>
+            </motion.div>
+          </motion.div>
+        )}
+      </AnimatePresence>
     </motion.div>
   );
 };

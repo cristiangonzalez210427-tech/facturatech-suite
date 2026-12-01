@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import {
+  BookmarkPlus,
   Calculator,
   CheckSquare,
   Download,
@@ -9,12 +10,14 @@ import {
   FileSpreadsheet,
   Plus,
   RefreshCw,
+  Star,
   Trash2,
   Upload,
+  X,
   Zap,
 } from 'lucide-react';
 import { ClienteAutocomplete } from '../components/ClienteAutocomplete';
-import { useApp } from '../context/AppContext';
+import { PlantillaPersonalizada, useApp } from '../context/AppContext';
 import { DIRECTORIO_EMPRESAS, UNIDADES_DIAN_CATALOGO } from '../data/lgcData';
 import {
   construirFacturaProporcional,
@@ -49,6 +52,9 @@ export const LgcFacturador: React.FC = () => {
     directorioLgc,
     guardarFacturaLgcEnHistorial,
     enviarFacturasLgcAPazYSalvo,
+    plantillasGuardadas,
+    guardarPlantillaPersonalizada,
+    eliminarPlantillaPersonalizada,
     toast,
   } = useApp();
 
@@ -64,6 +70,9 @@ export const LgcFacturador: React.FC = () => {
   const [txtTabla, setTxtTabla] = useState('');
   const [consecPys, setConsecPys] = useState('LC871');
   const [mesPys, setMesPys] = useState('OCTUBRE');
+  const [tplModalFacIdx, setTplModalFacIdx] = useState<number | null>(null);
+  const [tplNombre, setTplNombre] = useState('');
+  const [tplSoloActivos, setTplSoloActivos] = useState(true);
 
   const onSelectEmpresa = (nit: string, nombre: string) => {
     setClienteTxt(nombre);
@@ -104,6 +113,75 @@ export const LgcFacturador: React.FC = () => {
     setFacturasLgc(prev => [...prev, fac]);
     guardarFacturaLgcEnHistorial(fac);
     toast(`Preset ${p.con} agregado`, 'success');
+  };
+
+  const nitFiltroLgc = nitInput.trim().replace(/[^0-9]/g, '');
+  const plantillasLgc = plantillasGuardadas
+    .filter(p => p.empresa === 'lgc')
+    .slice()
+    .sort((a, b) => {
+      if (!nitFiltroLgc) return 0;
+      return (a.nit === nitFiltroLgc ? 0 : 1) - (b.nit === nitFiltroLgc ? 0 : 1);
+    });
+
+  const usarPlantillaLgc = (tpl: PlantillaPersonalizada) => {
+    const valRaw = limpiarNumero(valorInput);
+    const itemsClon = tpl.items.map(it => ({
+      ...it,
+      cantBase: it.cantidad > 0 ? it.cantidad : (it.cantBase || 1),
+    }));
+    const totalGuardado = calcularTotalItems(itemsClon);
+    const fac: FacturaLgc = {
+      id: Date.now() + Math.floor(Math.random() * 10000),
+      origen: `Plantilla: ${tpl.nombre}`,
+      cliente: tpl.cliente,
+      nit: tpl.nit,
+      contrato: contratoInput.trim() || tpl.observaciones || '',
+      granTotalExcel: valRaw > 0 ? valRaw : totalGuardado,
+      tipoCanasta: valRaw > 0 ? 'general' : (tpl.tipoCanasta || 'general'),
+      items: itemsClon,
+    };
+    if (valRaw > 0) {
+      recalcularFacturaProporcional(fac, directorioLgc);
+      setValorInput('');
+    }
+    setFacturasLgc(prev => [...prev, fac]);
+    guardarFacturaLgcEnHistorial(fac);
+    toast(
+      valRaw > 0
+        ? `Plantilla "${tpl.nombre}" ajustada a ${formatearPesosCol(valRaw)}`
+        : `Plantilla "${tpl.nombre}" cargada (${formatearPesosCol(totalGuardado)})`,
+      'success'
+    );
+  };
+
+  const abrirModalGuardarPlantillaLgc = (fIdx: number) => {
+    const fac = facturasLgc[fIdx];
+    if (!fac) return;
+    setTplNombre(`${fac.cliente.split(' ').slice(0, 2).join(' ')} (${fac.items.filter(i => i.activo).length} ítems)`);
+    setTplSoloActivos(true);
+    setTplModalFacIdx(fIdx);
+  };
+
+  const confirmarGuardarPlantillaLgc = () => {
+    if (tplModalFacIdx === null) return;
+    const fac = facturasLgc[tplModalFacIdx];
+    if (!fac) return;
+    const itemsBase = tplSoloActivos ? fac.items.filter(i => i.activo) : fac.items;
+    if (!itemsBase.length) {
+      toast('No hay ítems para guardar en la plantilla.', 'error');
+      return;
+    }
+    guardarPlantillaPersonalizada({
+      empresa: 'lgc',
+      nombre: tplNombre.trim() || `Plantilla ${fac.nit}`,
+      nit: fac.nit,
+      cliente: fac.cliente,
+      tipoCanasta: fac.tipoCanasta || 'general',
+      observaciones: fac.contrato || '',
+      items: itemsBase.map(it => ({ ...it })),
+    });
+    setTplModalFacIdx(null);
   };
 
   const procesarLotePegado = () => {
@@ -352,6 +430,56 @@ export const LgcFacturador: React.FC = () => {
             </button>
           ))}
         </div>
+
+        {/* Plantillas Personalizadas por NIT */}
+        <div className="mt-3 pt-3 border-t border-slate-100 flex flex-wrap gap-1.5 items-center">
+          <span className="text-[11px] font-bold text-amber-600 inline-flex items-center gap-1 mr-1">
+            <Star className="w-3.5 h-3.5 fill-amber-400 text-amber-500" />
+            PLANTILLAS POR NIT:
+          </span>
+          {plantillasLgc.length === 0 ? (
+            <span className="text-[11px] text-slate-400">
+              Edita una factura abajo y pulsa &quot;Plantilla&quot; para guardarla por NIT y reutilizarla aquí.
+            </span>
+          ) : (
+            plantillasLgc.map(tpl => {
+              const coincideNit = Boolean(nitFiltroLgc && tpl.nit === nitFiltroLgc);
+              const totalTpl = calcularTotalItems(tpl.items);
+              return (
+                <div
+                  key={tpl.id}
+                  className={`inline-flex items-center rounded-lg border text-[11px] transition ${
+                    coincideNit
+                      ? 'bg-amber-50 border-amber-400 text-amber-900 ring-1 ring-amber-300'
+                      : 'bg-slate-50 border-slate-200 text-slate-700'
+                  }`}
+                >
+                  <button
+                    type="button"
+                    onClick={() => usarPlantillaLgc(tpl)}
+                    title={`NIT ${tpl.nit} · ${tpl.cliente} · ${tpl.items.filter(i => i.activo).length} ítems · Clic para cargar${valorInput ? ` y cuadrar a ${valorInput}` : ''}`}
+                    className="px-2.5 py-1 font-bold hover:text-emerald-700 cursor-pointer inline-flex items-center gap-1.5"
+                  >
+                    <span>{tpl.nombre}</span>
+                    <span className="font-mono text-[10px] opacity-75">NIT {tpl.nit}</span>
+                    <span className="text-[10px] font-semibold opacity-75">({formatearPesosCol(totalTpl)})</span>
+                    {coincideNit && (
+                      <span className="px-1 py-0.2 rounded bg-amber-200/80 text-amber-950 text-[9px] font-extrabold">NIT</span>
+                    )}
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => eliminarPlantillaPersonalizada(tpl.id)}
+                    title="Eliminar plantilla"
+                    className="pr-1.5 pl-0.5 py-1 text-slate-400 hover:text-red-500 cursor-pointer"
+                  >
+                    <X className="w-3 h-3" />
+                  </button>
+                </div>
+              );
+            })
+          )}
+        </div>
       </div>
 
       {/* Card B: Importar Excel o Tabla */}
@@ -477,6 +605,15 @@ export const LgcFacturador: React.FC = () => {
                         className="inline-flex items-center gap-1 px-3 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold cursor-pointer"
                       >
                         <FileSpreadsheet className="w-3.5 h-3.5" /> CSV
+                      </button>
+
+                      <button
+                        type="button"
+                        onClick={() => abrirModalGuardarPlantillaLgc(fIdx)}
+                        className="inline-flex items-center gap-1 px-2.5 py-2 rounded-xl bg-indigo-50 hover:bg-indigo-100 text-indigo-700 border border-indigo-200 text-xs font-bold cursor-pointer"
+                        title="Guardar ítems y precios como plantilla para este NIT"
+                      >
+                        <BookmarkPlus className="w-3.5 h-3.5" /> Plantilla
                       </button>
 
                       <button
@@ -608,6 +745,72 @@ export const LgcFacturador: React.FC = () => {
               <div className="flex justify-end gap-2">
                 <button type="button" onClick={() => setPasteOpen(false)} className="px-4 py-2 rounded-xl bg-slate-100 text-xs font-bold text-slate-700 cursor-pointer">Cancelar</button>
                 <button type="button" onClick={procesarLotePegado} className="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold cursor-pointer">Calcular Todas</button>
+              </div>
+            </motion.div>
+          </motion.div>
+        )}
+      </AnimatePresence>
+
+      {/* Modal Guardar Plantilla por NIT */}
+      <AnimatePresence>
+        {tplModalFacIdx !== null && facturasLgc[tplModalFacIdx] && (
+          <motion.div
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            className="fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4"
+          >
+            <motion.div
+              initial={{ scale: 0.94 }}
+              animate={{ scale: 1 }}
+              exit={{ scale: 0.94 }}
+              className="bg-white rounded-2xl w-full max-w-md p-6 shadow-2xl border border-slate-200 space-y-4"
+            >
+              <div className="flex items-start justify-between gap-2">
+                <div>
+                  <h3 className="text-base font-extrabold text-slate-900 flex items-center gap-2">
+                    <BookmarkPlus className="w-4 h-4 text-indigo-600" />
+                    Guardar Plantilla por NIT
+                  </h3>
+                  <p className="text-xs text-slate-500 mt-0.5">
+                    NIT <span className="font-mono font-bold">{facturasLgc[tplModalFacIdx].nit}</span> · {facturasLgc[tplModalFacIdx].cliente}
+                  </p>
+                </div>
+                <button type="button" onClick={() => setTplModalFacIdx(null)} className="text-slate-400 hover:text-slate-600 cursor-pointer">
+                  <X className="w-4 h-4" />
+                </button>
+              </div>
+
+              <div>
+                <label className="block text-xs font-bold text-slate-700 mb-1">Nombre de la plantilla</label>
+                <input
+                  type="text"
+                  value={tplNombre}
+                  onChange={e => setTplNombre(e.target.value)}
+                  placeholder="Ej. Cosecha Sin Barrera personalizada..."
+                  className="w-full px-3 py-2 bg-slate-50 border border-slate-300 rounded-xl text-sm"
+                />
+              </div>
+
+              <label className="flex items-center gap-2 text-xs text-slate-600 cursor-pointer select-none">
+                <input
+                  type="checkbox"
+                  checked={tplSoloActivos}
+                  onChange={e => setTplSoloActivos(e.target.checked)}
+                  className="accent-emerald-600 rounded"
+                />
+                <span>
+                  Guardar solo ítems activos ({facturasLgc[tplModalFacIdx].items.filter(i => i.activo).length} de {facturasLgc[tplModalFacIdx].items.length})
+                </span>
+              </label>
+
+              <div className="flex justify-end gap-2 pt-2">
+                <button type="button" onClick={() => setTplModalFacIdx(null)} className="px-4 py-2 rounded-xl bg-slate-100 text-xs font-bold text-slate-700 cursor-pointer">
+                  Cancelar
+                </button>
+                <button type="button" onClick={confirmarGuardarPlantillaLgc} className="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold cursor-pointer">
+                  Guardar Plantilla
+                </button>
               </div>
             </motion.div>
           </motion.div>
