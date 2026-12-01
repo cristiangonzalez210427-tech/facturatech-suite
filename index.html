@@ -500,7 +500,7 @@ Santa Teresita, 18000000
         <div style="height:32px; width:1px; background:#e2e8f0; margin:0 4px;"></div>
         <div>
           <div style="font-size:12px; font-weight:800; color:#0f172a; letter-spacing:0.4px;">SUITE FACTURACIÓN</div>
-          <div style="font-size:10.5px; font-weight:600; color:#059669;">FacturaTech 73 Col + Paz y Salvo</div>
+          <div style="font-size:10.5px; font-weight:600; color:#059669;">FacturaTech 73 Col + ACAP Siigo 31 Col + Paz y Salvo</div>
         </div>
       </div>
     </div>
@@ -517,6 +517,9 @@ Santa Teresita, 18000000
       </button>
       <button type="button" class="nav-btn" id="nav-historial" onclick="mostrarVista('historial')">
         <span style="font-size:14px;">🕒</span> 4. Historial (<span id="badgeCount">0</span>)
+      </button>
+      <button type="button" class="nav-btn" id="nav-acap" onclick="mostrarVista('acap')" style="border-color:#86efac;">
+        <span style="font-size:14px;">🥦</span> 5. ACAP / Siigo (<span id="badgeAcap">0</span>)
       </button>
       <button type="button" class="nav-btn ai-tab" id="nav-ia" onclick="mostrarVista('ia')">
         <span style="font-size:14px;">✨</span> Copiloto IA (Gemini)
@@ -767,6 +770,131 @@ Santa Teresita, 18000000
         </div>
         <div id="contenedorHistorial"></div>
       </div>
+    </div>
+
+    <!-- ================= VISTA 5: ACAP / SIIGO (FRUVER + FORMATO SIIGO 31 COL) ================= -->
+    <div id="vista-acap" style="display:none;">
+      <div class="card" style="border-left:5px solid #16a34a;">
+        <div class="card-title">
+          <span>🥦 Módulo ACAP — Fruver &amp; Exportación Oficial Siigo (31 Columnas)</span>
+          <span class="badge badge-ok">Separado de La Gran Cosecha · 0% IVA Fruver</span>
+        </div>
+        <div style="background:#f0fdf4; border:1px solid #bbf7d0; border-radius:8px; padding:10px 14px; font-size:12.5px; color:#14532d; margin-bottom:14px;">
+          <strong>Regla ACAP activa:</strong> Este módulo factura <strong>solo Fruver (46 frutas y verduras de Siigo)</strong> o facturas pasadas/subidas para <strong>Siigo (.xlsx Hoja1 / .csv 31 cols)</strong>. Al cargar un Excel mixto tipo Faca Anny, <strong>toma únicamente FRUTAS + PERECEDEROS y el valor de la fila ACAP</strong>, ignorando Granos, Lácteos, Carnes y Panes.
+        </div>
+        <div class="form-grid" style="grid-template-columns: repeat(auto-fit, minmax(145px, 1fr));">
+          <div>
+            <label>Tipo Comprobante:</label>
+            <input type="text" id="acapTipoComp" value="2" onchange="guardarConfigSiigo()" />
+          </div>
+          <div>
+            <label>Consecutivo Inicial:</label>
+            <input type="number" id="acapConsecutivoIni" value="2311" onchange="guardarConfigSiigo()" />
+          </div>
+          <div>
+            <label>ID Vendedor:</label>
+            <input type="text" id="acapVendedor" value="901499932" onchange="guardarConfigSiigo()" />
+          </div>
+          <div>
+            <label>Código Producto:</label>
+            <input type="text" id="acapCodProducto" value="500" onchange="guardarConfigSiigo()" />
+          </div>
+          <div>
+            <label>Forma de Pago:</label>
+            <input type="text" id="acapFormaPago" value="2" onchange="guardarConfigSiigo()" />
+          </div>
+          <div>
+            <label>Fecha Elaboración:</label>
+            <input type="date" id="acapFechaElab" onchange="guardarConfigSiigo()" />
+          </div>
+          <div>
+            <label>Fecha Vencimiento:</label>
+            <input type="date" id="acapFechaVenc" onchange="guardarConfigSiigo()" />
+          </div>
+          <div>
+            <label>Cód. IVA 5% / 19%:</label>
+            <div style="display:flex; gap:6px;">
+              <input type="text" id="acapCodIva5" value="4" title="Código impuesto cargo 5% en Siigo" style="width:50%;" onchange="guardarConfigSiigo()" />
+              <input type="text" id="acapCodIva19" value="1" title="Código impuesto cargo 19% en Siigo" style="width:50%;" onchange="guardarConfigSiigo()" />
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">
+          <span>A. Crear Factura ACAP / Siigo</span>
+        </div>
+        <div class="form-grid">
+          <div class="search-wrap" style="grid-column: span 2;">
+            <label>Asociación / Tercero:</label>
+            <input type="text" id="acapClienteInput" autocomplete="off" placeholder="Escribe nombre o NIT (ej: los ositos, sin barrera, infancia feliz)..." onfocus="filtrarEmpresas('acapClienteInput', 'resAcap', 'acapNit')" oninput="filtrarEmpresas('acapClienteInput', 'resAcap', 'acapNit')" />
+            <div class="search-results" id="resAcap"></div>
+          </div>
+          <div>
+            <label>NIT Tercero:</label>
+            <input type="text" id="acapNit" placeholder="Ej: 800136100" />
+          </div>
+          <div>
+            <label>Plantilla ACAP / Siigo:</label>
+            <select id="acapTipoCanasta" style="font-weight:600; font-size:12.5px;">
+              <option value="fruver_46">🥦 Fruver Completo ACAP (46 Frutas y Verduras - 0% IVA)</option>
+              <option value="rpp_funza_siigo">📦 RPP Funza en Siigo (Paq. 1-2 años + Gestantes/Lactantes)</option>
+              <option value="refris_funza_siigo">🥤 Refrigerios Funza en Siigo (Pan, Banano, Naranja, Leche - 0% IVA)</option>
+            </select>
+          </div>
+          <div>
+            <label>Valor Total Objetivo ($):</label>
+            <input type="text" id="acapValor" placeholder="Ej: 5226900" style="font-weight:700;" />
+          </div>
+          <div>
+            <label>Observaciones Siigo:</label>
+            <input type="text" id="acapObs" placeholder="Ej: ACAP FRUVER NOVIEMBRE" />
+          </div>
+          <div>
+            <button type="button" class="btn" style="width:100%; justify-content:center;" onclick="agregarFacturaAcap()">+ Crear Factura ACAP</button>
+          </div>
+        </div>
+        <div style="margin-top:12px; display:flex; flex-wrap:wrap; gap:8px; align-items:center;">
+          <span style="font-size:12px; font-weight:700; color:#64748b;">⚡ Accesos Rápidos ACAP / Siigo:</span>
+          <button type="button" class="btn-sec" style="font-size:11.5px; padding:4px 10px; background:#f0fdf4; border-color:#16a34a; color:#166534; font-weight:700;" onclick="cargarPresetAcap('fruver_faca_anny')">🥦 ACAP Fruver Faca Anny ($5.226.900)</button>
+          <button type="button" class="btn-sec" style="font-size:11.5px; padding:4px 10px; background:#ecfdf5; border-color:#059669; color:#065f46; font-weight:700;" onclick="cargarPresetAcap('rpp_funza_siigo')">📦 RPP Funza Siigo (74 + 18 Paq · $13.928.852)</button>
+          <button type="button" class="btn-sec" style="font-size:11.5px; padding:4px 10px; background:#eff6ff; border-color:#2563eb; color:#1e40af; font-weight:700;" onclick="cargarPresetAcap('refris_funza_siigo')">🥤 Refris Funza Siigo (93 Paq · $432.450)</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">
+          <span>B. Cargar Excel ACAP / Fruver / Plantilla Siigo o Pegar Celdas</span>
+        </div>
+        <div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(290px, 1fr)); gap:16px;">
+          <div class="dropzone" style="padding:18px;" onclick="document.getElementById('acapFileInput').click()">
+            <strong style="color:var(--primary); font-size:14px;">📂 Cargar Excel ACAP o Siigo (.xlsx / .csv)</strong>
+            <p style="margin:4px 0 0; font-size:12px; color:var(--muted);">Soporta: COMPRAS ACAP, Faca Anny (solo saca Fruver + ACAP) y Plantilla Siigo</p>
+            <input type="file" id="acapFileInput" accept=".xlsx,.csv,.txt" multiple style="display:none" onchange="procesarArchivosAcap(this.files)" />
+          </div>
+          <div>
+            <textarea id="acapPasteArea" rows="3" style="width:100%; border:1px solid var(--border); border-radius:8px; padding:8px; font-size:12px;" placeholder="Pega aquí celdas copiadas de Excel (Faca Anny con FRUTAS/PERECEDEROS o tabla ACAP)..."></textarea>
+            <button type="button" class="btn-sec" style="margin-top:6px; width:100%;" onclick="procesarPegadoAcap()">📥 Procesar Tabla ACAP</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="card" id="barraAccionesAcap" style="display:none; background:#064e3b; color:#fff;">
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px;">
+          <div>
+            <strong id="resumenLoteAcap" style="font-size:15px;">0 Facturas ACAP / Siigo</strong>
+            <div id="subResumenAcap" style="font-size:12px; color:#a7f3d0;">Formato oficial Siigo 31 columnas · Hoja1</div>
+          </div>
+          <div style="display:flex; gap:10px; flex-wrap:wrap;">
+            <button type="button" class="btn" style="background:#10b981;" onclick="descargarTodoSiigoXlsx()">⬇ Descargar Excel Siigo (.xlsx)</button>
+            <button type="button" class="btn-sec" onclick="descargarTodoSiigoCsv()">⬇ Descargar CSV Siigo (.csv)</button>
+            <button type="button" class="btn-danger" onclick="limpiarMesaAcap()">🗑 Limpiar Mesa ACAP</button>
+          </div>
+        </div>
+      </div>
+
+      <div id="contenedorFacturasAcap"></div>
     </div>
 
     <!-- ================= VISTA 4: COPILOTO IA GEMINI ================= -->
@@ -1724,12 +1852,13 @@ Santa Teresita, 18000000
     })();
 
     window.mostrarVista = function(vista) {
-      ['facturas', 'pazysalvo', 'productos', 'historial', 'ia'].forEach(v => {
+      ['facturas', 'pazysalvo', 'productos', 'historial', 'acap', 'ia'].forEach(v => {
         document.getElementById('vista-' + v).style.display = (v === vista) ? 'block' : 'none';
         document.getElementById('nav-' + v).classList.toggle('active', v === vista);
       });
       if (vista === 'productos') renderDirectorioProductos();
       if (vista === 'historial') renderHistorial();
+      if (vista === 'acap') renderFacturasAcap();
     };
 
     // --- CONVERSOR DE NÚMEROS A LETRAS EN ESPAÑOL (COLOMBIA) ---
@@ -3510,7 +3639,7 @@ function extraerFacturas(rows, origen) {
               ${f.granTotalExcel ? `<span class="badge ${Math.abs(dif) <= 500 ? 'badge-ok' : 'badge-warn'}">Objetivo: $${f.granTotalExcel.toLocaleString('es-CO')} (Dif: $${dif.toLocaleString('es-CO')})</span>` : ''}
               ${f.granTotalExcel ? `<button type="button" class="btn" style="padding:5px 12px; font-size:12px; background:#4f46e5;" onclick="recalcularFacturaProporcional(${fIdx})" title="Ajusta y cuadra automáticamente los ítems que quedaron activos para alcanzar el valor objetivo">🔄 Recalcular con Ítems Activos</button>` : ''}
               <strong style="font-size:15px;">Total: $${tot.toLocaleString('es-CO', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</strong>
-              <button type="button" class="btn-sec" onclick="descargarUnaFactura(${fIdx})" title="Descargar archivo CSV de esta asociación: ${f.cliente}">⬇ CSV (${obtenerNombreLimpioAsociacion(f)})</button> <button type="button" class="btn-danger" onclick="eliminarFactura(${fIdx})">🗑 Eliminar</button>
+              <button type="button" class="btn-sec" onclick="descargarUnaFactura(${fIdx})" title="Descargar archivo CSV de esta asociación: ${f.cliente}">⬇ CSV (${obtenerNombreLimpioAsociacion(f)})</button> <button type="button" class="btn-sec" style="background:#f0fdf4; border-color:#16a34a; color:#166534;" onclick="enviarFacturaASiigo(${fIdx})" title="Pasar esta factura al módulo ACAP / Siigo (.xlsx y .csv de 31 columnas)">📤 Pasar a Siigo</button> <button type="button" class="btn-danger" onclick="eliminarFactura(${fIdx})">🗑 Eliminar</button>
             </div>
           </div>
           ${panelFunzaHtml}
@@ -4759,6 +4888,961 @@ Responde SIEMPRE en JSON válido con esta estructura exacta:
         btn.disabled = false; btn.textContent = 'Enviar a Gemini ✨';
       }
     };
+
+    // ================= MÓDULO DEDICADO 5: ACAP / SIIGO (FRUVER + EXPORTADOR 31 COLUMNAS) =================
+    const SIIGO_HEADERS = [
+      'Tipo de comprobante', 'Consecutivo', 'Identificación tercero', 'Sucursal',
+      'Código centro/subcentro de costos', 'Fecha de elaboración  ', 'Sigla Moneda', 'Tasa de cambio',
+      'Nombre contacto', 'Email Contacto', 'Orden de compra', 'Orden de entrega',
+      'Fecha orden de entrega', 'Código producto', 'Descripción producto', 'Identificación vendedor',
+      'Código de Bodega', 'Cantidad producto', 'Valor unitario', 'Valor Descuento',
+      'Base AIU', 'Identificación ingreso para terceros', 'Código impuesto cargo', 'Código impuesto cargo dos',
+      'Código impuesto retención', 'Código ReteICA', 'Código ReteIVA', 'Código forma de pago',
+      'Valor Forma de Pago', 'Fecha Vencimiento', 'Observaciones'
+    ];
+
+    // 46 Productos oficiales de Fruver ACAP extraídos de Modelo de importación de facturas de ventas Siigo
+    const PLANTILLA_ACAP_FRUVER_46 = [
+      { codigoProd: '500', descripcion: 'Acelga', cantBase: 3, valorUnitario: 2900, ivaPct: 0 },
+      { codigoProd: '500', descripcion: 'Aguacate', cantBase: 2, valorUnitario: 12000, ivaPct: 0 },
+      { codigoProd: '500', descripcion: 'Ahuyama', cantBase: 8, valorUnitario: 4000, ivaPct: 0 },
+      { codigoProd: '500', descripcion: 'Ajo', cantBase: 1, valorUnitario: 19507, ivaPct: 0, esAjuste: true },
+      { codigoProd: '500', descripcion: 'Apio', cantBase: 5, valorUnitario: 3900, ivaPct: 0 },
+      { codigoProd: '500', descripcion: 'Arracacha amarilla', cantBase: 4, valorUnitario: 5400, ivaPct: 0 },
+      { codigoProd: '500', descripcion: 'Arveja verde, cruda', cantBase: 4, valorUnitario: 16000, ivaPct: 0 },
+      { codigoProd: '500', descripcion: 'Banano común', cantBase: 58, valorUnitario: 3900, ivaPct: 0 },
+      { codigoProd: '500', descripcion: 'Calabaza', cantBase: 4, valorUnitario: 2600, ivaPct: 0 },
+      { codigoProd: '500', descripcion: 'Cebolla cabezona', cantBase: 18, valorUnitario: 3700, ivaPct: 0 },
+      { codigoProd: '500', descripcion: 'Cebolla junca (larga)', cantBase: 16, valorUnitario: 7300, ivaPct: 0 },
+      { codigoProd: '500', descripcion: 'Cilantro', cantBase: 2, valorUnitario: 8000, ivaPct: 0 },
+      { codigoProd: '500', descripcion: 'Coliflor', cantBase: 4, valorUnitario: 7800, ivaPct: 0 },
+      { codigoProd: '500', descripcion: 'Curuba', cantBase: 32, valorUnitario: 4950, ivaPct: 0 },
+      { codigoProd: '500', descripcion: 'Espinaca', cantBase: 10, valorUnitario: 6751, ivaPct: 0 },
+      { codigoProd: '500', descripcion: 'Fresa', cantBase: 20, valorUnitario: 8700, ivaPct: 0 },
+      { codigoProd: '500', descripcion: 'Guascas', cantBase: 1, valorUnitario: 7607, ivaPct: 0, esAjuste: true },
+      { codigoProd: '500', descripcion: 'Guayaba', cantBase: 38, valorUnitario: 4900, ivaPct: 0 },
+      { codigoProd: '500', descripcion: 'Lechuga común', cantBase: 9, valorUnitario: 9900, ivaPct: 0 },
+      { codigoProd: '500', descripcion: 'Limón', cantBase: 2, valorUnitario: 8915, ivaPct: 0 },
+      { codigoProd: '500', descripcion: 'Lulo', cantBase: 33, valorUnitario: 3500, ivaPct: 0 },
+      { codigoProd: '500', descripcion: 'Maíz tierno', cantBase: 3, valorUnitario: 6800, ivaPct: 0 },
+      { codigoProd: '500', descripcion: 'Mandarina', cantBase: 34, valorUnitario: 7800, ivaPct: 0 },
+      { codigoProd: '500', descripcion: 'Mango comun', cantBase: 17, valorUnitario: 9796, ivaPct: 0 },
+      { codigoProd: '500', descripcion: 'Mango Tommy', cantBase: 23, valorUnitario: 9000, ivaPct: 0 },
+      { codigoProd: '500', descripcion: 'Manzana nacional', cantBase: 38, valorUnitario: 5700, ivaPct: 0 },
+      { codigoProd: '500', descripcion: 'Maracuyá', cantBase: 38, valorUnitario: 8100, ivaPct: 0 },
+      { codigoProd: '500', descripcion: 'Melón', cantBase: 41, valorUnitario: 7400, ivaPct: 0 },
+      { codigoProd: '500', descripcion: 'Mora', cantBase: 40, valorUnitario: 5300, ivaPct: 0 },
+      { codigoProd: '500', descripcion: 'Naranja', cantBase: 50, valorUnitario: 8900, ivaPct: 0 },
+      { codigoProd: '500', descripcion: 'Papa pastusa', cantBase: 72, valorUnitario: 6000, ivaPct: 0 },
+      { codigoProd: '500', descripcion: 'Papa criolla', cantBase: 23, valorUnitario: 8811, ivaPct: 0 },
+      { codigoProd: '500', descripcion: 'Papaya', cantBase: 40, valorUnitario: 4475, ivaPct: 0 },
+      { codigoProd: '500', descripcion: 'Pepino cohombro', cantBase: 9, valorUnitario: 3260, ivaPct: 0 },
+      { codigoProd: '500', descripcion: 'Pepino de guiso', cantBase: 6, valorUnitario: 5109, ivaPct: 0 },
+      { codigoProd: '500', descripcion: 'Perejil', cantBase: 1, valorUnitario: 12000, ivaPct: 0 },
+      { codigoProd: '500', descripcion: 'Pimentón rojo', cantBase: 1, valorUnitario: 8095, ivaPct: 0 },
+      { codigoProd: '500', descripcion: 'Piña', cantBase: 62, valorUnitario: 4900, ivaPct: 0 },
+      { codigoProd: '500', descripcion: 'Plátano maduro', cantBase: 33, valorUnitario: 7266, ivaPct: 0 },
+      { codigoProd: '500', descripcion: 'Plátano verde', cantBase: 34, valorUnitario: 8200, ivaPct: 0 },
+      { codigoProd: '500', descripcion: 'Remolacha', cantBase: 8, valorUnitario: 8002, ivaPct: 0 },
+      { codigoProd: '500', descripcion: 'Tomate chonto', cantBase: 41, valorUnitario: 7450, ivaPct: 0 },
+      { codigoProd: '500', descripcion: 'Tomate de árbol', cantBase: 48, valorUnitario: 3500, ivaPct: 0 },
+      { codigoProd: '500', descripcion: 'Tomillo', cantBase: 1, valorUnitario: 7794, ivaPct: 0, esAjuste: true },
+      { codigoProd: '500', descripcion: 'Yuca, cruda', cantBase: 16, valorUnitario: 7600, ivaPct: 0 },
+      { codigoProd: '500', descripcion: 'Zanahoria, cruda', cantBase: 19, valorUnitario: 7567, ivaPct: 0 }
+    ];
+
+    const PLANTILLA_ACAP_REFRIS_FUNZA = [
+      { codigoProd: '500', descripcion: 'PAN X 25 G.', ratioPack: 1, cantBase: 93, valorUnitario: 400, ivaPct: 0 },
+      { codigoProd: '500', descripcion: 'BANANO', ratioPack: 1, cantBase: 93, valorUnitario: 650, ivaPct: 0 },
+      { codigoProd: '500', descripcion: 'NARANJA', ratioPack: 1, cantBase: 93, valorUnitario: 600, ivaPct: 0 },
+      { codigoProd: '500', descripcion: 'LECHE X 200 ML', ratioPack: 2, cantBase: 186, valorUnitario: 1500, ivaPct: 0 }
+    ];
+
+    const SIIGO_CFG_KEY = 'lgc_siigo_cfg_v1';
+    let facturasAcap = [];
+
+    function obtenerConfigSiigo() {
+      const hoy = new Date().toISOString().slice(0, 10);
+      const vencEl = document.getElementById('fechaVenc');
+      const fechaDef = (vencEl && vencEl.value) ? vencEl.value : hoy;
+      const g = (id, def) => {
+        const el = document.getElementById(id);
+        return (el && el.value !== undefined && el.value !== '') ? el.value : def;
+      };
+      return {
+        tipoComp: g('acapTipoComp', '2'),
+        consecutivoIni: Math.max(1, parseInt(g('acapConsecutivoIni', '2311'), 10) || 2311),
+        vendedor: g('acapVendedor', '901499932'),
+        codProducto: g('acapCodProducto', '500'),
+        formaPago: g('acapFormaPago', '2'),
+        fechaElab: g('acapFechaElab', fechaDef),
+        fechaVenc: g('acapFechaVenc', fechaDef),
+        codIva5: g('acapCodIva5', '4'),
+        codIva19: g('acapCodIva19', '1')
+      };
+    }
+
+    window.guardarConfigSiigo = function() {
+      const cfg = obtenerConfigSiigo();
+      try { localStorage.setItem(SIIGO_CFG_KEY, JSON.stringify(cfg)); } catch (e) {}
+    };
+
+    (function initConfigSiigo() {
+      const hoy = new Date();
+      const ultimoDia = new Date(hoy.getFullYear(), hoy.getMonth() + 1, 0).toISOString().slice(0, 10);
+      let saved = {};
+      try { saved = JSON.parse(localStorage.getItem(SIIGO_CFG_KEY) || '{}') || {}; } catch (e) {}
+      const setVal = (id, v) => { const el = document.getElementById(id); if (el && v !== undefined && v !== null) el.value = v; };
+      setVal('acapTipoComp', saved.tipoComp || '2');
+      setVal('acapConsecutivoIni', saved.consecutivoIni || '2311');
+      setVal('acapVendedor', saved.vendedor || '901499932');
+      setVal('acapCodProducto', saved.codProducto || '500');
+      setVal('acapFormaPago', saved.formaPago || '2');
+      setVal('acapFechaElab', saved.fechaElab || ultimoDia);
+      setVal('acapFechaVenc', saved.fechaVenc || ultimoDia);
+      setVal('acapCodIva5', saved.codIva5 || '4');
+      setVal('acapCodIva19', saved.codIva19 || '1');
+    })();
+
+    function siguienteConsecutivoSiigo() {
+      const cfg = obtenerConfigSiigo();
+      if (!facturasAcap.length) return cfg.consecutivoIni;
+      const maxCons = facturasAcap.reduce((m, f) => Math.max(m, parseInt(f.consecutivo, 10) || 0), cfg.consecutivoIni - 1);
+      return maxCons + 1;
+    }
+
+    function actualizarBadgeAcap() {
+      const b = document.getElementById('badgeAcap');
+      if (b) b.textContent = String(facturasAcap.length);
+    }
+
+    function cuadrarFruverAcap(fac) {
+      if (!fac || !fac.items) return;
+      const activos = fac.items.filter(i => i.activo);
+      if (!activos.length) return;
+      const objetivo = Math.round(Number(fac.granTotalExcel) || 0);
+      if (objetivo <= 0) return;
+
+      let totBase = 0;
+      activos.forEach(it => {
+        const ref = PLANTILLA_ACAP_FRUVER_46.find(p => normalizarTextoComparacion(p.descripcion) === normalizarTextoComparacion(it.descripcion));
+        const cb = it.cantBase || (ref ? ref.cantBase : 1);
+        it.cantBase = cb;
+        totBase += calcularLinea(cb, it.valorUnitario, it.ivaPct).total;
+      });
+      if (totBase <= 0) totBase = 1;
+      const factor = objetivo / totBase;
+
+      activos.forEach(it => {
+        if (it.esAjuste) {
+          it.cantidad = 1;
+        } else {
+          it.cantidad = Math.max(1, Math.round((it.cantBase || 1) * factor));
+        }
+      });
+
+      const candidatos = activos.filter(i => !i.esAjuste && i.ivaPct === 0);
+      const pool = candidatos.length ? candidatos : activos;
+      for (let iter = 0; iter < 500; iter++) {
+        const actual = calcularTotalItems(fac.items);
+        const diff = objetivo - actual;
+        if (Math.abs(diff) <= 4500) break;
+        let mejor = null, menorErr = Math.abs(diff), mejorPaso = 0;
+        const paso = diff > 0 ? 1 : -1;
+        for (const it of pool) {
+          if (it.cantidad + paso < 1) continue;
+          const pu = calcularLinea(1, it.valorUnitario, it.ivaPct).total;
+          const err = Math.abs(diff - paso * pu);
+          if (err < menorErr) {
+            menorErr = err;
+            mejor = it;
+            mejorPaso = paso;
+          }
+        }
+        if (mejor) mejor.cantidad += mejorPaso;
+        else break;
+      }
+
+      const remFinal = Math.round((objetivo - calcularTotalItems(fac.items)) * 100) / 100;
+      if (Math.abs(remFinal) > 0.001) {
+        const tomillo = activos.find(i => normalizarTextoComparacion(i.descripcion).includes('TOMILLO')) ||
+          activos.find(i => i.esAjuste && i.cantidad === 1) ||
+          activos.find(i => i.cantidad === 1 && i.ivaPct === 0) ||
+          activos[activos.length - 1];
+        if (tomillo && tomillo.cantidad > 0 && tomillo.ivaPct === 0) {
+          const nuevoVu = Math.round((tomillo.valorUnitario + remFinal / tomillo.cantidad) * 100) / 100;
+          if (nuevoVu >= 500) {
+            tomillo.valorUnitario = nuevoVu;
+          }
+        }
+      }
+    }
+
+    function recalcularRefrisFunzaSiigo(fac) {
+      if (!fac || !fac.items) return;
+      const np = Math.max(1, parseInt((fac.paqRefris !== undefined && fac.paqRefris !== null) ? fac.paqRefris : 93, 10) || 93);
+      fac.paqRefris = np;
+      fac.items.forEach((it, idx) => {
+        const ref = PLANTILLA_ACAP_REFRIS_FUNZA[idx] || {};
+        const ratio = it.ratioPack || ref.ratioPack || 1;
+        it.ratioPack = ratio;
+        it.cantidad = np * ratio;
+        it.activo = true;
+      });
+      fac.granTotalExcel = calcularTotalItems(fac.items);
+      fac.observaciones = `REFRIGERIOS FUNZA (${np} PAQ)`;
+    }
+
+    function construirFacturaAcap(nit, valRaw, obs, tipo) {
+      const cfg = obtenerConfigSiigo();
+      const nombreEmpresa = DIRECTORIO_EMPRESAS[nit] || (document.getElementById('acapClienteInput')?.value.trim()) || `TERCERO NIT ${nit}`;
+      let items = [];
+      let obsFinal = obs || '';
+      const fac = {
+        id: Date.now() + Math.random(),
+        consecutivo: siguienteConsecutivoSiigo(),
+        nit: String(nit),
+        cliente: nombreEmpresa,
+        tipoCanasta: tipo,
+        granTotalExcel: Math.round(Number(valRaw) || 0),
+        observaciones: obsFinal,
+        items: []
+      };
+
+      if (tipo === 'rpp_funza_siigo') {
+        fac.paqFunza1 = 74;
+        fac.paqFunza2 = 18;
+        fac.observaciones = obsFinal || 'RPP FUNZA';
+        fac.items = PLANTILLAS_REFRIGERIOS['rpp_funza_sin_barrera'].map(it => ({
+          ...it,
+          codigoProd: cfg.codProducto,
+          activo: true,
+          cantidad: it.cantBase || 1
+        }));
+        recalcularRppFunzaSinBarrera(fac);
+      } else if (tipo === 'refris_funza_siigo') {
+        fac.paqRefris = 93;
+        fac.items = PLANTILLA_ACAP_REFRIS_FUNZA.map(it => ({
+          activo: true,
+          codigoProd: cfg.codProducto,
+          prefijo: obtenerPrefijo(it.descripcion),
+          descripcion: it.descripcion,
+          unidad: '94',
+          ratioPack: it.ratioPack,
+          cantBase: it.cantBase,
+          cantidad: it.cantBase,
+          valorUnitario: it.valorUnitario,
+          ivaPct: 0
+        }));
+        recalcularRefrisFunzaSiigo(fac);
+      } else {
+        fac.observaciones = obsFinal || `ACAP FRUVER ${nombreEmpresa.substring(0, 30)}`;
+        fac.items = PLANTILLA_ACAP_FRUVER_46.map(it => ({
+          activo: true,
+          codigoProd: cfg.codProducto,
+          prefijo: obtenerPrefijo(it.descripcion),
+          descripcion: it.descripcion,
+          unidad: 'KGM',
+          cantBase: it.cantBase,
+          cantidad: it.cantBase,
+          valorUnitario: it.valorUnitario,
+          ivaPct: 0,
+          esAjuste: !!it.esAjuste
+        }));
+        cuadrarFruverAcap(fac);
+      }
+      return fac;
+    }
+
+    window.agregarFacturaAcap = function() {
+      const nit = (document.getElementById('acapNit')?.value || '').trim().replace(/[^0-9]/g, '');
+      const valRaw = limpiarNumero(document.getElementById('acapValor')?.value || '0');
+      const obs = (document.getElementById('acapObs')?.value || '').trim();
+      const tipo = document.getElementById('acapTipoCanasta')?.value || 'fruver_46';
+      if (!nit) { alert('Selecciona o escribe el NIT del tercero.'); return; }
+      if (tipo === 'fruver_46' && (!valRaw || valRaw <= 0)) { alert('Ingresa el Valor Total Objetivo para ACAP Fruver.'); return; }
+      const fac = construirFacturaAcap(nit, valRaw || 13928852, obs, tipo);
+      facturasAcap.push(fac);
+      if (document.getElementById('acapValor')) document.getElementById('acapValor').value = '';
+      renderFacturasAcap();
+    };
+
+    window.cargarPresetAcap = function(preset) {
+      if (preset === 'fruver_faca_anny') {
+        document.getElementById('acapClienteInput').value = 'ASOCIACION LOS OSITOS';
+        document.getElementById('acapNit').value = '800136100';
+        document.getElementById('acapTipoCanasta').value = 'fruver_46';
+        document.getElementById('acapValor').value = '5226900';
+        document.getElementById('acapObs').value = 'ACAP FRUVER FACA ANNY NOVIEMBRE';
+        agregarFacturaAcap();
+      } else if (preset === 'rpp_funza_siigo') {
+        document.getElementById('acapClienteInput').value = 'FUNDACION SIN BARRERA';
+        document.getElementById('acapNit').value = '900244596';
+        document.getElementById('acapTipoCanasta').value = 'rpp_funza_siigo';
+        document.getElementById('acapValor').value = '13928852';
+        document.getElementById('acapObs').value = 'RPP FUNZA';
+        agregarFacturaAcap();
+      } else if (preset === 'refris_funza_siigo') {
+        document.getElementById('acapClienteInput').value = 'FUNDACION SIN BARRERA';
+        document.getElementById('acapNit').value = '900244596';
+        document.getElementById('acapTipoCanasta').value = 'refris_funza_siigo';
+        document.getElementById('acapValor').value = '432450';
+        document.getElementById('acapObs').value = 'REFRIGERIOS FUNZA NOVIEMBRE';
+        agregarFacturaAcap();
+      }
+    };
+
+    function buscarNombreSiigoFruver(rawName) {
+      const n = normalizarTextoComparacion(rawName);
+      const mapa = {
+        'PLATANO': 'Plátano verde',
+        'TOMATE': 'Tomate chonto',
+        'BANANO': 'Banano común',
+        'LECHUGA': 'Lechuga común',
+        'PAPA COMUN': 'Papa pastusa',
+        'PAPA PASTUSA': 'Papa pastusa',
+        'PIMENTON': 'Pimentón rojo',
+        'CEBOLLA JUNCA': 'Cebolla junca (larga)',
+        'CEBOLLA LARGA': 'Cebolla junca (larga)',
+        'ARVEJA VERDE': 'Arveja verde, cruda',
+        'YUCA': 'Yuca, cruda',
+        'ZANAHORIA': 'Zanahoria, cruda',
+        'MANZANA': 'Manzana nacional',
+        'LIMON': 'Limón',
+        'MANGO': 'Mango comun',
+        'TOMATE ARBOL': 'Tomate de árbol',
+        'MELON': 'Melón',
+        'MARACUYA': 'Maracuyá',
+        'PINA': 'Piña',
+        'PIÑA': 'Piña',
+        'PATILLA': 'Patilla',
+        'HABICHUELA': 'Habichuela'
+      };
+      const buscado = mapa[n] || rawName;
+      return PLANTILLA_ACAP_FRUVER_46.find(p => normalizarTextoComparacion(p.descripcion) === normalizarTextoComparacion(buscado)) || null;
+    }
+
+    function extraerAcapDesdeRows(rows, origen) {
+      const cfg = obtenerConfigSiigo();
+      const firstNonEmpty = rows.find(r => r && r.some(c => c !== null && String(c).trim() !== '')) || [];
+      const hdrTxt = firstNonEmpty.map(c => String(c || '').toUpperCase()).join('|');
+
+      // Caso 1: Plantilla Siigo (31 cols)
+      if (hdrTxt.includes('TIPO DE COMPROBANTE') && hdrTxt.includes('IDENTIFICACI')) {
+        const porCons = new Map();
+        rows.slice(1).forEach(r => {
+          if (!r || !r.length) return;
+          const cons = String(r[1] || '').trim() || String(siguienteConsecutivoSiigo());
+          const nit = String(r[2] || '').trim().replace(/[^0-9]/g, '');
+          const desc = String(r[14] || '').trim();
+          if (!nit || !desc) return;
+          if (!porCons.has(cons)) {
+            porCons.set(cons, {
+              id: Date.now() + Math.random(),
+              consecutivo: parseInt(cons, 10) || siguienteConsecutivoSiigo(),
+              nit,
+              cliente: DIRECTORIO_EMPRESAS[nit] || `TERCERO NIT ${nit}`,
+              tipoCanasta: 'fruver_46',
+              granTotalExcel: limpiarNumero(r[28]) || 0,
+              observaciones: String(r[30] || '').trim() || `ACAP SIIGO (${origen})`,
+              items: []
+            });
+          }
+          const fac = porCons.get(cons);
+          const codImp = String(r[22] || '').trim();
+          const ivaPct = codImp === cfg.codIva19 ? 19 : (codImp === cfg.codIva5 ? 5 : 0);
+          fac.items.push({
+            activo: true,
+            codigoProd: String(r[13] || cfg.codProducto).trim(),
+            prefijo: obtenerPrefijo(desc),
+            descripcion: desc,
+            unidad: 'KGM',
+            cantBase: Math.max(1, Number(r[17]) || 1),
+            cantidad: Math.max(1, Number(r[17]) || 1),
+            valorUnitario: Number(r[18]) || 0,
+            ivaPct
+          });
+        });
+        const res = Array.from(porCons.values());
+        res.forEach(f => { if (!f.granTotalExcel) f.granTotalExcel = calcularTotalItems(f.items); });
+        return res;
+      }
+
+      // Caso 2: Tabla multi-columna tipo Faca Anny -> Regla: SOLO PERECEDEROS + FRUTAS y valor ACAP
+      const esMultiCol = rows.some(r => {
+        if (!r) return false;
+        const txt = r.map(x => String(x || '')).join(' ').toUpperCase();
+        return txt.includes('PERECEDEROS') || (txt.includes('FRUTAS') && txt.includes('GRANOS'));
+      });
+      if (esMultiCol) {
+        const seccionesFruver = ['PERECEDEROS', 'FRUTAS'];
+        const otrasSecciones = ['GRANOS', 'LACTEOS', 'CARNES', 'PANES'];
+        const secCol = {};
+        const items = [];
+        let objAcap = 0;
+
+        rows.forEach(rawRow => {
+          if (!rawRow || !rawRow.length) return;
+          const vals = rawRow.map(c => (c === null || c === undefined) ? '' : String(c).trim());
+          const rowUp = vals.join(' ').toUpperCase();
+          if (rowUp.includes('ACAP') && !rowUp.includes('TOTAL')) {
+            const nums = vals.map(limpiarNumero).filter(n => n > 10000);
+            if (nums.length > 0) objAcap = nums[0];
+          }
+          for (let c = 0; c < vals.length; c++) {
+            const h = vals[c].toUpperCase().trim();
+            if (seccionesFruver.includes(h) || otrasSecciones.includes(h)) secCol[c] = h;
+          }
+          Object.entries(secCol).forEach(([cStr, sec]) => {
+            const c = Number(cStr);
+            if (!seccionesFruver.includes(sec)) return;
+            const nom = (vals[c] || '').trim();
+            const pres = (vals[c + 1] || '').trim();
+            const cantRaw = limpiarNumero(vals[c + 2]);
+            if (!nom || !cantRaw || cantRaw <= 0) return;
+            const nomUp = nom.toUpperCase().trim();
+            if (seccionesFruver.includes(nomUp) || otrasSecciones.includes(nomUp)) return;
+
+            const ref = buscarNombreSiigoFruver(nom);
+            let cant = Math.round(cantRaw);
+            if (pres.toUpperCase().includes('GRAM')) cant = Math.max(1, Math.round(cantRaw / 1000));
+            items.push({
+              activo: true,
+              codigoProd: cfg.codProducto,
+              prefijo: obtenerPrefijo(ref ? ref.descripcion : nom),
+              descripcion: ref ? ref.descripcion : nom,
+              unidad: 'KGM',
+              cantBase: cant,
+              cantidad: cant,
+              valorUnitario: ref ? ref.valorUnitario : 4000,
+              ivaPct: 0
+            });
+          });
+        });
+
+        if (items.length) {
+          const fac = {
+            id: Date.now() + Math.random(),
+            consecutivo: siguienteConsecutivoSiigo(),
+            nit: '800136100',
+            cliente: DIRECTORIO_EMPRESAS['800136100'] || 'ASOCIACION LOS OSITOS',
+            tipoCanasta: 'fruver_46',
+            granTotalExcel: objAcap || 5226900,
+            observaciones: `ACAP FRUVER (${origen})`,
+            items
+          };
+          cuadrarFruverAcap(fac);
+          return [fac];
+        }
+      }
+
+      // Caso 3: Formato bloques COMPRAS DE FACTURAS ACAP (CLIENTE / NIT / ALIMENTO / CANTIDAD / VALOR UNITARIO / IVA / GRAN TOTAL)
+      const facturasBloque = [];
+      let cur = null;
+      rows.forEach(rawRow => {
+        if (!rawRow || !rawRow.length) return;
+        const vals = rawRow.map(c => (c === null || c === undefined) ? '' : String(c).trim());
+        const c0Up = (vals[0] || '').toUpperCase();
+        if (c0Up.startsWith('CLIENTE')) {
+          if (cur && cur.items.length) facturasBloque.push(cur);
+          const nombre = (vals[1] || '').trim();
+          cur = {
+            id: Date.now() + Math.random(),
+            consecutivo: siguienteConsecutivoSiigo() + facturasBloque.length,
+            nit: '',
+            cliente: nombre || 'CLIENTE ACAP',
+            tipoCanasta: 'fruver_46',
+            granTotalExcel: 0,
+            observaciones: 'ACAP FRUVER',
+            items: []
+          };
+          return;
+        }
+        if (!cur) return;
+        if (c0Up.startsWith('NIT')) {
+          const rawNit = (vals[1] || vals[0]).replace(/^NIT/i, '').trim();
+          cur.nit = rawNit.split('-')[0].replace(/[^0-9]/g, '');
+          return;
+        }
+        if (c0Up.startsWith('CONTRATO')) {
+          cur.observaciones = (vals[1] || vals[0]).trim();
+          return;
+        }
+        if (c0Up.startsWith('GRAN TOTAL')) {
+          cur.granTotalExcel = vals.slice(1).map(limpiarNumero).find(n => n > 0) || 0;
+          return;
+        }
+        if (c0Up === 'ALIMENTO' || c0Up === 'PRODUCTO' || !vals[0]) return;
+        const cant = limpiarNumero(vals[1]);
+        const vu = limpiarNumero(vals[2]);
+        const ivaRaw = limpiarNumero(vals[3]);
+        if (cant > 0 && vu > 0) {
+          cur.items.push({
+            activo: true,
+            codigoProd: cfg.codProducto,
+            prefijo: obtenerPrefijo(vals[0]),
+            descripcion: vals[0],
+            unidad: 'KGM',
+            cantBase: cant,
+            cantidad: cant,
+            valorUnitario: vu,
+            ivaPct: normalizarIvaTarifa(ivaRaw)
+          });
+        }
+      });
+      if (cur && cur.items.length) facturasBloque.push(cur);
+      if (facturasBloque.length) {
+        facturasBloque.forEach(f => {
+          if (!f.nit) f.nit = '900244596';
+          if (!f.granTotalExcel) f.granTotalExcel = calcularTotalItems(f.items);
+        });
+        return facturasBloque;
+      }
+
+      return [];
+    }
+
+    window.procesarArchivosAcap = async function(files) {
+      if (!files || !files.length) return;
+      try {
+        let agregadas = 0;
+        for (const file of files) {
+          if (file.name.toLowerCase().endsWith('.xlsx')) {
+            const buf = await file.arrayBuffer();
+            const hojas = await leerXlsxNativo(buf);
+            hojas.forEach(rows => {
+              const res = extraerAcapDesdeRows(rows, file.name);
+              facturasAcap.push(...res);
+              agregadas += res.length;
+            });
+          } else {
+            const txt = await file.text();
+            const res = extraerAcapDesdeRows(parsearTexto(txt), file.name);
+            facturasAcap.push(...res);
+            agregadas += res.length;
+          }
+        }
+        if (agregadas === 0) alert('No se detectaron tablas ACAP o Fruver válidas en el archivo.');
+        renderFacturasAcap();
+      } catch (err) {
+        alert('Error procesando archivo ACAP: ' + err.message);
+      }
+    };
+
+    window.procesarPegadoAcap = function() {
+      const txt = document.getElementById('acapPasteArea')?.value || '';
+      if (!txt.trim()) return;
+      const res = extraerAcapDesdeRows(parsearTexto(txt), 'Pegado ACAP');
+      if (!res.length) {
+        alert('No se detectaron secciones FRUTAS / PERECEDEROS ni tabla ACAP válida en el texto pegado.');
+        return;
+      }
+      facturasAcap.push(...res);
+      document.getElementById('acapPasteArea').value = '';
+      renderFacturasAcap();
+    };
+
+    window.enviarFacturaASiigo = function(fIdx) {
+      const orig = todasLasFacturas[fIdx];
+      if (!orig) return;
+      const cfg = obtenerConfigSiigo();
+      const clon = {
+        id: Date.now() + Math.random(),
+        consecutivo: siguienteConsecutivoSiigo(),
+        nit: String(orig.nit),
+        cliente: orig.cliente,
+        tipoCanasta: orig.tipoCanasta === 'rpp_funza_sin_barrera' ? 'rpp_funza_siigo' : 'siigo_importada',
+        paqFunza1: orig.paqFunza1,
+        paqFunza2: orig.paqFunza2,
+        granTotalExcel: Number(orig.granTotalExcel) || calcularTotalItems(orig.items),
+        observaciones: orig.contrato || orig.origen || 'FACTURA SIIGO',
+        items: orig.items.filter(i => i.activo).map(it => ({
+          ...it,
+          codigoProd: it.codigoProd || cfg.codProducto
+        }))
+      };
+      facturasAcap.push(clon);
+      mostrarVista('acap');
+    };
+
+    window.actualizarCampoFacturaAcap = function(idx, campo, val) {
+      const f = facturasAcap[idx];
+      if (!f) return;
+      if (campo === 'consecutivo') f.consecutivo = Math.max(1, parseInt(val, 10) || f.consecutivo);
+      else if (campo === 'observaciones') f.observaciones = String(val || '').trim();
+      renderFacturasAcap();
+    };
+
+    window.actualizarObjetivoAcap = function(idx, valStr) {
+      const f = facturasAcap[idx];
+      if (!f) return;
+      const v = limpiarNumero(valStr);
+      if (v > 0) f.granTotalExcel = v;
+      recalcularFacturaAcap(idx);
+    };
+
+    window.recalcularFacturaAcap = function(idx) {
+      const f = facturasAcap[idx];
+      if (!f) return;
+      if (f.tipoCanasta === 'rpp_funza_siigo') recalcularRppFunzaSinBarrera(f);
+      else if (f.tipoCanasta === 'refris_funza_siigo') recalcularRefrisFunzaSiigo(f);
+      else cuadrarFruverAcap(f);
+      renderFacturasAcap();
+    };
+
+    window.actualizarPaquetesAcapFunza = function(idx, tipo, valor) {
+      const f = facturasAcap[idx];
+      if (!f) return;
+      const num = Math.max(0, parseInt(valor, 10) || 0);
+      if (tipo === 'p1') f.paqFunza1 = num;
+      else f.paqFunza2 = num;
+      recalcularRppFunzaSinBarrera(f);
+      renderFacturasAcap();
+    };
+
+    window.ajustarDeltaAcapFunza = function(idx, tipo, delta) {
+      const f = facturasAcap[idx];
+      if (!f) return;
+      const actual = tipo === 'p1' ? (f.paqFunza1 ?? 74) : (f.paqFunza2 ?? 18);
+      window.actualizarPaquetesAcapFunza(idx, tipo, Math.max(0, actual + delta));
+    };
+
+    window.actualizarRefrisAcap = function(idx, valor) {
+      const f = facturasAcap[idx];
+      if (!f) return;
+      f.paqRefris = Math.max(1, parseInt(valor, 10) || 93);
+      recalcularRefrisFunzaSiigo(f);
+      renderFacturasAcap();
+    };
+
+    window.ajustarDeltaRefrisAcap = function(idx, delta) {
+      const f = facturasAcap[idx];
+      if (!f) return;
+      window.actualizarRefrisAcap(idx, Math.max(1, (f.paqRefris ?? 93) + delta));
+    };
+
+    window.toggleItemAcap = function(fIdx, iIdx, checked) {
+      if (facturasAcap[fIdx]?.items[iIdx]) {
+        facturasAcap[fIdx].items[iIdx].activo = checked;
+        renderFacturasAcap();
+      }
+    };
+
+    window.actualizarItemAcap = function(fIdx, iIdx, campo, val) {
+      const it = facturasAcap[fIdx]?.items[iIdx];
+      if (!it) return;
+      if (campo === 'codigoProd') it.codigoProd = String(val || '500').trim();
+      else if (campo === 'descripcion') it.descripcion = String(val || '').trim();
+      else if (campo === 'cantidad') it.cantidad = Math.max(0, Number(val) || 0);
+      else if (campo === 'valorUnitario') it.valorUnitario = Math.max(0, Math.round((Number(val) || 0) * 100) / 100);
+      else if (campo === 'ivaPct') it.ivaPct = normalizarIvaTarifa(val);
+      renderFacturasAcap();
+    };
+
+    window.agregarItemManualAcap = function(fIdx) {
+      const f = facturasAcap[fIdx];
+      if (!f) return;
+      const cfg = obtenerConfigSiigo();
+      f.items.push({
+        activo: true,
+        codigoProd: cfg.codProducto,
+        prefijo: 'FRU',
+        descripcion: 'Producto nuevo',
+        unidad: 'KGM',
+        cantBase: 1,
+        cantidad: 1,
+        valorUnitario: 1000,
+        ivaPct: 0
+      });
+      renderFacturasAcap();
+    };
+
+    window.eliminarFacturaAcap = function(idx) {
+      facturasAcap.splice(idx, 1);
+      renderFacturasAcap();
+    };
+
+    window.limpiarMesaAcap = function() {
+      facturasAcap = [];
+      renderFacturasAcap();
+    };
+
+    function construirFilasSiigo(lista) {
+      const cfg = obtenerConfigSiigo();
+      const filas = [];
+      lista.forEach((f, fIdx) => {
+        const cons = parseInt(f.consecutivo, 10) || (cfg.consecutivoIni + fIdx);
+        const activos = f.items.filter(i => i.activo && i.cantidad > 0);
+        const totalFac = Math.round(calcularTotalItems(activos));
+        activos.forEach((it, idx) => {
+          const row = new Array(31).fill('');
+          row[0] = cfg.tipoComp;
+          row[1] = String(cons);
+          row[2] = String(f.nit);
+          row[5] = cfg.fechaElab;
+          row[13] = String(it.codigoProd || cfg.codProducto);
+          row[14] = String(it.descripcion || '');
+          row[15] = String(cfg.vendedor);
+          row[17] = String(it.cantidad);
+          row[18] = String(it.valorUnitario);
+          if (it.ivaPct === 5) row[22] = String(cfg.codIva5);
+          else if (it.ivaPct === 19) row[22] = String(cfg.codIva19);
+          if (idx === 0) {
+            row[27] = String(cfg.formaPago);
+            row[28] = String(totalFac);
+            row[29] = cfg.fechaVenc;
+            row[30] = String(f.observaciones || '');
+          }
+          filas.push(row);
+        });
+      });
+      return filas;
+    }
+
+    function escXml(s) {
+      return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+    }
+
+    function excelSerialDesdeIso(iso) {
+      const m = String(iso || '').match(/^(\d{4})-(\d{2})-(\d{2})/);
+      if (!m) return null;
+      const utc = Date.UTC(Number(m[1]), Number(m[2]) - 1, Number(m[3]));
+      const base = Date.UTC(1899, 11, 30);
+      return Math.round((utc - base) / 86400000);
+    }
+
+    function colLetraExcel(idx0) {
+      let n = idx0 + 1, s = '';
+      while (n > 0) {
+        const rem = (n - 1) % 26;
+        s = String.fromCharCode(65 + rem) + s;
+        n = Math.floor((n - 1) / 26);
+      }
+      return s;
+    }
+
+    async function generarXlsxSiigoBlob(lista) {
+      if (typeof JSZip === 'undefined') throw new Error('Falta la librería JSZip para exportar Excel.');
+      const filas = construirFilasSiigo(lista);
+      const numericCols = new Set([0, 1, 2, 13, 15, 17, 18, 22, 27, 28]);
+
+      let sheetRowsXml = '<row r="1">' + SIIGO_HEADERS.map((h, c) =>
+        `<c r="${colLetraExcel(c)}1" t="inlineStr" s="1"><is><t xml:space="preserve">${escXml(h)}</t></is></c>`
+      ).join('') + '</row>';
+
+      filas.forEach((row, rIdx) => {
+        const rNum = rIdx + 2;
+        const cellsXml = [];
+        row.forEach((val, c) => {
+          if (val === '' || val === null || val === undefined) return;
+          const ref = `${colLetraExcel(c)}${rNum}`;
+          if (c === 5 || c === 29) {
+            const serial = excelSerialDesdeIso(val);
+            if (serial !== null) {
+              cellsXml.push(`<c r="${ref}" s="${c === 5 ? 2 : 3}"><v>${serial}</v></c>`);
+              return;
+            }
+          }
+          if (numericCols.has(c) && !isNaN(Number(val))) {
+            cellsXml.push(`<c r="${ref}"><v>${Number(val)}</v></c>`);
+          } else {
+            cellsXml.push(`<c r="${ref}" t="inlineStr"><is><t xml:space="preserve">${escXml(val)}</t></is></c>`);
+          }
+        });
+        sheetRowsXml += `<row r="${rNum}">${cellsXml.join('')}</row>`;
+      });
+
+      const zip = new JSZip();
+      zip.file('[Content_Types].xml', '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>' +
+        '<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types">' +
+        '<Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/>' +
+        '<Default Extension="xml" ContentType="application/xml"/>' +
+        '<Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/>' +
+        '<Override PartName="/xl/worksheets/sheet1.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/>' +
+        '<Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/>' +
+        '</Types>');
+      zip.folder('_rels').file('.rels', '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>' +
+        '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">' +
+        '<Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/>' +
+        '</Relationships>');
+      const xl = zip.folder('xl');
+      xl.file('workbook.xml', '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>' +
+        '<workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships">' +
+        '<sheets><sheet name="Hoja1" sheetId="1" r:id="rId1"/></sheets></workbook>');
+      xl.folder('_rels').file('workbook.xml.rels', '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>' +
+        '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">' +
+        '<Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet1.xml"/>' +
+        '<Relationship Id="rId2" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/>' +
+        '</Relationships>');
+      xl.file('styles.xml', '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>' +
+        '<styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main">' +
+        '<numFmts count="2"><numFmt numFmtId="164" formatCode="dd/mm/yyyy;@"/><numFmt numFmtId="165" formatCode="mm-dd-yy"/></numFmts>' +
+        '<fonts count="2"><font><sz val="11"/><name val="Calibri"/></font><font><b/><sz val="11"/><name val="Calibri"/></font></fonts>' +
+        '<fills count="2"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill></fills>' +
+        '<borders count="1"><border><left/><right/><top/><bottom/><diagonal/></border></borders>' +
+        '<cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs>' +
+        '<cellXfs count="4">' +
+        '<xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/>' +
+        '<xf numFmtId="0" fontId="1" fillId="0" borderId="0" xfId="0" applyFont="1"/>' +
+        '<xf numFmtId="164" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1"/>' +
+        '<xf numFmtId="165" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1"/>' +
+        '</cellXfs></styleSheet>');
+      xl.folder('worksheets').file('sheet1.xml', '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>' +
+        '<worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main">' +
+        `<sheetData>${sheetRowsXml}</sheetData></worksheet>`);
+
+      return await zip.generateAsync({ type: 'blob' });
+    }
+
+    function generarCsvSiigoTexto(lista) {
+      const filas = construirFilasSiigo(lista);
+      const escCsv = v => {
+        const s = String(v ?? '');
+        return (s.includes(',') || s.includes('"') || s.includes('\n')) ? `"${s.replace(/"/g, '""')}"` : s;
+      };
+      return [SIIGO_HEADERS.map(escCsv).join(','), ...filas.map(r => r.map(escCsv).join(','))].join('\r\n');
+    }
+
+    function descargarBlob(blob, nombreArchivo) {
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = nombreArchivo;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+    }
+
+    window.descargarTodoSiigoXlsx = async function() {
+      if (!facturasAcap.length) return;
+      const cfg = obtenerConfigSiigo();
+      const blob = await generarXlsxSiigoBlob(facturasAcap);
+      descargarBlob(blob, `Siigo_ACAP_Lote_${facturasAcap.length}_Facturas_${cfg.fechaElab}.xlsx`);
+    };
+
+    window.descargarTodoSiigoCsv = function() {
+      if (!facturasAcap.length) return;
+      const cfg = obtenerConfigSiigo();
+      descargarArchivoTexto(generarCsvSiigoTexto(facturasAcap), `Siigo_ACAP_Lote_${facturasAcap.length}_Facturas_${cfg.fechaElab}.csv`);
+    };
+
+    window.descargarUnaFacturaSiigoXlsx = async function(idx) {
+      const f = facturasAcap[idx];
+      if (!f) return;
+      const blob = await generarXlsxSiigoBlob([f]);
+      descargarBlob(blob, `Siigo_${f.consecutivo}_${obtenerNombreLimpioAsociacion(f)}.xlsx`);
+    };
+
+    window.descargarUnaFacturaSiigoCsv = function(idx) {
+      const f = facturasAcap[idx];
+      if (!f) return;
+      descargarArchivoTexto(generarCsvSiigoTexto([f]), `Siigo_${f.consecutivo}_${obtenerNombreLimpioAsociacion(f)}.csv`);
+    };
+
+    function renderFacturasAcap() {
+      actualizarBadgeAcap();
+      const barra = document.getElementById('barraAccionesAcap');
+      const cont = document.getElementById('contenedorFacturasAcap');
+      if (!barra || !cont) return;
+      barra.style.display = facturasAcap.length ? 'block' : 'none';
+      if (!facturasAcap.length) { cont.innerHTML = ''; return; }
+
+      let totGlobal = 0;
+      let html = '';
+      facturasAcap.forEach((f, idx) => {
+        const tot = calcularTotalItems(f.items);
+        totGlobal += tot;
+        const dif = f.granTotalExcel > 0 ? Math.round((tot - f.granTotalExcel) * 100) / 100 : 0;
+
+        let panelExtra = '';
+        if (f.tipoCanasta === 'rpp_funza_siigo') {
+          const n1 = f.paqFunza1 ?? 74, n2 = f.paqFunza2 ?? 18;
+          panelExtra = `<div style="display:flex; flex-wrap:wrap; gap:12px; align-items:center; background:#f0fdf4; border:1px solid #86efac; border-radius:8px; padding:8px 12px; margin:8px 0 12px;">
+            <div style="display:flex; align-items:center; gap:6px;">
+              <strong style="font-size:12px; color:#166534;">👶 Paq. 1-2 años:</strong>
+              <button type="button" class="btn-sec" style="padding:2px 8px;" onclick="ajustarDeltaAcapFunza(${idx}, 'p1', -1)">−</button>
+              <input type="number" min="0" value="${n1}" style="width:62px; text-align:center; font-weight:700;" onchange="actualizarPaquetesAcapFunza(${idx}, 'p1', this.value)" />
+              <button type="button" class="btn-sec" style="padding:2px 8px;" onclick="ajustarDeltaAcapFunza(${idx}, 'p1', 1)">+</button>
+            </div>
+            <div style="display:flex; align-items:center; gap:6px;">
+              <strong style="font-size:12px; color:#166534;">🤰 Gestantes:</strong>
+              <button type="button" class="btn-sec" style="padding:2px 8px;" onclick="ajustarDeltaAcapFunza(${idx}, 'p2', -1)">−</button>
+              <input type="number" min="0" value="${n2}" style="width:62px; text-align:center; font-weight:700;" onchange="actualizarPaquetesAcapFunza(${idx}, 'p2', this.value)" />
+              <button type="button" class="btn-sec" style="padding:2px 8px;" onclick="ajustarDeltaAcapFunza(${idx}, 'p2', 1)">+</button>
+            </div>
+          </div>`;
+        } else if (f.tipoCanasta === 'refris_funza_siigo') {
+          const np = f.paqRefris ?? 93;
+          panelExtra = `<div style="display:flex; flex-wrap:wrap; gap:12px; align-items:center; background:#eff6ff; border:1px solid #bfdbfe; border-radius:8px; padding:8px 12px; margin:8px 0 12px;">
+            <strong style="font-size:12px; color:#1e40af;">🥤 Cantidad de Refrigerios ($4.650 c/u):</strong>
+            <button type="button" class="btn-sec" style="padding:2px 8px;" onclick="ajustarDeltaRefrisAcap(${idx}, -1)">−</button>
+            <input type="number" min="1" value="${np}" style="width:70px; text-align:center; font-weight:700;" onchange="actualizarRefrisAcap(${idx}, this.value)" />
+            <button type="button" class="btn-sec" style="padding:2px 8px;" onclick="ajustarDeltaRefrisAcap(${idx}, 1)">+</button>
+          </div>`;
+        }
+
+        html += `<div class="card">
+          <div class="card-title" style="border-bottom:1px solid #e2e8f0; padding-bottom:10px; gap:10px; flex-wrap:wrap;">
+            <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+              <span class="badge">NIT ${escapeHtml(f.nit)}</span>
+              <strong>${escapeHtml(f.cliente)}</strong>
+              <label style="margin:0; font-size:11.5px;">Consecutivo:</label>
+              <input type="number" value="${f.consecutivo}" style="width:82px; font-weight:800; padding:4px 6px;" onchange="actualizarCampoFacturaAcap(${idx}, 'consecutivo', this.value)" />
+              <label style="margin:0; font-size:11.5px;">Obs:</label>
+              <input type="text" value="${escapeHtml(f.observaciones || '')}" style="width:190px; padding:4px 6px;" onchange="actualizarCampoFacturaAcap(${idx}, 'observaciones', this.value)" />
+            </div>
+            <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap;">
+              <label style="margin:0; font-size:11.5px;">Objetivo $:</label>
+              <input type="text" value="${Math.round(f.granTotalExcel || tot)}" style="width:105px; text-align:right; font-weight:700; padding:4px 6px;" onchange="actualizarObjetivoAcap(${idx}, this.value)" />
+              ${f.granTotalExcel ? `<span class="badge ${Math.abs(dif) <= 1 ? 'badge-ok' : 'badge-warn'}">Dif: $${dif.toLocaleString('es-CO')}</span>` : ''}
+              <button type="button" class="btn" style="padding:5px 10px; font-size:12px; background:#4f46e5;" onclick="recalcularFacturaAcap(${idx})">🔄 Recalcular</button>
+              <strong>$${tot.toLocaleString('es-CO', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</strong>
+              <button type="button" class="btn-sec" style="background:#f0fdf4; border-color:#16a34a; color:#166534;" onclick="descargarUnaFacturaSiigoXlsx(${idx})">⬇ Excel Siigo</button>
+              <button type="button" class="btn-sec" onclick="descargarUnaFacturaSiigoCsv(${idx})">⬇ CSV Siigo</button>
+              <button type="button" class="btn-danger" onclick="eliminarFacturaAcap(${idx})">🗑</button>
+            </div>
+          </div>
+          ${panelExtra}
+          <div style="overflow-x:auto;">
+            <table>
+              <thead>
+                <tr>
+                  <th style="width:34px;">Inc.</th>
+                  <th>Cód. Prod</th>
+                  <th>Descripción Producto (Siigo)</th>
+                  <th class="num">Cantidad</th>
+                  <th class="num">V. Unitario</th>
+                  <th class="num">IVA %</th>
+                  <th class="num">Total Línea</th>
+                </tr>
+              </thead>
+              <tbody>`;
+
+        f.items.forEach((it, iIdx) => {
+          const lin = calcularLinea(it.cantidad, it.valorUnitario, it.ivaPct);
+          html += `<tr style="${it.activo ? '' : 'opacity:0.45;'}">
+            <td><input type="checkbox" ${it.activo ? 'checked' : ''} onchange="toggleItemAcap(${idx}, ${iIdx}, this.checked)" /></td>
+            <td><input type="text" class="inline-code" value="${escapeHtml(it.codigoProd || '500')}" onchange="actualizarItemAcap(${idx}, ${iIdx}, 'codigoProd', this.value)" /></td>
+            <td><input type="text" class="inline-input" value="${escapeHtml(it.descripcion)}" onchange="actualizarItemAcap(${idx}, ${iIdx}, 'descripcion', this.value)" /></td>
+            <td class="num"><input type="number" min="0" step="1" class="inline-num" value="${it.cantidad}" onchange="actualizarItemAcap(${idx}, ${iIdx}, 'cantidad', this.value)" /></td>
+            <td class="num"><input type="number" min="0" step="0.01" class="inline-num" style="width:105px;" value="${it.valorUnitario}" onchange="actualizarItemAcap(${idx}, ${iIdx}, 'valorUnitario', this.value)" /></td>
+            <td class="num"><select class="inline-select" onchange="actualizarItemAcap(${idx}, ${iIdx}, 'ivaPct', this.value)">${renderOpcionesIva(it.ivaPct)}</select></td>
+            <td class="num"><strong>$${lin.total.toLocaleString('es-CO', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</strong></td>
+          </tr>`;
+        });
+
+        html += `</tbody></table>
+          </div>
+          <div style="margin-top:8px;">
+            <button type="button" class="btn-sec" style="font-size:12px; padding:5px 10px;" onclick="agregarItemManualAcap(${idx})">+ Agregar Ítem Siigo</button>
+          </div>
+        </div>`;
+      });
+
+      document.getElementById('resumenLoteAcap').textContent = `${facturasAcap.length} Factura(s) ACAP / Siigo — Total: $${Math.round(totGlobal).toLocaleString('es-CO')}`;
+      cont.innerHTML = html;
+    }
   </script>
 </body>
 </html>
