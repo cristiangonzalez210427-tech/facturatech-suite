@@ -1,4 +1,4 @@
-export const HASH_CORRECTO = '201bce2458f00a54130c695ca8d1658319b32206d495adf175847b57bd4a4151'; // Admin123@
+export const HASH_CORRECTO = '201bce2458f00a54130c695ca8d1658319b32206d495adf175847b57bd4a4151';
 export const EMAIL_AUTORIZADO = 'cristian.gonzalez210427@gmail.com';
 export const USUARIOS_STORAGE_KEY = 'lgc_usuarios_v1';
 export const USUARIOS_UPDATED_KEY = 'lgc_usuarios_updated';
@@ -7,6 +7,97 @@ export const CONFIG_USUARIOS_SUPABASE_ID = 'CONFIG_USUARIOS_SISTEMA';
 export const SESSION_IDLE_MS = 5 * 60 * 1000; // 5 minutos sin actividad
 export const SESSION_WARN_MS = 10 * 60 * 1000; // 10 minutos de aviso antes de cerrar
 export const LAST_ACTIVITY_KEY = 'lgc_last_activity';
+
+export const LOGIN_MAX_ATTEMPTS = 5;
+export const LOGIN_LOCKOUT_MS = 5 * 60 * 1000; // 5 minutos de bloqueo por fuerza bruta
+export const LOGIN_LOCKOUT_KEY = 'lgc_login_lockout_v1';
+export const AUDIT_LOG_SUPABASE_ID = 'CONFIG_AUDIT_LOG_SISTEMA';
+export const AUDIT_LOG_LOCAL_KEY = 'lgc_audit_log_v1';
+
+export type AuditActionType =
+  | 'LOGIN_OK'
+  | 'LOGIN_FAIL'
+  | 'LOGIN_BLOQUEADO'
+  | 'LOGOUT'
+  | 'CAMBIO_CLAVE'
+  | 'USUARIOS_MODIFICADOS';
+
+export interface AuditLogEntry {
+  id: string;
+  fecha: string;
+  email: string;
+  accion: AuditActionType;
+  detalle: string;
+  authMode?: 'supabase_auth' | 'local';
+  dispositivo?: string;
+}
+
+export function validarPasswordFuerte(pass: string): { ok: boolean; error?: string } {
+  if (pass.length < 8) {
+    return { ok: false, error: 'La contraseña debe tener mínimo 8 caracteres.' };
+  }
+  if (!/[A-Z]/.test(pass)) {
+    return { ok: false, error: 'La contraseña debe incluir al menos una letra mayúscula (A-Z).' };
+  }
+  if (!/[0-9]/.test(pass)) {
+    return { ok: false, error: 'La contraseña debe incluir al menos un número (0-9).' };
+  }
+  if (!/[^A-Za-z0-9]/.test(pass)) {
+    return { ok: false, error: 'La contraseña debe incluir al menos un símbolo (ej: @, #, $, !, _).' };
+  }
+  return { ok: true };
+}
+
+interface LockoutState {
+  attempts: number;
+  lockedUntil: number;
+}
+
+function leerEstadoLockout(): LockoutState {
+  try {
+    const raw = localStorage.getItem(LOGIN_LOCKOUT_KEY);
+    if (!raw) return { attempts: 0, lockedUntil: 0 };
+    const parsed = JSON.parse(raw) as Partial<LockoutState>;
+    return {
+      attempts: Number(parsed.attempts) || 0,
+      lockedUntil: Number(parsed.lockedUntil) || 0,
+    };
+  } catch {
+    return { attempts: 0, lockedUntil: 0 };
+  }
+}
+
+export function obtenerEstadoBloqueoLogin(): { bloqueado: boolean; remainingMs: number; attempts: number } {
+  const state = leerEstadoLockout();
+  const now = Date.now();
+  if (state.lockedUntil > now) {
+    return { bloqueado: true, remainingMs: state.lockedUntil - now, attempts: state.attempts };
+  }
+  if (state.lockedUntil > 0 && state.lockedUntil <= now) {
+    localStorage.removeItem(LOGIN_LOCKOUT_KEY);
+    return { bloqueado: false, remainingMs: 0, attempts: 0 };
+  }
+  return { bloqueado: false, remainingMs: 0, attempts: state.attempts };
+}
+
+export function registrarFalloLogin(): { bloqueado: boolean; remainingMs: number; attempts: number; restantes: number } {
+  const actual = obtenerEstadoBloqueoLogin();
+  if (actual.bloqueado) {
+    return { ...actual, restantes: 0 };
+  }
+  const attempts = actual.attempts + 1;
+  if (attempts >= LOGIN_MAX_ATTEMPTS) {
+    const lockedUntil = Date.now() + LOGIN_LOCKOUT_MS;
+    localStorage.setItem(LOGIN_LOCKOUT_KEY, JSON.stringify({ attempts, lockedUntil }));
+    return { bloqueado: true, remainingMs: LOGIN_LOCKOUT_MS, attempts, restantes: 0 };
+  }
+  localStorage.setItem(LOGIN_LOCKOUT_KEY, JSON.stringify({ attempts, lockedUntil: 0 }));
+  return { bloqueado: false, remainingMs: 0, attempts, restantes: LOGIN_MAX_ATTEMPTS - attempts };
+}
+
+export function limpiarFallosLogin(): void {
+  localStorage.removeItem(LOGIN_LOCKOUT_KEY);
+}
 
 export const PERMISOS_CLAVES = [
   'lgc_acceso', 'lgc_facturas', 'lgc_pazysalvo', 'lgc_productos', 'lgc_historial', 'lgc_ia',

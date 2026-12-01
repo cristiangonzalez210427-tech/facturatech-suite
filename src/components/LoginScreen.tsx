@@ -1,8 +1,9 @@
 import React, { useEffect, useState } from 'react';
 import { motion } from 'framer-motion';
-import { ArrowRight, Clock, Eye, EyeOff, Lock, Mail, Moon, ShieldCheck, Sprout, Sun } from 'lucide-react';
+import { ArrowRight, Clock, Eye, EyeOff, Lock, Mail, Moon, ShieldAlert, ShieldCheck, Sprout, Sun } from 'lucide-react';
 import { LGC_MASCOTA_BASE64 } from '../data/assets';
 import { useApp } from '../context/AppContext';
+import { obtenerEstadoBloqueoLogin } from '../lib/auth';
 
 export const LoginScreen: React.FC = () => {
   const { iniciarSesion, loginError, setLoginError, darkMode, toggleDarkMode } = useApp();
@@ -26,6 +27,9 @@ export const LoginScreen: React.FC = () => {
   const semanaMes = Math.min(5, Math.ceil(now.getDate() / 7));
   const pad = (n: number) => String(n).padStart(2, '0');
   const horaStr = `${pad(now.getHours())}:${pad(now.getMinutes())}:${pad(now.getSeconds())}`;
+  const bloqueo = obtenerEstadoBloqueoLogin();
+  const blqSegs = Math.ceil(bloqueo.remainingMs / 1000);
+  const blqStr = `${pad(Math.floor(blqSegs / 60))}:${pad(blqSegs % 60)}`;
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -201,7 +205,18 @@ export const LoginScreen: React.FC = () => {
             <span>Recordar mi usuario (sesión se cierra al cerrar la pestaña)</span>
           </label>
 
-          {loginError && (
+          {bloqueo.bloqueado && (
+            <motion.div
+              initial={{ opacity: 0, y: -4 }}
+              animate={{ opacity: 1, y: 0 }}
+              className="mb-3 text-xs font-bold text-amber-800 bg-amber-50 border border-amber-300 px-3 py-2.5 rounded-xl flex items-center gap-2"
+            >
+              <ShieldAlert className="w-4 h-4 shrink-0 text-amber-600" />
+              <span>Acceso bloqueado temporalmente por seguridad ({blqStr})</span>
+            </motion.div>
+          )}
+
+          {loginError && !bloqueo.bloqueado && (
             <motion.div
               initial={{ opacity: 0, y: -4 }}
               animate={{ opacity: 1, y: 0 }}
@@ -213,10 +228,14 @@ export const LoginScreen: React.FC = () => {
 
           <button
             type="submit"
-            disabled={submitting}
+            disabled={submitting || bloqueo.bloqueado}
             className="w-full bg-emerald-700 hover:bg-emerald-800 active:scale-[0.99] text-white font-bold text-sm py-3 px-4 rounded-xl flex items-center justify-center gap-2 shadow-md shadow-emerald-700/25 transition cursor-pointer disabled:opacity-60"
           >
-            <span>{submitting ? 'Verificando...' : 'Ingresar al Sistema'}</span>
+            <span>
+              {bloqueo.bloqueado
+                ? `Bloqueado (${blqStr})`
+                : (submitting ? 'Verificando...' : 'Ingresar al Sistema')}
+            </span>
             <ArrowRight className="w-4 h-4" />
           </button>
         </form>

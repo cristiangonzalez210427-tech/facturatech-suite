@@ -12,6 +12,7 @@ import {
   Plus,
   RotateCcw,
   Search,
+  ShieldAlert,
   Trash2,
   Users,
   X,
@@ -28,6 +29,7 @@ import {
   SESSION_WARN_MS,
   sha256,
   UsuarioSistema,
+  validarPasswordFuerte,
 } from '../lib/auth';
 import { DEFAULT_SUPABASE_KEY, DEFAULT_SUPABASE_URL } from '../lib/supabase';
 
@@ -175,7 +177,9 @@ export const ChangePasswordModal: React.FC = () => {
                 <input type="password" value={actual} onChange={e => setActual(e.target.value)} className="w-full px-3 py-2 border border-slate-300 rounded-xl text-sm" />
               </div>
               <div>
-                <label className="block text-xs font-bold text-slate-700 mb-1">Nueva contraseña (mínimo 4 caracteres)</label>
+                <label className="block text-xs font-bold text-slate-700 mb-1">
+                  Nueva contraseña <span className="font-normal text-slate-500">(8+ chars, mayúscula, número y símbolo)</span>
+                </label>
                 <input type="password" value={nueva} onChange={e => setNueva(e.target.value)} className="w-full px-3 py-2 border border-slate-300 rounded-xl text-sm" />
               </div>
               <div>
@@ -307,8 +311,11 @@ export const UsersModal: React.FC = () => {
     const mail = email.trim().toLowerCase();
     const alias = usuario.trim().toLowerCase();
     if (!nom || !mail) { setErr('Nombre completo y correo son obligatorios.'); return; }
-    if (!editId && (!password || password.length < 4)) { setErr('Asigna una contraseña de mínimo 4 caracteres.'); return; }
-    if (password && password.length < 4) { setErr('La contraseña nueva debe tener mínimo 4 caracteres.'); return; }
+    if (!editId && !password) { setErr('Asigna una contraseña segura.'); return; }
+    if (password) {
+      const pol = validarPasswordFuerte(password);
+      if (!pol.ok) { setErr(pol.error || 'Contraseña insegura.'); return; }
+    }
 
     const dup = usuariosSistema.find(u => u.id !== editId && (u.email === mail || (alias && (u.usuario === alias || u.email === alias))));
     if (dup) { setErr(`Ya existe un usuario con ese correo/alias (${dup.email}).`); return; }
@@ -343,9 +350,10 @@ export const UsersModal: React.FC = () => {
   };
 
   const resetClaveRapida = async (u: UsuarioSistema) => {
-    const nueva = prompt(`Nueva contraseña para ${u.nombre} (${u.email}) — mínimo 4 caracteres:`);
+    const nueva = prompt(`Nueva contraseña segura para ${u.nombre} (${u.email}) — 8+ chars, mayúscula, número y símbolo:`);
     if (nueva === null) return;
-    if (nueva.length < 4) { toast('Mínimo 4 caracteres', 'error'); return; }
+    const pol = validarPasswordFuerte(nueva);
+    if (!pol.ok) { toast(pol.error || 'Contraseña insegura.', 'error'); return; }
     const h = await sha256(nueva);
     guardarUsuarios(usuariosSistema.map(x => x.id === u.id ? { ...x, passHash: h } : x));
     toast(`Contraseña actualizada para ${u.nombre}`, 'success');
@@ -511,7 +519,7 @@ export const UsersModal: React.FC = () => {
                     <label className="block text-[11px] font-bold text-slate-700 mb-1">
                       Contraseña <span className="font-normal text-slate-500">{editId ? '(opcional para cambiar)' : '(obligatoria)'}</span>
                     </label>
-                    <input type="password" value={password} onChange={e => setPassword(e.target.value)} placeholder="Mínimo 4 caracteres" className="w-full px-2.5 py-1.5 bg-white border border-slate-300 rounded-lg text-xs" />
+                    <input type="password" value={password} onChange={e => setPassword(e.target.value)} placeholder="Mín. 8 chars, Mayúscula, # y símbolo" className="w-full px-2.5 py-1.5 bg-white border border-slate-300 rounded-lg text-xs" />
                   </div>
                   <label className="flex items-center gap-1.5 bg-white border border-slate-300 px-3 py-1.5 rounded-lg text-xs font-bold cursor-pointer">
                     <input type="checkbox" checked={activo} onChange={e => setActivo(e.target.checked)} className="accent-emerald-600" /> Activo
@@ -690,6 +698,108 @@ export const ClientesDirectorioModal: React.FC = () => {
                       >
                         <Trash2 className="w-3.5 h-3.5" />
                       </button>
+                    </div>
+                  </div>
+                ))
+              )}
+            </div>
+          </motion.div>
+        </motion.div>
+      )}
+    </AnimatePresence>
+  );
+};
+
+export const AuditLogModal: React.FC = () => {
+  const { modalAuditOpen, setModalAuditOpen, auditLogs, authMode, usuarioActual } = useApp();
+  const [filtro, setFiltro] = useState('');
+
+  if (usuarioActual?.rol !== 'SUPERADMIN') return null;
+
+  const q = filtro.trim().toLowerCase();
+  const filtrados = auditLogs.filter(
+    l =>
+      !q ||
+      l.email.toLowerCase().includes(q) ||
+      l.accion.toLowerCase().includes(q) ||
+      l.detalle.toLowerCase().includes(q)
+  );
+
+  const badgeClass = (accion: string) => {
+    if (accion === 'LOGIN_OK') return 'bg-emerald-50 text-emerald-700 border-emerald-200';
+    if (accion === 'LOGIN_FAIL' || accion === 'LOGIN_BLOQUEADO') return 'bg-red-50 text-red-700 border-red-200';
+    if (accion === 'CAMBIO_CLAVE' || accion === 'USUARIOS_MODIFICADOS') return 'bg-amber-50 text-amber-800 border-amber-200';
+    return 'bg-slate-100 text-slate-700 border-slate-200';
+  };
+
+  return (
+    <AnimatePresence>
+      {modalAuditOpen && (
+        <motion.div
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          exit={{ opacity: 0 }}
+          className="fixed inset-0 z-[90] bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4"
+        >
+          <motion.div
+            initial={{ scale: 0.94, opacity: 0 }}
+            animate={{ scale: 1, opacity: 1 }}
+            exit={{ scale: 0.94, opacity: 0 }}
+            className="bg-white rounded-2xl w-full max-w-3xl p-6 shadow-2xl border border-slate-200 flex flex-col max-h-[88vh]"
+          >
+            <div className="flex items-start justify-between gap-3 pb-3 border-b border-slate-100">
+              <div>
+                <h3 className="text-base font-extrabold text-slate-900 flex items-center gap-2 m-0">
+                  <ShieldAlert className="w-4 h-4 text-emerald-600" />
+                  Bitácora de Seguridad y Accesos ({auditLogs.length})
+                </h3>
+                <p className="text-xs text-slate-500 mt-0.5 mb-0">
+                  Estado actual de sesión:{' '}
+                  <strong className={authMode === 'supabase_auth' ? 'text-emerald-700' : 'text-amber-700'}>
+                    {authMode === 'supabase_auth'
+                      ? 'Supabase Auth (JWT Verificado)'
+                      : 'Validación Local (ejecuta supabase_seguridad_rls.sql + Auth)'}
+                  </strong>
+                </p>
+              </div>
+              <button type="button" onClick={() => setModalAuditOpen(false)} className="text-slate-400 hover:text-slate-700 cursor-pointer">
+                <X className="w-4 h-4" />
+              </button>
+            </div>
+
+            <div className="mt-3 relative">
+              <Search className="w-3.5 h-3.5 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
+              <input
+                type="text"
+                value={filtro}
+                onChange={e => setFiltro(e.target.value)}
+                placeholder="Filtrar por usuario, evento o detalle..."
+                className="w-full pl-8 pr-3 py-1.5 bg-slate-50 border border-slate-200 rounded-xl text-xs"
+              />
+            </div>
+
+            <div className="mt-3 flex-1 overflow-y-auto border border-slate-200 rounded-xl divide-y divide-slate-100">
+              {filtrados.length === 0 ? (
+                <div className="p-6 text-center text-xs text-slate-500">Sin eventos registrados.</div>
+              ) : (
+                filtrados.map(item => (
+                  <div key={item.id} className="px-3.5 py-2.5 flex flex-wrap items-center justify-between gap-2 text-xs hover:bg-slate-50">
+                    <div className="min-w-0 flex-1">
+                      <div className="flex flex-wrap items-center gap-2">
+                        <span className={`px-2 py-0.5 rounded-full border text-[10px] font-extrabold ${badgeClass(item.accion)}`}>
+                          {item.accion}
+                        </span>
+                        <span className="font-bold text-slate-800">{item.email}</span>
+                        {item.dispositivo && (
+                          <span className="text-[10px] px-1.5 py-0.5 rounded bg-slate-100 text-slate-600 font-semibold">
+                            {item.dispositivo}
+                          </span>
+                        )}
+                      </div>
+                      <div className="text-[11px] text-slate-600 mt-1">{item.detalle}</div>
+                    </div>
+                    <div className="text-[11px] font-mono text-slate-500 shrink-0">
+                      {new Date(item.fecha).toLocaleString('es-CO')}
                     </div>
                   </div>
                 ))

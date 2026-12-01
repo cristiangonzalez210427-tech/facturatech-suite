@@ -14,6 +14,7 @@ import {
   Menu,
   Moon,
   Package,
+  ShieldAlert,
   Sprout,
   Sun,
   Users,
@@ -36,7 +37,10 @@ export const Sidebar: React.FC = () => {
     setModalMiClaveOpen,
     setModalSupabaseOpen,
     setClientesModalOpen,
+    setModalAuditOpen,
     clientesDirectorio,
+    authMode,
+    auditLogs,
     cloudStatus,
     directorioLgc,
     historialLgc,
@@ -277,14 +281,33 @@ export const Sidebar: React.FC = () => {
               <button
                 type="button"
                 onClick={() => { setModalSupabaseOpen(true); if (isMobile) setMobileOpen(false); }}
-                title="Estado de la Nube Supabase"
+                title={authMode === 'supabase_auth' ? 'Supabase Auth JWT activo' : 'Estado de la Nube Supabase'}
                 className="flex items-center justify-center gap-1.5 px-2.5 py-2 rounded-xl text-[11.5px] font-semibold text-slate-700 bg-white hover:bg-slate-100 border border-slate-200 transition cursor-pointer"
               >
                 <Cloud className={`w-3.5 h-3.5 shrink-0 ${cloudStatus === 'connected' ? 'text-emerald-600' : 'text-amber-500'}`} />
-                {!isCollapsed && <span>{cloudStatus === 'connected' ? 'Nube OK' : 'Nube'}</span>}
+                {!isCollapsed && <span>{authMode === 'supabase_auth' ? 'Auth JWT' : (cloudStatus === 'connected' ? 'Nube OK' : 'Nube')}</span>}
               </button>
             )}
           </div>
+
+          {usuarioActual?.rol === 'SUPERADMIN' && (
+            <button
+              type="button"
+              onClick={() => { setModalAuditOpen(true); if (isMobile) setMobileOpen(false); }}
+              title="Bitácora de Seguridad y Accesos"
+              className="w-full flex items-center justify-between gap-2 px-3 py-2 rounded-xl text-xs font-bold text-indigo-700 bg-indigo-50 hover:bg-indigo-100 border border-indigo-200 transition cursor-pointer"
+            >
+              <span className="flex items-center gap-2 min-w-0">
+                <ShieldAlert className="w-4 h-4 shrink-0" />
+                {!isCollapsed && <span className="truncate">Auditoría Accesos</span>}
+              </span>
+              {!isCollapsed && (
+                <span className="px-1.5 py-0.5 rounded-full bg-white text-indigo-700 text-[10px] font-extrabold shrink-0">
+                  {auditLogs.length}
+                </span>
+              )}
+            </button>
+          )}
 
           <button
             type="button"

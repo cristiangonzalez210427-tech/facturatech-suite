@@ -17,7 +17,14 @@ export function crearClienteSupabase(url?: string, key?: string): SupabaseClient
   const finalKey = (key || localStorage.getItem('lgc_supabase_key') || DEFAULT_SUPABASE_KEY).trim();
   if (!finalUrl || !finalKey) return null;
   try {
-    return createClient(finalUrl, finalKey);
+    return createClient(finalUrl, finalKey, {
+      auth: {
+        storage: typeof window !== 'undefined' ? window.sessionStorage : undefined,
+        persistSession: true,
+        autoRefreshToken: true,
+        detectSessionInUrl: false,
+      },
+    });
   } catch {
     return null;
   }

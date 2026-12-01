@@ -13,19 +13,28 @@ import {
 } from '../data/lgcData';
 import {
   asegurarSuperadminEnLista,
+  AUDIT_LOG_LOCAL_KEY,
+  AUDIT_LOG_SUPABASE_ID,
+  AuditActionType,
+  AuditLogEntry,
   CONFIG_USUARIOS_SUPABASE_ID,
   crearDefaultSuperadmin,
   EMAIL_AUTORIZADO,
   LAST_ACTIVITY_KEY,
+  limpiarFallosLogin,
+  normalizarUsuario,
+  obtenerEstadoBloqueoLogin,
   obtenerPrimeraVistaPermitida,
   PERMISOS_PRESETS,
   PermisoClave,
+  registrarFalloLogin,
   SESSION_IDLE_MS,
   SESSION_WARN_MS,
   sha256,
   USUARIOS_STORAGE_KEY,
   USUARIOS_UPDATED_KEY,
   UsuarioSistema,
+  validarPasswordFuerte,
   VistaId,
 } from '../lib/auth';
 import { FacturaLgc } from '../lib/facturatech';
@@ -135,6 +144,8 @@ interface AppContextValue {
   setModalSupabaseOpen: (v: boolean) => void;
   clientesModalOpen: boolean;
   setClientesModalOpen: (v: boolean) => void;
+  modalAuditOpen: boolean;
+  setModalAuditOpen: (v: boolean) => void;
 
   // Directorio de Clientes / Asociaciones
   clientesDirectorio: Record<string, string>;
@@ -144,6 +155,8 @@ interface AppContextValue {
 
   // Auth & Security
   usuarioActual: UsuarioSistema | null;
+  authMode: 'supabase_auth' | 'local' | null;
+  auditLogs: AuditLogEntry[];
   usuariosSistema: UsuarioSistema[];
   loginError: string;
   setLoginError: (msg: string) => void;
@@ -287,6 +300,8 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
   });
 
   const [usuarioActual, setUsuarioActual] = useState<UsuarioSistema | null>(null);
+  const [authMode, setAuthMode] = useState<'supabase_auth' | 'local' | null>(null);
+  const [auditLogs, setAuditLogs] = useState<AuditLogEntry[]>(() => cargarLocal<AuditLogEntry[]>(AUDIT_LOG_LOCAL_KEY, []));
   const [loginError, setLoginError] = useState('');
   const [empresaActiva, setEmpresaActiva] = useState<'lgc' | 'acap'>('lgc');
   const [vistaActiva, setVistaActiva] = useState<VistaId>('facturas');
@@ -296,6 +311,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
   const [modalMiClaveOpen, setModalMiClaveOpen] = useState(false);
   const [modalSupabaseOpen, setModalSupabaseOpen] = useState(false);
   const [clientesModalOpen, setClientesModalOpen] = useState(false);
+  const [modalAuditOpen, setModalAuditOpen] = useState(false);
 
   // Inactivity 5+10 min
   const [timeoutModalVisible, setTimeoutModalVisible] = useState(false);
@@ -372,6 +388,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     localStorage.removeItem(LAST_ACTIVITY_KEY);
     sessionStorage.removeItem('lgc_auth_user');
     sessionStorage.removeItem('lgc_auth_token');
+    sessionStorage.removeItem('lgc_auth_mode');
     sessionStorage.removeItem(LAST_ACTIVITY_KEY);
   }, []);
 
@@ -381,29 +398,79 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     setListaPysAcap([]);
   }, []);
 
+  const registrarAuditoria = useCallback((
+    accion: AuditActionType,
+    email: string,
+    detalle: string,
+    modeOverride?: 'supabase_auth' | 'local',
+    omitirNube = false
+  ) => {
+    const entry: AuditLogEntry = {
+      id: `aud_${Date.now()}_${Math.floor(Math.random() * 1000)}`,
+      fecha: new Date().toISOString(),
+      email: String(email || 'anonimo').toLowerCase(),
+      accion,
+      detalle,
+      authMode: modeOverride || authMode || undefined,
+      dispositivo: typeof navigator !== 'undefined'
+        ? (/Mobi|Android/i.test(navigator.userAgent) ? 'Móvil' : 'Escritorio')
+        : 'Web',
+    };
+    setAuditLogs(prev => {
+      const next = [entry, ...prev].slice(0, 250);
+      localStorage.setItem(AUDIT_LOG_LOCAL_KEY, JSON.stringify(next));
+      if (!omitirNube && supabaseClient) {
+        upsertRegistroSupabase(supabaseClient, {
+          id: AUDIT_LOG_SUPABASE_ID,
+          userEmail: email || EMAIL_AUTORIZADO,
+          nit: 'AUDIT',
+          cliente: 'BITACORA_SEGURIDAD_LGC_ACAP',
+          total: next.length,
+          datos: { id: AUDIT_LOG_SUPABASE_ID, updatedAt: Date.now(), logs: next },
+        });
+      }
+      return next;
+    });
+  }, [authMode, supabaseClient]);
+
   const cerrarSesionAutomatica = useCallback((motivo?: string) => {
+    if (usuarioActual) {
+      registrarAuditoria('LOGOUT', usuarioActual.email, motivo || 'Cierre automático por inactividad');
+    }
+    supabaseClient?.auth.signOut().catch(() => {});
     limpiarSesionStorage();
     limpiarMesaTrabajo();
     setTimeoutModalVisible(false);
+    setAuthMode(null);
     setUsuarioActual(null);
     if (motivo) setLoginError(motivo);
-  }, [limpiarSesionStorage, limpiarMesaTrabajo]);
+  }, [usuarioActual, registrarAuditoria, supabaseClient, limpiarSesionStorage, limpiarMesaTrabajo]);
 
   const cerrarSesionManual = useCallback(() => {
+    if (usuarioActual) {
+      registrarAuditoria('LOGOUT', usuarioActual.email, 'Cierre de sesión manual');
+    }
+    supabaseClient?.auth.signOut().catch(() => {});
     limpiarSesionStorage();
     limpiarMesaTrabajo();
     setTimeoutModalVisible(false);
+    setAuthMode(null);
     setUsuarioActual(null);
     setLoginError('');
-  }, [limpiarSesionStorage, limpiarMesaTrabajo]);
+  }, [usuarioActual, registrarAuditoria, supabaseClient, limpiarSesionStorage, limpiarMesaTrabajo]);
 
   const cerrarSesionInmediata = useCallback(() => {
+    if (usuarioActual) {
+      registrarAuditoria('LOGOUT', usuarioActual.email, 'Cierre inmediato desde aviso');
+    }
+    supabaseClient?.auth.signOut().catch(() => {});
     limpiarSesionStorage();
     limpiarMesaTrabajo();
     setTimeoutModalVisible(false);
+    setAuthMode(null);
     setUsuarioActual(null);
     setLoginError('');
-  }, [limpiarSesionStorage, limpiarMesaTrabajo]);
+  }, [usuarioActual, registrarAuditoria, supabaseClient, limpiarSesionStorage, limpiarMesaTrabajo]);
 
   const extenderSesionActiva = useCallback(() => {
     const now = Date.now();
@@ -440,6 +507,8 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       }
       lastActivityRef.current = lastAct > 0 ? lastAct : now;
       sessionStorage.setItem(LAST_ACTIVITY_KEY, String(lastActivityRef.current));
+      const storedMode = sessionStorage.getItem('lgc_auth_mode');
+      setAuthMode(storedMode === 'supabase_auth' ? 'supabase_auth' : 'local');
       setUsuarioActual(found);
       const prim = obtenerPrimeraVistaPermitida(found);
       setVistaActiva(prim);
@@ -515,6 +584,19 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
             localStorage.setItem(USUARIOS_STORAGE_KEY, JSON.stringify(merged));
             localStorage.setItem(USUARIOS_UPDATED_KEY, String(cloudUpd));
           }
+          return;
+        }
+
+        if (rowId === AUDIT_LOG_SUPABASE_ID && datos && Array.isArray(datos.logs)) {
+          const cloudLogs = datos.logs as AuditLogEntry[];
+          setAuditLogs(prev => {
+            const ids = new Set(prev.map(x => x.id));
+            const merged = [...prev, ...cloudLogs.filter(x => !ids.has(x.id))]
+              .sort((a, b) => b.fecha.localeCompare(a.fecha))
+              .slice(0, 250);
+            localStorage.setItem(AUDIT_LOG_LOCAL_KEY, JSON.stringify(merged));
+            return merged;
+          });
           return;
         }
 
@@ -611,11 +693,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     }
   }, [supabaseClient, usuarioActual?.email]);
 
-  useEffect(() => {
-    if (supabaseClient) sincronizarTodoDesdeSupabase(supabaseClient);
-  }, []); // Al montar app
-
-  // Recargar catálogos propios del usuario cuando cambia usuarioActual
+  // Recargar catálogos propios del usuario únicamente después de autenticarse
   useEffect(() => {
     if (!usuarioActual) return;
     const claves = obtenerClavesDirectorioUsuario(usuarioActual.email);
@@ -653,31 +731,119 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
   }, [sincronizarTodoDesdeSupabase, toast]);
 
   const iniciarSesion = useCallback(async (identificador: string, pass: string, remember: boolean): Promise<boolean> => {
+    const bloqueo = obtenerEstadoBloqueoLogin();
+    if (bloqueo.bloqueado) {
+      const segs = Math.ceil(bloqueo.remainingMs / 1000);
+      const mins = Math.floor(segs / 60);
+      const rem = segs % 60;
+      setLoginError(`🔒 Demasiados intentos fallidos. Espera ${mins}:${String(rem).padStart(2, '0')} antes de volver a intentar.`);
+      return false;
+    }
+
     const id = identificador.trim().toLowerCase();
     if (!id || !pass) {
       setLoginError('Por favor ingresa tu correo/usuario y contraseña.');
       return false;
     }
-    const usr = usuariosSistema.find(u => u.email === id || (u.usuario && u.usuario === id));
-    if (!usr) {
-      setLoginError('Usuario o contraseña incorrectos. Verifica tus credenciales.');
-      return false;
+
+    let listaActiva = usuariosSistema;
+    let usr = listaActiva.find(u => u.email === id || (u.usuario && u.usuario === id));
+
+    if (!usr && supabaseClient) {
+      try {
+        const { data } = await supabaseClient
+          .from('historial_facturas')
+          .select('datos')
+          .eq('id', CONFIG_USUARIOS_SUPABASE_ID)
+          .maybeSingle();
+        const datos = data?.datos as Record<string, unknown> | undefined;
+        if (datos && Array.isArray(datos.usuarios)) {
+          const merged = asegurarSuperadminEnLista(datos.usuarios as Partial<UsuarioSistema>[]);
+          listaActiva = merged;
+          setUsuariosSistema(merged);
+          localStorage.setItem(USUARIOS_STORAGE_KEY, JSON.stringify(merged));
+          usr = merged.find(u => u.email === id || (u.usuario && u.usuario === id));
+        }
+      } catch {
+        // Si RLS ya bloquea lectura anónima, se valida directamente por Supabase Auth abajo
+      }
     }
-    if (usr.activo === false) {
+
+    if (usr && usr.activo === false) {
       setLoginError('Este usuario está desactivado. Contacta al administrador.');
       return false;
     }
+
+    const emailCandidato = (usr?.email || id).trim().toLowerCase();
     const passHash = await sha256(pass);
-    if (passHash !== usr.passHash) {
-      setLoginError('Usuario o contraseña incorrectos. Verifica tus credenciales.');
+
+    let modeAutenticado: 'supabase_auth' | 'local' | null = null;
+    let usrFinal: UsuarioSistema | undefined = usr;
+
+    if (supabaseClient && emailCandidato.includes('@')) {
+      try {
+        const { data, error } = await supabaseClient.auth.signInWithPassword({
+          email: emailCandidato,
+          password: pass,
+        });
+        if (!error && data?.session) {
+          modeAutenticado = 'supabase_auth';
+          if (usrFinal) {
+            if (usrFinal.passHash !== passHash) {
+              usrFinal = { ...usrFinal, passHash };
+              const nextList = listaActiva.map(u => u.id === usrFinal!.id ? usrFinal! : u);
+              setUsuariosSistema(nextList);
+              localStorage.setItem(USUARIOS_STORAGE_KEY, JSON.stringify(nextList));
+            }
+          } else {
+            usrFinal = normalizarUsuario({
+              id: data.user?.id ? `usr_${data.user.id}` : `usr_${Date.now()}`,
+              nombre: emailCandidato.split('@')[0].toUpperCase(),
+              email: emailCandidato,
+              usuario: emailCandidato,
+              passHash,
+              rol: emailCandidato === EMAIL_AUTORIZADO ? 'SUPERADMIN' : 'OPERADOR',
+              activo: true,
+            });
+            const nextList = asegurarSuperadminEnLista([...listaActiva, usrFinal]);
+            setUsuariosSistema(nextList);
+            localStorage.setItem(USUARIOS_STORAGE_KEY, JSON.stringify(nextList));
+          }
+        }
+      } catch {
+        // Fallback local si no responde Auth
+      }
+    }
+
+    if (!modeAutenticado && usrFinal && passHash === usrFinal.passHash) {
+      modeAutenticado = 'local';
+    }
+
+    if (!modeAutenticado || !usrFinal) {
+      const fallo = registrarFalloLogin();
+      if (fallo.bloqueado) {
+        registrarAuditoria('LOGIN_BLOQUEADO', emailCandidato, 'Cuenta bloqueada 5 min tras 5 intentos fallidos', undefined, true);
+        setLoginError('🔒 Bloqueado por 5 minutos tras 5 intentos fallidos.');
+      } else {
+        registrarAuditoria('LOGIN_FAIL', emailCandidato, `Contraseña o usuario incorrecto (${fallo.attempts}/${5})`, undefined, true);
+        setLoginError(`Usuario o contraseña incorrectos. Te quedan ${fallo.restantes} intento(s).`);
+      }
       return false;
     }
 
+    if (usrFinal.activo === false) {
+      supabaseClient?.auth.signOut().catch(() => {});
+      setLoginError('Este usuario está desactivado. Contacta al administrador.');
+      return false;
+    }
+
+    limpiarFallosLogin();
     const now = Date.now();
     lastActivityRef.current = now;
     throttleRef.current = now;
-    sessionStorage.setItem('lgc_auth_user', usr.email);
-    sessionStorage.setItem('lgc_auth_token', passHash);
+    sessionStorage.setItem('lgc_auth_user', usrFinal.email);
+    sessionStorage.setItem('lgc_auth_token', usrFinal.passHash);
+    sessionStorage.setItem('lgc_auth_mode', modeAutenticado);
     sessionStorage.setItem(LAST_ACTIVITY_KEY, String(now));
     localStorage.removeItem('lgc_auth_user');
     localStorage.removeItem('lgc_auth_token');
@@ -690,13 +856,22 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
 
     setLoginError('');
     limpiarMesaTrabajo();
-    setUsuarioActual(usr);
-    const prim = obtenerPrimeraVistaPermitida(usr);
+    setAuthMode(modeAutenticado);
+    setUsuarioActual(usrFinal);
+    const prim = obtenerPrimeraVistaPermitida(usrFinal);
     setVistaActiva(prim);
     setEmpresaActiva(prim.startsWith('acap') ? 'acap' : 'lgc');
-    toast(`Bienvenido, ${usr.nombre.split(' ')[0]}`, 'success');
+    registrarAuditoria(
+      'LOGIN_OK',
+      usrFinal.email,
+      modeAutenticado === 'supabase_auth'
+        ? 'Ingreso verificado con Supabase Auth (JWT)'
+        : 'Ingreso validado localmente',
+      modeAutenticado
+    );
+    toast(`Bienvenido, ${usrFinal.nombre.split(' ')[0]}`, 'success');
     return true;
-  }, [usuariosSistema, limpiarMesaTrabajo, toast]);
+  }, [usuariosSistema, supabaseClient, limpiarMesaTrabajo, registrarAuditoria, toast]);
 
   const guardarUsuarios = useCallback((lista: UsuarioSistema[], omitirNube = false) => {
     const norm = asegurarSuperadminEnLista(lista);
@@ -719,20 +894,29 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
         total: norm.length,
         datos: { id: CONFIG_USUARIOS_SUPABASE_ID, updatedAt, usuarios: norm },
       });
+      if (usuarioActual) {
+        registrarAuditoria('USUARIOS_MODIFICADOS', usuarioActual.email, `Lista de usuarios actualizada (${norm.length} cuentas)`);
+      }
     }
-  }, [supabaseClient, usuarioActual]);
+  }, [supabaseClient, usuarioActual, registrarAuditoria]);
 
   const actualizarClavePropia = useCallback(async (actual: string, nueva: string) => {
     if (!usuarioActual) return { ok: false, error: 'Sin sesión activa.' };
-    if (nueva.length < 4) return { ok: false, error: 'La contraseña debe tener mínimo 4 caracteres.' };
+    const pol = validarPasswordFuerte(nueva);
+    if (!pol.ok) return { ok: false, error: pol.error || 'Contraseña débil.' };
     const actualHash = await sha256(actual);
     if (actualHash !== usuarioActual.passHash) return { ok: false, error: 'La contraseña actual es incorrecta.' };
+    if (supabaseClient && authMode === 'supabase_auth') {
+      const { error } = await supabaseClient.auth.updateUser({ password: nueva });
+      if (error) return { ok: false, error: `Supabase Auth: ${error.message}` };
+    }
     const nuevoHash = await sha256(nueva);
     const updated = usuariosSistema.map(u => u.id === usuarioActual.id ? { ...u, passHash: nuevoHash } : u);
     guardarUsuarios(updated);
+    registrarAuditoria('CAMBIO_CLAVE', usuarioActual.email, 'Actualizó su contraseña de acceso');
     toast('Contraseña actualizada correctamente', 'success');
     return { ok: true };
-  }, [usuarioActual, usuariosSistema, guardarUsuarios, toast]);
+  }, [usuarioActual, authMode, supabaseClient, usuariosSistema, guardarUsuarios, registrarAuditoria, toast]);
 
   const seleccionarEmpresa = useCallback((emp: 'lgc' | 'acap') => {
     if (usuarioActual) {
@@ -1164,8 +1348,9 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     modalMiClaveOpen, setModalMiClaveOpen,
     modalSupabaseOpen, setModalSupabaseOpen,
     clientesModalOpen, setClientesModalOpen,
+    modalAuditOpen, setModalAuditOpen,
     clientesDirectorio, guardarClienteDirectorio, eliminarClienteDirectorio, restaurarClientesBase,
-    usuarioActual, usuariosSistema, loginError, setLoginError,
+    usuarioActual, authMode, auditLogs, usuariosSistema, loginError, setLoginError,
     iniciarSesion, cerrarSesionManual, tienePermiso, guardarUsuarios, actualizarClavePropia,
     timeoutModalVisible, timeoutRemainingMs, extenderSesionActiva, cerrarSesionInmediata,
     supabaseClient, cloudStatus, guardarConfigSupabase,
@@ -1188,9 +1373,9 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
   }), [
     darkMode, toggleDarkMode,
     toasts, toast, empresaActiva, vistaActiva, seleccionarEmpresa, mostrarVista,
-    modalUsuariosOpen, modalMiClaveOpen, modalSupabaseOpen, clientesModalOpen,
+    modalUsuariosOpen, modalMiClaveOpen, modalSupabaseOpen, clientesModalOpen, modalAuditOpen,
     clientesDirectorio, guardarClienteDirectorio, eliminarClienteDirectorio, restaurarClientesBase,
-    usuarioActual, usuariosSistema, loginError, iniciarSesion, cerrarSesionManual, tienePermiso, guardarUsuarios, actualizarClavePropia,
+    usuarioActual, authMode, auditLogs, usuariosSistema, loginError, iniciarSesion, cerrarSesionManual, tienePermiso, guardarUsuarios, actualizarClavePropia,
     timeoutModalVisible, timeoutRemainingMs, extenderSesionActiva, cerrarSesionInmediata,
     supabaseClient, cloudStatus, guardarConfigSupabase, sincronizarTodoDesdeSupabase,
     fechaVencLgc, facturasLgc, directorioLgc, guardarDirectorioLgc,
