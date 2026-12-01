@@ -79,29 +79,25 @@ export const AcapHistorial: React.FC = () => {
       {!filtrados.length ? (
         <div className="text-center py-12 text-xs text-slate-400 font-medium">No hay registros en el historial ACAP todavía.</div>
       ) : (
-        <div className="border border-slate-200 rounded-xl overflow-hidden overflow-x-auto">
-          <table className="w-full text-left border-collapse text-xs">
-            <thead className="bg-slate-50 border-b border-slate-200 text-slate-500">
-              <tr>
-                <th className="p-2.5">Tipo</th>
-                <th className="p-2.5">Fecha</th>
-                <th className="p-2.5">Consecutivo</th>
-                <th className="p-2.5">NIT</th>
-                <th className="p-2.5">Cliente</th>
-                <th className="p-2.5 text-right">Total</th>
-                <th className="p-2.5 text-right">Acciones</th>
-              </tr>
-            </thead>
-            <tbody>
-              {filtrados.map(h => (
-                <tr key={h.id} className="border-b border-slate-100 hover:bg-slate-50">
-                  <td className="p-2.5"><span className="px-2 py-0.5 rounded-full bg-teal-50 text-teal-800 text-[10px] font-bold">{h.tipo}</span></td>
-                  <td className="p-2.5 font-mono text-slate-600">{h.fecha}</td>
-                  <td className="p-2.5 font-bold">{h.consecutivo || '-'}</td>
-                  <td className="p-2.5 font-mono">{h.nit}</td>
-                  <td className="p-2.5 font-semibold">{h.cliente}</td>
-                  <td className="p-2.5 text-right font-extrabold">{fmtCOP(h.total)}</td>
-                  <td className="p-2.5 text-right whitespace-nowrap space-x-1">
+        <>
+          {/* Vista Móvil en tarjetas sin scroll horizontal */}
+          <div className="md:hidden space-y-2.5">
+            {filtrados.map(h => (
+              <div key={h.id} className="p-3.5 rounded-xl border border-slate-200 bg-slate-50/70 space-y-2">
+                <div className="flex items-center justify-between gap-2">
+                  <span className="px-2 py-0.5 rounded-full bg-teal-50 text-teal-800 text-[10px] font-bold">{h.tipo}</span>
+                  <span className="text-[11px] font-mono text-slate-500">{h.fecha}</span>
+                </div>
+                <div>
+                  <div className="text-xs font-extrabold text-slate-900 leading-snug">{h.cliente}</div>
+                  <div className="text-[11px] text-slate-500 mt-0.5 flex flex-wrap gap-x-3 gap-y-0.5">
+                    <span className="font-mono">NIT {h.nit}</span>
+                    {h.consecutivo && <span>Cons. #{h.consecutivo}</span>}
+                  </div>
+                </div>
+                <div className="flex items-center justify-between gap-2 pt-2 border-t border-slate-200/70">
+                  <div className="text-sm font-black text-teal-800">{fmtCOP(h.total)}</div>
+                  <div className="flex items-center gap-1.5">
                     {h.facData && (
                       <>
                         <button
@@ -111,7 +107,7 @@ export const AcapHistorial: React.FC = () => {
                             descargarBlob(blob, `Siigo_ACAP_${h.facData!.consecutivo}.xlsx`);
                             toast('Excel Siigo descargado', 'success');
                           }}
-                          className="p-1.5 rounded-lg bg-teal-50 hover:bg-teal-100 text-teal-700 cursor-pointer"
+                          className="p-2 rounded-lg bg-teal-50 hover:bg-teal-100 text-teal-700 cursor-pointer"
                           title="Descargar Excel Siigo"
                         >
                           <FileSpreadsheet className="w-3.5 h-3.5" />
@@ -122,7 +118,7 @@ export const AcapHistorial: React.FC = () => {
                             setFacturasAcap(prev => [...prev, JSON.parse(JSON.stringify(h.facData))]);
                             mostrarVista('acap');
                           }}
-                          className="p-1.5 rounded-lg bg-blue-50 hover:bg-blue-100 text-blue-700 cursor-pointer"
+                          className="p-2 rounded-lg bg-blue-50 hover:bg-blue-100 text-blue-700 cursor-pointer"
                           title="Editar en Siigo"
                         >
                           <Edit3 className="w-3.5 h-3.5" />
@@ -130,20 +126,94 @@ export const AcapHistorial: React.FC = () => {
                         <button
                           type="button"
                           onClick={() => enviarFacturasAcapAPazYSalvo([h.facData!], 'NOVIEMBRE', '2026', '')}
-                          className="p-1.5 rounded-lg bg-amber-50 hover:bg-amber-100 text-amber-700 cursor-pointer"
+                          className="p-2 rounded-lg bg-amber-50 hover:bg-amber-100 text-amber-700 cursor-pointer"
                           title="Paz y Salvo ACAP"
                         >
                           <FileCheck2 className="w-3.5 h-3.5" />
                         </button>
                       </>
                     )}
-                    <button type="button" onClick={() => eliminarHistorialAcap(h.id)} className="p-1.5 rounded-lg bg-red-50 hover:bg-red-100 text-red-600 cursor-pointer"><Trash2 className="w-3.5 h-3.5" /></button>
-                  </td>
+                    <button
+                      type="button"
+                      onClick={() => eliminarHistorialAcap(h.id)}
+                      className="p-2 rounded-lg bg-red-50 hover:bg-red-100 text-red-600 cursor-pointer"
+                      title="Eliminar"
+                    >
+                      <Trash2 className="w-3.5 h-3.5" />
+                    </button>
+                  </div>
+                </div>
+              </div>
+            ))}
+          </div>
+
+          {/* Vista Escritorio */}
+          <div className="hidden md:block border border-slate-200 rounded-xl overflow-hidden overflow-x-auto">
+            <table className="w-full text-left border-collapse text-xs">
+              <thead className="bg-slate-50 border-b border-slate-200 text-slate-500">
+                <tr>
+                  <th className="p-2.5">Tipo</th>
+                  <th className="p-2.5">Fecha</th>
+                  <th className="p-2.5">Consecutivo</th>
+                  <th className="p-2.5">NIT</th>
+                  <th className="p-2.5">Cliente</th>
+                  <th className="p-2.5 text-right">Total</th>
+                  <th className="p-2.5 text-right">Acciones</th>
                 </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
+              </thead>
+              <tbody>
+                {filtrados.map(h => (
+                  <tr key={h.id} className="border-b border-slate-100 hover:bg-slate-50">
+                    <td className="p-2.5"><span className="px-2 py-0.5 rounded-full bg-teal-50 text-teal-800 text-[10px] font-bold">{h.tipo}</span></td>
+                    <td className="p-2.5 font-mono text-slate-600">{h.fecha}</td>
+                    <td className="p-2.5 font-bold">{h.consecutivo || '-'}</td>
+                    <td className="p-2.5 font-mono">{h.nit}</td>
+                    <td className="p-2.5 font-semibold">{h.cliente}</td>
+                    <td className="p-2.5 text-right font-extrabold">{fmtCOP(h.total)}</td>
+                    <td className="p-2.5 text-right whitespace-nowrap space-x-1">
+                      {h.facData && (
+                        <>
+                          <button
+                            type="button"
+                            onClick={async () => {
+                              const blob = await generarXlsxSiigoBlob([h.facData!], configSiigo);
+                              descargarBlob(blob, `Siigo_ACAP_${h.facData!.consecutivo}.xlsx`);
+                              toast('Excel Siigo descargado', 'success');
+                            }}
+                            className="p-1.5 rounded-lg bg-teal-50 hover:bg-teal-100 text-teal-700 cursor-pointer"
+                            title="Descargar Excel Siigo"
+                          >
+                            <FileSpreadsheet className="w-3.5 h-3.5" />
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => {
+                              setFacturasAcap(prev => [...prev, JSON.parse(JSON.stringify(h.facData))]);
+                              mostrarVista('acap');
+                            }}
+                            className="p-1.5 rounded-lg bg-blue-50 hover:bg-blue-100 text-blue-700 cursor-pointer"
+                            title="Editar en Siigo"
+                          >
+                            <Edit3 className="w-3.5 h-3.5" />
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => enviarFacturasAcapAPazYSalvo([h.facData!], 'NOVIEMBRE', '2026', '')}
+                            className="p-1.5 rounded-lg bg-amber-50 hover:bg-amber-100 text-amber-700 cursor-pointer"
+                            title="Paz y Salvo ACAP"
+                          >
+                            <FileCheck2 className="w-3.5 h-3.5" />
+                          </button>
+                        </>
+                      )}
+                      <button type="button" onClick={() => eliminarHistorialAcap(h.id)} className="p-1.5 rounded-lg bg-red-50 hover:bg-red-100 text-red-600 cursor-pointer"><Trash2 className="w-3.5 h-3.5" /></button>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </>
       )}
     </motion.div>
   );

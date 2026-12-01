@@ -9,7 +9,9 @@ import { DIRECTORIO_EMPRESAS, PLANTILLAS_REFRIGERIOS_DEFAULT } from '../data/lgc
 import {
   calcularLinea,
   calcularTotalItems,
+  detectarUnidad,
   ItemFacturaComun,
+  limpiarDesc,
   limpiarNumero,
   normalizarIvaTarifa,
   normalizarTextoComparacion,
@@ -532,5 +534,142 @@ export function extraerAcapDesdeRows(
     return [fac];
   }
 
-  return [];
+  // Parser general secuencial de tablas Excel/CSV (CLIENTE / NIT / CONTRATO / ALIMENTO... / GRAN TOTAL)
+  const facturasSeq: FacturaAcap[] = [];
+  let cons = nextConsecutivo;
+  let nitActual: string | null = null;
+  let clienteActual = '';
+  let contratoActual = '';
+  let enItems = false;
+  let colAlimento = -1, colUnidad = -1, colCantidad = -1, colVunit = -1, colIva = -1;
+  let headerExplicito = false;
+  let itemsActuales: ItemFacturaComun[] = [];
+  let granTotalExcel: number | null = null;
+
+  const guardarSeqSiHay = () => {
+    if (nitActual && itemsActuales.length > 0) {
+      const tot = calcularTotalItems(itemsActuales);
+      facturasSeq.push({
+        id: Date.now() + Math.random(),
+        consecutivo: cons++,
+        nit: nitActual,
+        cliente: DIRECTORIO_EMPRESAS[nitActual] || clienteActual || `TERCERO NIT ${nitActual}`,
+        tipoCanasta: 'fruver_46',
+        granTotalExcel: granTotalExcel || tot,
+        observaciones: contratoActual || `ACAP SIIGO (${origen})`,
+        items: itemsActuales,
+      });
+    }
+    itemsActuales = [];
+    granTotalExcel = null;
+  };
+
+  for (const rawRow of rows) {
+    if (!rawRow || !rawRow.length) continue;
+    const vals = rawRow.map(c => (c === null || c === undefined) ? '' : String(c).trim());
+    const valsPrincipales = vals.slice(0, 9);
+    const textoFila = valsPrincipales.join(' ').trim().toUpperCase();
+    if (!textoFila) continue;
+
+    const idxCliente = valsPrincipales.findIndex(x => (x || '').toUpperCase().includes('CLIENTE'));
+    if (idxCliente !== -1 && idxCliente <= 5) {
+      const resto = valsPrincipales.slice(idxCliente + 1).filter(x => x !== '');
+      if (resto.length > 0) {
+        if (itemsActuales.length > 0) guardarSeqSiHay();
+        enItems = false;
+        clienteActual = resto[0];
+        continue;
+      }
+    }
+
+    const mNit = textoFila.match(/NIT\s*[:.]?\s*(\d+)/i);
+    if (mNit) {
+      if (itemsActuales.length > 0) guardarSeqSiHay();
+      nitActual = mNit[1];
+      enItems = false;
+      continue;
+    }
+
+    if (textoFila.includes('PARA FACTURAR') || textoFila.includes('RPP MES') || textoFila.startsWith('CONTRATO')) {
+      if (itemsActuales.length > 0) guardarSeqSiHay();
+      contratoActual = textoFila;
+      if (textoFila.includes('CHOCONTA') || textoFila.includes('SIN BARRERA')) {
+        nitActual = '900244596';
+        clienteActual = 'FUNDACION SIN BARRERA';
+      } else if (textoFila.includes('FACA') || textoFila.includes('OSITOS')) {
+        nitActual = '800136100';
+        clienteActual = 'ASOCIACION LOS OSITOS';
+      }
+      enItems = false;
+      continue;
+    }
+
+    const idxAlim = valsPrincipales.findIndex(x => ['ALIMENTO', 'PRODUCTO', 'DESCRIPCION', 'DETALLE', 'ARTICULO', 'ITEM'].includes((x || '').trim().toUpperCase()));
+    if (idxAlim !== -1) {
+      colAlimento = idxAlim;
+      colUnidad = -1; colCantidad = -1; colVunit = -1; colIva = -1;
+      for (let c = idxAlim + 1; c < valsPrincipales.length; c++) {
+        const h = (valsPrincipales[c] || '').toUpperCase();
+        if (h.includes('UNIDAD') || h.includes('MEDIDA') || h.includes('PRESENTACION')) colUnidad = c;
+        else if (h.includes('CANT') || h.includes('COMPRAR')) colCantidad = c;
+        else if ((h.includes('UNIT') || h.includes('PRECIO') || h.includes('VALOR')) && !h.includes('FINAL')) { if (colVunit === -1) colVunit = c; }
+        else if (colIva === -1 && h.includes('IVA') && !h.includes('TOTAL') && !h.includes('MAS IVA') && !h.includes('VALOR')) colIva = c;
+      }
+      headerExplicito = colCantidad !== -1 && colVunit !== -1;
+      if (colCantidad === -1) colCantidad = colAlimento + 1;
+      if (colVunit === -1) colVunit = colCantidad + 1;
+      if (colIva === -1) colIva = colVunit + 1;
+      enItems = true;
+      continue;
+    }
+
+    if (textoFila.includes('GRAN TOTAL') || textoFila.includes('TOTAL FACTURA') || textoFila.includes('VALOR FACTURA')) {
+      const rango = vals.slice(Math.max(0, colAlimento), Math.max(0, colAlimento) + 7);
+      const nums = rango.map(limpiarNumero).filter(n => n > 0);
+      if (nums.length > 0) granTotalExcel = nums[nums.length - 1];
+      guardarSeqSiHay();
+      enItems = false;
+      continue;
+    }
+
+    if (enItems && colAlimento !== -1) {
+      const nombreProd = vals[colAlimento] || '';
+      if (!nombreProd || nombreProd.toUpperCase().includes('GRAN TOTAL') || nombreProd.toUpperCase().includes('TOTAL')) continue;
+      let cant = colCantidad < vals.length ? limpiarNumero(vals[colCantidad]) : 0;
+      let vUnit = colVunit < vals.length ? limpiarNumero(vals[colVunit]) : 0;
+      let ivaRaw: unknown = (colIva !== -1 && colIva < vals.length) ? vals[colIva] : 0;
+      let unidadTxt = (colUnidad !== -1 && colUnidad < vals.length) ? vals[colUnidad] : '';
+
+      if (!headerExplicito && cant === 0 && colAlimento + 2 < valsPrincipales.length) {
+        const posibleCant = limpiarNumero(vals[colAlimento + 2]);
+        const posibleVunit = limpiarNumero(vals[colAlimento + 3]);
+        if (posibleCant > 0 && posibleVunit > 0) {
+          unidadTxt = vals[colAlimento + 1];
+          cant = posibleCant;
+          vUnit = posibleVunit;
+          ivaRaw = colAlimento + 4 < vals.length ? vals[colAlimento + 4] : 0;
+        }
+      }
+
+      if (cant > 0 && vUnit > 0) {
+        const descLimpia = limpiarDesc(nombreProd);
+        const ref = buscarNombreSiigoFruver(descLimpia);
+        itemsActuales.push({
+          activo: true,
+          codigoProd: ref?.codigoProd || cfg.codProducto,
+          prefijo: obtenerPrefijo(descLimpia),
+          descripcion: descLimpia,
+          unidad: detectarUnidad(descLimpia, unidadTxt) || 'KGM',
+          cantBase: cant,
+          cantidad: cant,
+          valorUnitario: Math.round(vUnit * 100) / 100,
+          ivaPct: normalizarIvaTarifa(ivaRaw),
+          esAjuste: !!ref?.esAjuste,
+        });
+      }
+    }
+  }
+
+  guardarSeqSiHay();
+  return facturasSeq;
 }

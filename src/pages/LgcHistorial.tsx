@@ -94,33 +94,25 @@ export const LgcHistorial: React.FC = () => {
       {!filtrados.length ? (
         <div className="text-center py-12 text-xs text-slate-400 font-medium">No hay registros en el historial todavía.</div>
       ) : (
-        <div className="border border-slate-200 rounded-xl overflow-hidden overflow-x-auto">
-          <table className="w-full text-left border-collapse text-xs">
-            <thead className="bg-slate-50 border-b border-slate-200 text-slate-500">
-              <tr>
-                <th className="p-2.5">Fecha</th>
-                <th className="p-2.5">Tipo</th>
-                <th className="p-2.5">NIT</th>
-                <th className="p-2.5">Asociación / Cliente</th>
-                <th className="p-2.5">Contrato / Ref</th>
-                <th className="p-2.5 text-right">Total</th>
-                <th className="p-2.5 text-right">Acciones</th>
-              </tr>
-            </thead>
-            <tbody>
-              {filtrados.map(h => (
-                <tr key={String(h.id)} className="border-b border-slate-100 hover:bg-slate-50">
-                  <td className="p-2.5 font-mono text-slate-600">{h.fecha}</td>
-                  <td className="p-2.5">
-                    <span className={`px-2 py-0.5 rounded-full text-[10px] font-bold ${h.tipo === 'FACTURA' ? 'bg-blue-50 text-blue-700' : 'bg-emerald-50 text-emerald-700'}`}>
-                      {h.tipo}
-                    </span>
-                  </td>
-                  <td className="p-2.5 font-mono font-bold text-slate-800">{h.nit}</td>
-                  <td className="p-2.5 font-semibold text-slate-800">{h.cliente}</td>
-                  <td className="p-2.5 text-slate-500">{h.contrato}</td>
-                  <td className="p-2.5 text-right font-extrabold text-slate-900">{fmtCOP(h.total)}</td>
-                  <td className="p-2.5 text-right whitespace-nowrap space-x-1">
+        <>
+          {/* Vista Móvil en tarjetas sin scroll horizontal */}
+          <div className="md:hidden space-y-2.5">
+            {filtrados.map(h => (
+              <div key={String(h.id)} className="p-3.5 rounded-xl border border-slate-200 bg-slate-50/70 space-y-2">
+                <div className="flex items-center justify-between gap-2">
+                  <span className={`px-2 py-0.5 rounded-full text-[10px] font-bold ${h.tipo === 'FACTURA' ? 'bg-blue-50 text-blue-700' : 'bg-emerald-50 text-emerald-700'}`}>
+                    {h.tipo}
+                  </span>
+                  <span className="text-[11px] font-mono text-slate-500">{h.fecha}</span>
+                </div>
+                <div>
+                  <div className="text-xs font-extrabold text-slate-900 leading-snug">{h.cliente}</div>
+                  <div className="text-[11px] font-mono text-slate-600 mt-0.5">NIT {h.nit}</div>
+                  {h.contrato && <div className="text-[11px] text-slate-500 mt-0.5 truncate">{h.contrato}</div>}
+                </div>
+                <div className="flex items-center justify-between gap-2 pt-2 border-t border-slate-200/70">
+                  <div className="text-sm font-black text-emerald-800">{fmtCOP(h.total)}</div>
+                  <div className="flex items-center gap-1.5">
                     {h.facturaData && (
                       <>
                         <button
@@ -130,7 +122,7 @@ export const LgcHistorial: React.FC = () => {
                             descargarArchivoTexto(generarCSVFacturatech([h.facturaData!], fechaVencLgc), nom);
                             toast(`CSV descargado: ${nom}`, 'success');
                           }}
-                          className="p-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 cursor-pointer"
+                          className="p-2 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 cursor-pointer"
                           title="Descargar CSV"
                         >
                           <Download className="w-3.5 h-3.5" />
@@ -141,7 +133,7 @@ export const LgcHistorial: React.FC = () => {
                             setFacturasLgc(prev => [...prev, JSON.parse(JSON.stringify(h.facturaData))]);
                             mostrarVista('facturas');
                           }}
-                          className="p-1.5 rounded-lg bg-blue-50 hover:bg-blue-100 text-blue-700 cursor-pointer"
+                          className="p-2 rounded-lg bg-blue-50 hover:bg-blue-100 text-blue-700 cursor-pointer"
                           title="Cargar en Mesa de Trabajo"
                         >
                           <Edit3 className="w-3.5 h-3.5" />
@@ -149,7 +141,7 @@ export const LgcHistorial: React.FC = () => {
                         <button
                           type="button"
                           onClick={() => enviarFacturasLgcAPazYSalvo([h.facturaData!], 'LC871', 'OCTUBRE', '')}
-                          className="p-1.5 rounded-lg bg-emerald-50 hover:bg-emerald-100 text-emerald-700 cursor-pointer"
+                          className="p-2 rounded-lg bg-emerald-50 hover:bg-emerald-100 text-emerald-700 cursor-pointer"
                           title="Crear Paz y Salvo"
                         >
                           <FileCheck2 className="w-3.5 h-3.5" />
@@ -159,17 +151,95 @@ export const LgcHistorial: React.FC = () => {
                     <button
                       type="button"
                       onClick={() => eliminarHistorialLgc(h.id)}
-                      className="p-1.5 rounded-lg bg-red-50 hover:bg-red-100 text-red-600 cursor-pointer"
+                      className="p-2 rounded-lg bg-red-50 hover:bg-red-100 text-red-600 cursor-pointer"
                       title="Eliminar"
                     >
                       <Trash2 className="w-3.5 h-3.5" />
                     </button>
-                  </td>
+                  </div>
+                </div>
+              </div>
+            ))}
+          </div>
+
+          {/* Vista Escritorio */}
+          <div className="hidden md:block border border-slate-200 rounded-xl overflow-hidden overflow-x-auto">
+            <table className="w-full text-left border-collapse text-xs">
+              <thead className="bg-slate-50 border-b border-slate-200 text-slate-500">
+                <tr>
+                  <th className="p-2.5">Fecha</th>
+                  <th className="p-2.5">Tipo</th>
+                  <th className="p-2.5">NIT</th>
+                  <th className="p-2.5">Asociación / Cliente</th>
+                  <th className="p-2.5">Contrato / Ref</th>
+                  <th className="p-2.5 text-right">Total</th>
+                  <th className="p-2.5 text-right">Acciones</th>
                 </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
+              </thead>
+              <tbody>
+                {filtrados.map(h => (
+                  <tr key={String(h.id)} className="border-b border-slate-100 hover:bg-slate-50">
+                    <td className="p-2.5 font-mono text-slate-600">{h.fecha}</td>
+                    <td className="p-2.5">
+                      <span className={`px-2 py-0.5 rounded-full text-[10px] font-bold ${h.tipo === 'FACTURA' ? 'bg-blue-50 text-blue-700' : 'bg-emerald-50 text-emerald-700'}`}>
+                        {h.tipo}
+                      </span>
+                    </td>
+                    <td className="p-2.5 font-mono font-bold text-slate-800">{h.nit}</td>
+                    <td className="p-2.5 font-semibold text-slate-800">{h.cliente}</td>
+                    <td className="p-2.5 text-slate-500">{h.contrato}</td>
+                    <td className="p-2.5 text-right font-extrabold text-slate-900">{fmtCOP(h.total)}</td>
+                    <td className="p-2.5 text-right whitespace-nowrap space-x-1">
+                      {h.facturaData && (
+                        <>
+                          <button
+                            type="button"
+                            onClick={() => {
+                              const nom = obtenerNombreArchivoFactura(h.facturaData!, fechaVencLgc);
+                              descargarArchivoTexto(generarCSVFacturatech([h.facturaData!], fechaVencLgc), nom);
+                              toast(`CSV descargado: ${nom}`, 'success');
+                            }}
+                            className="p-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 cursor-pointer"
+                            title="Descargar CSV"
+                          >
+                            <Download className="w-3.5 h-3.5" />
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => {
+                              setFacturasLgc(prev => [...prev, JSON.parse(JSON.stringify(h.facturaData))]);
+                              mostrarVista('facturas');
+                            }}
+                            className="p-1.5 rounded-lg bg-blue-50 hover:bg-blue-100 text-blue-700 cursor-pointer"
+                            title="Cargar en Mesa de Trabajo"
+                          >
+                            <Edit3 className="w-3.5 h-3.5" />
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => enviarFacturasLgcAPazYSalvo([h.facturaData!], 'LC871', 'OCTUBRE', '')}
+                            className="p-1.5 rounded-lg bg-emerald-50 hover:bg-emerald-100 text-emerald-700 cursor-pointer"
+                            title="Crear Paz y Salvo"
+                          >
+                            <FileCheck2 className="w-3.5 h-3.5" />
+                          </button>
+                        </>
+                      )}
+                      <button
+                        type="button"
+                        onClick={() => eliminarHistorialLgc(h.id)}
+                        className="p-1.5 rounded-lg bg-red-50 hover:bg-red-100 text-red-600 cursor-pointer"
+                        title="Eliminar"
+                      >
+                        <Trash2 className="w-3.5 h-3.5" />
+                      </button>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </>
       )}
     </motion.div>
   );
