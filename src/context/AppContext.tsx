@@ -304,6 +304,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     localStorage.removeItem(LAST_ACTIVITY_KEY);
     sessionStorage.removeItem('lgc_auth_user');
     sessionStorage.removeItem('lgc_auth_token');
+    sessionStorage.removeItem(LAST_ACTIVITY_KEY);
   }, []);
 
   const cerrarSesionAutomatica = useCallback((motivo?: string) => {
@@ -331,26 +332,29 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     const now = Date.now();
     lastActivityRef.current = now;
     throttleRef.current = now;
-    localStorage.setItem(LAST_ACTIVITY_KEY, String(now));
+    sessionStorage.setItem(LAST_ACTIVITY_KEY, String(now));
     setTimeoutModalVisible(false);
     setTimeoutRemainingMs(SESSION_WARN_MS);
   }, []);
 
-  // Restaurar sesión activa al iniciar
+  // Restaurar sesión activa solo tras recargar (F5) dentro de la misma pestaña (sessionStorage)
   useEffect(() => {
-    const userId = localStorage.getItem('lgc_auth_user') || sessionStorage.getItem('lgc_auth_user');
-    const token = localStorage.getItem('lgc_auth_token') || sessionStorage.getItem('lgc_auth_token');
+    localStorage.removeItem('lgc_auth_user');
+    localStorage.removeItem('lgc_auth_token');
+    localStorage.removeItem(LAST_ACTIVITY_KEY);
+    const userId = sessionStorage.getItem('lgc_auth_user');
+    const token = sessionStorage.getItem('lgc_auth_token');
     if (!userId || !token) return;
     const found = usuariosSistema.find(u => u.email === userId.toLowerCase() || u.usuario === userId.toLowerCase());
     if (found && found.activo !== false && found.passHash === token) {
-      const lastAct = Number(localStorage.getItem(LAST_ACTIVITY_KEY) || 0);
+      const lastAct = Number(sessionStorage.getItem(LAST_ACTIVITY_KEY) || 0);
       const now = Date.now();
       if (lastAct > 0 && (now - lastAct) >= SESSION_IDLE_MS + SESSION_WARN_MS) {
         cerrarSesionAutomatica('⏱️ Tu sesión expiró por inactividad (5 min + 10 min de espera). Ingresa nuevamente.');
         return;
       }
       lastActivityRef.current = lastAct > 0 ? lastAct : now;
-      localStorage.setItem(LAST_ACTIVITY_KEY, String(lastActivityRef.current));
+      sessionStorage.setItem(LAST_ACTIVITY_KEY, String(lastActivityRef.current));
       setUsuarioActual(found);
       const prim = obtenerPrimeraVistaPermitida(found);
       setVistaActiva(prim);
@@ -368,14 +372,14 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       if (now - throttleRef.current < 3000) return;
       throttleRef.current = now;
       lastActivityRef.current = now;
-      localStorage.setItem(LAST_ACTIVITY_KEY, String(now));
+      sessionStorage.setItem(LAST_ACTIVITY_KEY, String(now));
     };
 
     const events = ['mousemove', 'mousedown', 'keydown', 'scroll', 'touchstart', 'click'] as const;
     events.forEach(ev => window.addEventListener(ev, onActivity, { passive: true }));
 
     const checker = setInterval(() => {
-      const stored = Number(localStorage.getItem(LAST_ACTIVITY_KEY) || lastActivityRef.current);
+      const stored = Number(sessionStorage.getItem(LAST_ACTIVITY_KEY) || lastActivityRef.current);
       if (stored > lastActivityRef.current) lastActivityRef.current = stored;
       const elapsed = Date.now() - lastActivityRef.current;
 
@@ -534,18 +538,15 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     const now = Date.now();
     lastActivityRef.current = now;
     throttleRef.current = now;
-    localStorage.setItem(LAST_ACTIVITY_KEY, String(now));
+    sessionStorage.setItem('lgc_auth_user', usr.email);
+    sessionStorage.setItem('lgc_auth_token', passHash);
+    sessionStorage.setItem(LAST_ACTIVITY_KEY, String(now));
+    localStorage.removeItem('lgc_auth_user');
+    localStorage.removeItem('lgc_auth_token');
+    localStorage.removeItem(LAST_ACTIVITY_KEY);
     if (remember) {
-      localStorage.setItem('lgc_auth_user', usr.email);
-      localStorage.setItem('lgc_auth_token', passHash);
       localStorage.setItem('lgc_remember_email', id);
-      sessionStorage.removeItem('lgc_auth_user');
-      sessionStorage.removeItem('lgc_auth_token');
     } else {
-      sessionStorage.setItem('lgc_auth_user', usr.email);
-      sessionStorage.setItem('lgc_auth_token', passHash);
-      localStorage.removeItem('lgc_auth_user');
-      localStorage.removeItem('lgc_auth_token');
       localStorage.removeItem('lgc_remember_email');
     }
 
@@ -568,7 +569,6 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       const yo = norm.find(u => u.id === usuarioActual.id || u.email === usuarioActual.email);
       if (yo) {
         setUsuarioActual(yo);
-        if (localStorage.getItem('lgc_auth_user')) localStorage.setItem('lgc_auth_token', yo.passHash);
         if (sessionStorage.getItem('lgc_auth_user')) sessionStorage.setItem('lgc_auth_token', yo.passHash);
       }
     }

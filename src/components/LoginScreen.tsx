@@ -174,7 +174,7 @@ export const LoginScreen: React.FC = () => {
               onChange={e => setRemember(e.target.checked)}
               className="w-4 h-4 accent-emerald-700 rounded cursor-pointer"
             />
-            <span>Recordar usuario y contraseña</span>
+            <span>Recordar mi usuario (sesión se cierra al cerrar la pestaña)</span>
           </label>
 
           {loginError && (
