@@ -17,6 +17,7 @@ import {
   Zap,
 } from 'lucide-react';
 import { ClienteAutocomplete } from '../components/ClienteAutocomplete';
+import { ResumenMensualBar } from '../components/ResumenMensualBar';
 import { PlantillaPersonalizada, useApp } from '../context/AppContext';
 import { DIRECTORIO_EMPRESAS, UNIDADES_DIAN_CATALOGO } from '../data/lgcData';
 import {
@@ -50,6 +51,7 @@ export const LgcFacturador: React.FC = () => {
     facturasLgc,
     setFacturasLgc,
     directorioLgc,
+    guardarDirectorioLgc,
     guardarFacturaLgcEnHistorial,
     enviarFacturasLgcAPazYSalvo,
     plantillasGuardadas,
@@ -74,6 +76,75 @@ export const LgcFacturador: React.FC = () => {
   const [tplModalFacIdx, setTplModalFacIdx] = useState<number | null>(null);
   const [tplNombre, setTplNombre] = useState('');
   const [tplSoloActivos, setTplSoloActivos] = useState(true);
+  const [addItemFacIdx, setAddItemFacIdx] = useState<number | null>(null);
+  const [newDesc, setNewDesc] = useState('');
+  const [newPrefijo, setNewPrefijo] = useState('PRO');
+  const [newUnidad, setNewUnidad] = useState('94');
+  const [newCant, setNewCant] = useState('1');
+  const [newValor, setNewValor] = useState('');
+  const [newIva, setNewIva] = useState('0');
+  const [newGuardarCat, setNewGuardarCat] = useState(false);
+
+  const abrirModalAgregarItemLgc = (fIdx: number) => {
+    setNewDesc('');
+    setNewPrefijo('PRO');
+    setNewUnidad('94');
+    setNewCant('1');
+    setNewValor('');
+    setNewIva('0');
+    setNewGuardarCat(false);
+    setAddItemFacIdx(fIdx);
+  };
+
+  const confirmarAgregarItemLgc = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (addItemFacIdx === null) return;
+    const desc = newDesc.trim().toUpperCase();
+    const pref = (newPrefijo.trim().toUpperCase() || obtenerPrefijo(desc)).slice(0, 6);
+    const cant = Math.max(0.01, Number(newCant) || 1);
+    const vu = Math.max(0, limpiarNumero(newValor));
+    const iva = normalizarIvaTarifa(newIva);
+    if (!desc) { toast('Escribe la descripción del producto.', 'error'); return; }
+    if (vu <= 0) { toast('Ingresa un Valor Unitario mayor a 0.', 'error'); return; }
+
+    updateFac(addItemFacIdx, c => {
+      c.items.push({
+        activo: true,
+        prefijo: pref,
+        descripcion: desc,
+        unidad: newUnidad || '94',
+        cantidad: cant,
+        valorUnitario: vu,
+        ivaPct: iva,
+        cantBase: cant,
+      });
+    });
+
+    if (newGuardarCat) {
+      const existe = directorioLgc.some(p => p.descripcion.trim().toUpperCase() === desc);
+      if (!existe) {
+        guardarDirectorioLgc([
+          ...directorioLgc,
+          {
+            id: `lgc_custom_${Date.now()}`,
+            prefijo: pref,
+            descripcion: desc,
+            unidad: newUnidad || '94',
+            valorUnitario: vu,
+            ivaPct: iva,
+            cantBase: cant,
+            categoria: 'Personalizado',
+            origenTipo: 'custom',
+            origenClave: null,
+            origenIndice: -1,
+          },
+        ]);
+      }
+    }
+
+    setAddItemFacIdx(null);
+    toast(newGuardarCat ? `Ítem "${desc}" agregado y guardado en Productos LGC` : `Ítem "${desc}" agregado a la factura`, 'success');
+  };
 
   const onSelectEmpresa = (nit: string, nombre: string) => {
     setClienteTxt(nombre);
@@ -273,6 +344,7 @@ export const LgcFacturador: React.FC = () => {
       transition={{ duration: 0.22 }}
       className="space-y-5"
     >
+      <ResumenMensualBar empresa="lgc" />
       {/* Header Toolbar */}
       <div className="bg-white rounded-2xl border border-slate-200/80 p-5 shadow-2xs flex flex-wrap items-center justify-between gap-4">
         <div>
@@ -722,6 +794,18 @@ export const LgcFacturador: React.FC = () => {
                       </tbody>
                     </table>
                   </div>
+                  <div className="px-4 py-2 bg-slate-50/70 border-t border-slate-100 flex items-center justify-between gap-2">
+                    <span className="text-[11px] text-slate-500 font-medium">
+                      {fac.items.filter(i => i.activo).length} de {fac.items.length} ítems activos
+                    </span>
+                    <button
+                      type="button"
+                      onClick={() => abrirModalAgregarItemLgc(fIdx)}
+                      className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 text-emerald-800 text-[11px] font-bold cursor-pointer"
+                    >
+                      <Plus className="w-3.5 h-3.5" /> Agregar ítem
+                    </button>
+                  </div>
                 </motion.div>
               );
             })}
@@ -825,6 +909,155 @@ export const LgcFacturador: React.FC = () => {
                 </button>
               </div>
             </motion.div>
+          </motion.div>
+        )}
+      </AnimatePresence>
+
+      {/* Modal Agregar Ítem Manual LGC */}
+      <AnimatePresence>
+        {addItemFacIdx !== null && facturasLgc[addItemFacIdx] && (
+          <motion.div
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            className="fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4"
+          >
+            <motion.form
+              onSubmit={confirmarAgregarItemLgc}
+              initial={{ scale: 0.94 }}
+              animate={{ scale: 1 }}
+              exit={{ scale: 0.94 }}
+              className="bg-white rounded-2xl w-full max-w-md p-6 shadow-2xl border border-slate-200 space-y-3.5"
+            >
+              <div className="flex items-start justify-between gap-2">
+                <div>
+                  <h3 className="text-base font-extrabold text-slate-900 flex items-center gap-2">
+                    <Plus className="w-4 h-4 text-emerald-600" />
+                    Agregar Ítem a Factura
+                  </h3>
+                  <p className="text-xs text-slate-500 mt-0.5 truncate max-w-[330px]">{facturasLgc[addItemFacIdx].cliente}</p>
+                </div>
+                <button type="button" onClick={() => setAddItemFacIdx(null)} className="text-slate-400 hover:text-slate-600 cursor-pointer">
+                  <X className="w-4 h-4" />
+                </button>
+              </div>
+
+              <div>
+                <label className="block text-[11px] font-bold text-slate-600 mb-1">Cargar desde catálogo LGC (opcional)</label>
+                <select
+                  defaultValue=""
+                  onChange={e => {
+                    const found = directorioLgc.find(p => p.id === e.target.value);
+                    if (found) {
+                      setNewDesc(found.descripcion);
+                      setNewPrefijo(found.prefijo);
+                      setNewUnidad(found.unidad);
+                      setNewValor(String(found.valorUnitario));
+                      setNewIva(String(found.ivaPct));
+                    }
+                  }}
+                  className="w-full px-3 py-1.5 bg-slate-50 border border-slate-300 rounded-xl text-xs"
+                >
+                  <option value="">-- Elegir producto existente --</option>
+                  {directorioLgc.map(p => (
+                    <option key={p.id} value={p.id}>
+                      {p.descripcion} ({formatearPesosCol(p.valorUnitario)})
+                    </option>
+                  ))}
+                </select>
+              </div>
+
+              <div>
+                <label className="block text-[11px] font-bold text-slate-700 mb-1">Descripción Producto *</label>
+                <input
+                  type="text"
+                  value={newDesc}
+                  onChange={e => {
+                    const v = e.target.value;
+                    setNewDesc(v);
+                    setNewPrefijo(obtenerPrefijo(v));
+                  }}
+                  placeholder="Ej: LECHE DESLACTOSADA / AVENA..."
+                  className="w-full px-3 py-2 bg-slate-50 border border-slate-300 rounded-xl text-xs uppercase"
+                />
+              </div>
+
+              <div className="grid grid-cols-2 gap-2.5">
+                <div>
+                  <label className="block text-[11px] font-bold text-slate-700 mb-1">Prefijo</label>
+                  <input
+                    type="text"
+                    value={newPrefijo}
+                    onChange={e => setNewPrefijo(e.target.value.toUpperCase().slice(0, 6))}
+                    className="w-full px-2.5 py-2 bg-slate-50 border border-slate-300 rounded-xl text-xs font-mono uppercase"
+                  />
+                </div>
+                <div>
+                  <label className="block text-[11px] font-bold text-slate-700 mb-1">Unidad DIAN</label>
+                  <select
+                    value={newUnidad}
+                    onChange={e => setNewUnidad(e.target.value)}
+                    className="w-full px-2.5 py-2 bg-slate-50 border border-slate-300 rounded-xl text-xs font-semibold"
+                  >
+                    {UNIDADES_DIAN_CATALOGO.map(u => <option key={u} value={u}>{u}</option>)}
+                  </select>
+                </div>
+              </div>
+
+              <div className="grid grid-cols-3 gap-2.5">
+                <div>
+                  <label className="block text-[11px] font-bold text-slate-700 mb-1">Cantidad *</label>
+                  <input
+                    type="number"
+                    step="0.01"
+                    value={newCant}
+                    onChange={e => setNewCant(e.target.value)}
+                    className="w-full px-2.5 py-2 bg-slate-50 border border-slate-300 rounded-xl text-xs font-bold"
+                  />
+                </div>
+                <div>
+                  <label className="block text-[11px] font-bold text-slate-700 mb-1">V. Unitario ($) *</label>
+                  <input
+                    type="text"
+                    value={newValor}
+                    onChange={e => setNewValor(e.target.value)}
+                    placeholder="3500"
+                    className="w-full px-2.5 py-2 bg-slate-50 border border-slate-300 rounded-xl text-xs font-bold"
+                  />
+                </div>
+                <div>
+                  <label className="block text-[11px] font-bold text-slate-700 mb-1">IVA %</label>
+                  <select
+                    value={newIva}
+                    onChange={e => setNewIva(e.target.value)}
+                    className="w-full px-2.5 py-2 bg-slate-50 border border-slate-300 rounded-xl text-xs font-semibold"
+                  >
+                    <option value="0">0%</option>
+                    <option value="5">5%</option>
+                    <option value="19">19%</option>
+                  </select>
+                </div>
+              </div>
+
+              <label className="flex items-center gap-2 text-xs text-slate-600 cursor-pointer select-none pt-1">
+                <input
+                  type="checkbox"
+                  checked={newGuardarCat}
+                  onChange={e => setNewGuardarCat(e.target.checked)}
+                  className="accent-emerald-600 rounded"
+                />
+                <span>Guardar también en mi catálogo de Productos LGC</span>
+              </label>
+
+              <div className="flex justify-end gap-2 pt-2">
+                <button type="button" onClick={() => setAddItemFacIdx(null)} className="px-4 py-2 rounded-xl bg-slate-100 text-xs font-bold text-slate-700 cursor-pointer">
+                  Cancelar
+                </button>
+                <button type="submit" className="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold cursor-pointer">
+                  Agregar a Factura
+                </button>
+              </div>
+            </motion.form>
           </motion.div>
         )}
       </AnimatePresence>

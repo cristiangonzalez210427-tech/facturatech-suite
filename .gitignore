@@ -3,3 +3,14 @@ dist
 .vite
 __pycache__
 *.local
+tsconfig.tsbuildinfo
+*.zip
+*.bat
+convertir_facturatech.py
+facturas_*.csv
+Siigo_*.csv
+Siigo_*.xlsx
+favicon_raw.png
+logo_header.png
+logo_la_gran_cosecha.png
+
