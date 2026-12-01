@@ -765,6 +765,7 @@ export function extraerFacturasLgc(rows: unknown[][], origen: string, directorio
   let contratoActual = '';
   let enItems = false;
   let colAlimento = -1, colUnidad = -1, colCantidad = -1, colVunit = -1, colIva = -1;
+  let headerExplicito = false;
   let itemsActuales: ItemFacturaComun[] = [];
   let granTotalExcel: number | null = null;
 
@@ -834,8 +835,9 @@ export function extraerFacturasLgc(rows: unknown[][], origen: string, directorio
         if (h.includes('UNIDAD') || h.includes('MEDIDA') || h.includes('PRESENTACION')) colUnidad = c;
         else if (h.includes('CANT') || h.includes('COMPRAR')) colCantidad = c;
         else if ((h.includes('UNIT') || h.includes('PRECIO') || h.includes('VALOR')) && !h.includes('FINAL')) { if (colVunit === -1) colVunit = c; }
-        else if (h.includes('IVA') && !h.includes('TOTAL')) colIva = c;
+        else if (colIva === -1 && h.includes('IVA') && !h.includes('TOTAL') && !h.includes('MAS IVA') && !h.includes('VALOR')) colIva = c;
       }
+      headerExplicito = colCantidad !== -1 && colVunit !== -1;
       if (colCantidad === -1) colCantidad = colAlimento + 1;
       if (colVunit === -1) colVunit = colCantidad + 1;
       if (colIva === -1) colIva = colVunit + 1;
@@ -856,21 +858,21 @@ export function extraerFacturasLgc(rows: unknown[][], origen: string, directorio
       if (!nombreProd || nombreProd.toUpperCase().includes('GRAN TOTAL') || nombreProd.toUpperCase().includes('TOTAL')) continue;
       let cant = colCantidad < vals.length ? limpiarNumero(vals[colCantidad]) : 0;
       let vUnit = colVunit < vals.length ? limpiarNumero(vals[colVunit]) : 0;
-      let ivaRaw = (colIva !== -1 && colIva < vals.length) ? limpiarNumero(vals[colIva]) : 0;
+      let ivaRaw: unknown = (colIva !== -1 && colIva < vals.length) ? vals[colIva] : 0;
       let unidadTxt = (colUnidad !== -1 && colUnidad < vals.length) ? vals[colUnidad] : '';
 
-      if (cant === 0 && colAlimento + 2 < vals.length) {
+      if (!headerExplicito && cant === 0 && colAlimento + 2 < vals.length) {
         const posibleCant = limpiarNumero(vals[colAlimento + 2]);
         const posibleVunit = limpiarNumero(vals[colAlimento + 3]);
         if (posibleCant > 0 && posibleVunit > 0) {
           unidadTxt = vals[colAlimento + 1];
           cant = posibleCant;
           vUnit = posibleVunit;
-          ivaRaw = colAlimento + 4 < vals.length ? limpiarNumero(vals[colAlimento + 4]) : 0;
+          ivaRaw = colAlimento + 4 < vals.length ? vals[colAlimento + 4] : 0;
         }
       }
 
-      if (cant > 0 && (vUnit > 0 || buscarPrecioHistoricoFamis(limpiarDesc(nombreProd), directorio))) {
+      if (cant > 0 && (vUnit > 0 || (!headerExplicito && buscarPrecioHistoricoFamis(limpiarDesc(nombreProd), directorio)))) {
         const descLimpia = limpiarDesc(nombreProd);
         const hist = vUnit <= 0 ? buscarPrecioHistoricoFamis(descLimpia, directorio) : null;
         itemsActuales.push({

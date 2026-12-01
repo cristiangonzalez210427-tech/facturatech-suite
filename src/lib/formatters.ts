@@ -1,7 +1,9 @@
 import { CATALOGO_HISTORICO_FAMIS_DEFAULT, ProductoDirectorioLgc } from '../data/lgcData';
 
 export function normalizarIvaTarifa(val: unknown): number {
-  const pct = Math.round(Number(val) || 0);
+  let raw = typeof val === 'number' ? val : limpiarNumero(val);
+  if (raw > 0 && raw < 1) raw = raw * 100;
+  const pct = Math.round(raw || 0);
   if (pct >= 18 && pct <= 20) return 19;
   if (pct >= 4 && pct <= 6) return 5;
   if (pct >= 15 && pct <= 16) return 16;
